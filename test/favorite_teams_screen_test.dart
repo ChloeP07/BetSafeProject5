@@ -92,4 +92,78 @@ void main() {
     await tester.pumpAndSettle();
     expect(star, findsOneWidget);
   });
+  testWidgets('search matches cities and abbreviations and can be cleared', (
+    tester,
+  ) async {
+    final store = ScreenStore();
+    await tester.pumpWidget(
+      ForuiTestApp(home: FavoriteTeamsScreen(store: store)),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '  bUf  ');
+    await tester.pumpAndSettle();
+    expect(find.text('Buffalo Bills'), findsOneWidget);
+    expect(find.text('Arizona Cardinals'), findsNothing);
+    await tester.enterText(find.byType(TextField), 'Detroit');
+    await tester.pumpAndSettle();
+    expect(find.text('Detroit Lions'), findsOneWidget);
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pumpAndSettle();
+    expect(find.text('Arizona Cardinals'), findsOneWidget);
+  });
+
+  testWidgets('saved filter updates after removal and offers the full list', (
+    tester,
+  ) async {
+    final store = ScreenStore()
+      ..teams = [
+        FavoriteTeam(league: 'nfl', teamId: 'ari', name: 'Arizona Cardinals'),
+      ];
+    await tester.pumpWidget(
+      ForuiTestApp(home: FavoriteTeamsScreen(store: store)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Saved only'));
+    await tester.pumpAndSettle();
+    expect(find.text('Atlanta Falcons'), findsNothing);
+    await tester.tap(star);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('No saved NFL teams yet. Add a star from the full list.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Show all teams'));
+    await tester.pumpAndSettle();
+    expect(star, findsOneWidget);
+    expect(
+      tester.widget<FilterChip>(find.byType(FilterChip)).selected,
+      isFalse,
+    );
+  });
+
+  testWidgets(
+    'unmatched search can reset both filters without changing favorites',
+    (tester) async {
+      final store = ScreenStore()
+        ..teams = [
+          FavoriteTeam(league: 'nfl', teamId: 'ari', name: 'Arizona Cardinals'),
+        ];
+      await tester.pumpWidget(
+        ForuiTestApp(home: FavoriteTeamsScreen(store: store)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Saved only'));
+      await tester.enterText(find.byType(TextField), 'not a team');
+      await tester.pumpAndSettle();
+      expect(find.text('No teams match your search.'), findsOneWidget);
+      await tester.tap(find.text('Show all teams'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        isEmpty,
+      );
+      expect(tester.widget<IconButton>(star).isSelected, isTrue);
+      expect(store.teams, hasLength(1));
+    },
+  );
 }
