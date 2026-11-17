@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 
 import '../services/betsafe_api.dart';
+import '../models/game_time.dart';
 import '../theme.dart';
 import '../widgets/motion.dart';
 import '../widgets/shared.dart';
@@ -147,6 +148,13 @@ class GameScreen extends StatelessWidget {
           ],
 
           if (!game.isSimulation) ...[
+            if (api.state!.nfl.fetchedAt case final fetchedAt?) ...[
+              Text(
+                updatedAgo(fetchedAt).replaceFirst('Updated', 'Last checked'),
+                style: text.bodySmall?.copyWith(color: BetSafeColors.muted),
+              ),
+              const SizedBox(height: 12),
+            ],
             if (feedNotice != null) ...[
               Text(feedNotice, style: text.bodySmall),
               const SizedBox(height: 12),
@@ -155,7 +163,9 @@ class GameScreen extends StatelessWidget {
               variant: .outline,
               size: .lg,
               onPress: api.busy ? null : () => api.refresh(),
-              child: const ButtonLabel('Refresh scores'),
+              child: ButtonLabel(
+                api.busy ? 'Checking scores…' : 'Refresh scores',
+              ),
             ),
             const SizedBox(height: 16),
           ],

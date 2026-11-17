@@ -25,6 +25,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Timer? refreshTimer;
   void startRefreshTimer() {
     refreshTimer?.cancel();
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    if (lifecycle != null && lifecycle != AppLifecycleState.resumed) return;
     refreshTimer = Timer.periodic(const Duration(seconds: 60), (_) {
       if (api.state?.nfl.configured ?? false) api.refresh();
     });

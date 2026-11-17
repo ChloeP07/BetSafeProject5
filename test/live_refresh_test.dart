@@ -1,0 +1,147 @@
+import 'dart:convert';
+
+import 'package:betsafeproject5/main.dart';
+import 'package:betsafeproject5/screens/game_screen.dart';
+import 'package:betsafeproject5/services/betsafe_api.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+import 'support/fixtures.dart';
+
+void main() {
+  testWidgets('foreground refresh updates an open game from live to final', (
+    tester,
+  ) async {
+    var requests = 0;
+    final api = BetSafeApi(
+      client: MockClient((_) async {
+        requests++;
+        return http.Response(
+          jsonEncode(
+            stateJson(
+              nfl: nflOk(),
+              games: [
+                nflGameJson(
+                  status: requests == 1 ? 'live' : 'final',
+                  awayScore: 14,
+                  homeScore: requests == 1 ? 10 : 17,
+                ),
+              ],
+            ),
+          ),
+          200,
+        );
+      }),
+    );
+    addTearDown(api.dispose);
+    await tester.pumpWidget(BetSafeApp(api: api));
+    await tester.pumpAndSettle();
+    final context = tester.element(find.text('More this week'));
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => GameScreen(api: api, gameId: 'bdl-1'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('14 : 10'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 60));
+    await tester.pumpAndSettle();
+    expect(requests, 2);
+    expect(find.text('14 : 17'), findsOneWidget);
+    expect(find.text('Result'), findsOneWidget);
+    expect(find.text('Last checked just now'), findsOneWidget);
+    expect(find.text('4th quarter'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('polling pauses in background and resumes with one refresh', (
+    tester,
+  ) async {
+    var requests = 0;
+    final api = BetSafeApi(
+      client: MockClient((_) async {
+        requests++;
+        return http.Response(
+          jsonEncode(
+            stateJson(
+              nfl: nflOk(),
+              games: [nflGameJson(status: 'live')],
+            ),
+          ),
+          200,
+        );
+      }),
+    );
+    addTearDown(api.dispose);
+    await tester.pumpWidget(BetSafeApp(api: api));
+    await tester.pumpAndSettle();
+    expect(requests, 1);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await tester.pump(const Duration(minutes: 3));
+    expect(requests, 1);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(requests, 2);
+    await tester.pump(const Duration(seconds: 60));
+    await tester.pumpAndSettle();
+    expect(requests, 3);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(minutes: 2));
+    expect(requests, 3);
+  });
+  testWidgets('failed score refresh keeps cached scores and recovers', (
+    tester,
+  ) async {
+    var fail = false;
+    var homeScore = 10;
+    final api = BetSafeApi(
+      client: MockClient((_) async {
+        if (fail) throw http.ClientException('offline');
+        return http.Response(
+          jsonEncode(
+            stateJson(
+              nfl: nflOk(),
+              games: [
+                nflGameJson(
+                  status: 'live',
+                  awayScore: 14,
+                  homeScore: homeScore,
+                ),
+              ],
+            ),
+          ),
+          200,
+        );
+      }),
+    );
+    addTearDown(api.dispose);
+    await api.refresh();
+    await tester.pumpWidget(
+      ForuiTestApp(
+        home: GameScreen(api: api, gameId: 'bdl-1'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    fail = true;
+    await tester.ensureVisible(find.text('Refresh scores'));
+    await tester.tap(find.text('Refresh scores'));
+    await tester.pumpAndSettle();
+    expect(api.error, isNotNull);
+    expect(find.text('14 : 10'), findsOneWidget);
+    fail = false;
+    homeScore = 17;
+    await tester.tap(find.text('Refresh scores'));
+    await tester.pumpAndSettle();
+    expect(api.error, isNull);
+    expect(find.text('14 : 17'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}
