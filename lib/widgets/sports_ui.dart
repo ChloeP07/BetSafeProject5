@@ -334,7 +334,8 @@ class MatchTicket extends StatelessWidget {
                                     game.status == 'live'
                                         ? (game.isSimulation
                                               ? '4th quarter'
-                                              : 'Live score')
+                                              : game.liveProgress ??
+                                                    'Live score')
                                         : game.isTied
                                         ? 'Tied'
                                         : game.status == 'final'

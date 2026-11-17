@@ -601,7 +601,7 @@ class _GameCard extends StatelessWidget {
     final caption = isFinal
         ? null
         : isLive
-        ? 'Live'
+        ? game.liveProgress ?? 'Live'
         : game.tone == GameTone.waiting
         ? game.statusLabel
         : (timeParts?.length ?? 0) > 1

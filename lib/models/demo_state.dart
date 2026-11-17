@@ -15,6 +15,7 @@ class Game {
     this.homeAbbreviation = '',
     this.awayLogoUrl,
     this.homeLogoUrl,
+    this.statusDetail,
   });
   factory Game.fromJson(Map<String, dynamic> json) => Game(
     id: json['id'] as String,
@@ -29,12 +30,14 @@ class Game {
     homeAbbreviation: json['homeAbbreviation'] as String? ?? '',
     awayLogoUrl: json['awayLogoUrl'] as String?,
     homeLogoUrl: json['homeLogoUrl'] as String?,
+    statusDetail: json['statusDetail'] as String?,
     kickoff: DateTime.tryParse(json['kickoff'] as String? ?? ''),
   );
   final String id, home, away, status, label;
   final int? homeScore, awayScore;
   final String source, awayAbbreviation, homeAbbreviation;
   final String? awayLogoUrl, homeLogoUrl;
+  final String? statusDetail;
   final DateTime? kickoff;
   bool get isSimulation => source != 'balldontlie';
   bool get canPick =>

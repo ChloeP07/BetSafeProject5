@@ -6,6 +6,46 @@ import 'nfl_teams.dart';
 enum GameTone { open, live, waiting, finished }
 
 extension GameStatusText on Game {
+  /// Provider timing is a snapshot, never a locally ticking football clock.
+  /// Only live games may display timing; final/scheduled records may carry
+  /// leftover provider detail from an earlier update.
+  String? get liveProgress {
+    if (status != 'live' || isSimulation) return null;
+    final detail = statusDetail?.trim() ?? '';
+    if (RegExp(r'\bhalf[ -]?time\b', caseSensitive: false).hasMatch(detail)) {
+      return 'Halftime';
+    }
+    final overtime = RegExp(
+      r'\b(?:(\d+)\s*OT|OT|overtime)\b',
+      caseSensitive: false,
+    ).firstMatch(detail);
+    final quarter = RegExp(
+      r'\b(?:Q([1-4])|([1-4])(?:st|nd|rd|th)(?:\s+(?:quarter|qtr))?)\b',
+      caseSensitive: false,
+    ).firstMatch(detail);
+    final period = overtime != null
+        ? (overtime.group(1) == null || overtime.group(1) == '1'
+              ? 'OT'
+              : '${overtime.group(1)}OT')
+        : quarter == null
+        ? null
+        : 'Q${quarter.group(1) ?? quarter.group(2)}';
+    // A quarter is required so a scheduled start time cannot become a clock.
+    if (period == null) return null;
+    final clock = RegExp(r'\b(\d{1,2}):([0-5]\d)\b').firstMatch(detail);
+    final minutes = int.tryParse(clock?.group(1) ?? '');
+    final validClock =
+        minutes != null &&
+        minutes <= 15 &&
+        (minutes < 15 || clock!.group(2) == '00');
+    if (RegExp(r'\bend\b', caseSensitive: false).hasMatch(detail)) {
+      return 'End of $period';
+    }
+    return validClock
+        ? '$period · ${clock!.group(1)}:${clock.group(2)}'
+        : period;
+  }
+
   GameTone get tone => switch (status) {
     'live' => GameTone.live,
     'final' || 'canceled' || 'abandoned' => GameTone.finished,
@@ -20,7 +60,8 @@ extension GameStatusText on Game {
           : canPick
           ? 'Scheduled'
           : 'Awaiting update',
-    'live' => isSimulation ? 'Simulation · live' : 'In progress',
+    'live' =>
+      isSimulation ? 'Simulation · live' : liveProgress ?? 'In progress',
     'final' => isSimulation ? 'Simulation · final' : 'Final',
     'postponed' => 'Postponed',
     'canceled' => 'Canceled',

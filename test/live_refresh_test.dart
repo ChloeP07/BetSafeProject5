@@ -234,4 +234,51 @@ void main() {
       expect(find.text('You won'), findsOneWidget);
     },
   );
+  testWidgets(
+    'provider timing refreshes on the game page and clears at final',
+    (tester) async {
+      var phase = 0;
+      final api = BetSafeApi(
+        client: MockClient(
+          (_) async => http.Response(
+            jsonEncode(
+              stateJson(
+                nfl: nflOk(),
+                games: [
+                  {
+                    ...nflGameJson(
+                      status: phase == 2 ? 'final' : 'live',
+                      awayScore: 14,
+                      homeScore: 17,
+                    ),
+                    'statusDetail': phase == 0 ? '8:42 - 2nd' : 'Halftime',
+                  },
+                ],
+              ),
+            ),
+            200,
+          ),
+        ),
+      );
+      addTearDown(api.dispose);
+      await api.refresh();
+      await tester.pumpWidget(
+        ForuiTestApp(
+          home: GameScreen(api: api, gameId: 'bdl-1'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Q2 · 8:42'), findsWidgets);
+      phase = 1;
+      await api.refresh();
+      await tester.pumpAndSettle();
+      expect(find.text('Halftime'), findsWidgets);
+      expect(find.text('Q2 · 8:42'), findsNothing);
+      phase = 2;
+      await api.refresh();
+      await tester.pumpAndSettle();
+      expect(find.text('Halftime'), findsNothing);
+      expect(find.text('Result'), findsOneWidget);
+    },
+  );
 }
