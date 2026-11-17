@@ -18,8 +18,32 @@ class GameScreen extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: api,
     builder: (context, _) {
-      final game = api.state!.games.firstWhere((item) => item.id == gameId);
-      final pick = api.state!.pickFor(gameId);
+      final state = api.state;
+      final game = state?.games.where((item) => item.id == gameId).firstOrNull;
+      if (game == null) {
+        return DetailPage(
+          title: 'Game details',
+          children: [
+            const EmptyMessage(
+              title: 'Game unavailable',
+              message: 'This game is no longer in the current schedule. Your saved picks are still in My picks.',
+              icon: Icons.event_busy_outlined,
+            ),
+            if (api.error != null)
+              ServerError(
+                message: api.error!,
+                onRetry: api.busy ? null : () => api.refresh(),
+              ),
+            FButton(
+              onPress: api.busy ? null : () => api.refresh(),
+              child: ButtonLabel(
+                api.busy ? 'Checking scores…' : 'Refresh scores',
+              ),
+            ),
+          ],
+        );
+      }
+      final pick = state!.pickFor(gameId);
       final text = Theme.of(context).textTheme;
       final feedNotice = api.state!.nfl.description;
 
@@ -94,7 +118,17 @@ class GameScreen extends StatelessWidget {
                       style: const TextStyle(color: BetSafeColors.muted),
                     ),
 
-                    if (finalGame) ...[
+                    if (finalGame && pick.status == 'pending') ...[
+                      const SizedBox(height: 24),
+                      const Text(
+                        'Result pending',
+                        style: TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'The game has ended. Your coins will update when your pick is settled.',
+                      ),
+                    ] else if (finalGame) ...[
                       const SizedBox(height: 24),
                       Text(
                         pick.status == 'refunded'

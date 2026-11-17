@@ -144,4 +144,94 @@ void main() {
     expect(find.text('14 : 17'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+  testWidgets(
+    'a game missing from refreshed data can recover without crashing',
+    (tester) async {
+      var missing = false;
+      final api = BetSafeApi(
+        client: MockClient(
+          (_) async => http.Response(
+            jsonEncode(
+              stateJson(
+                nfl: nflOk(),
+                games: missing
+                    ? []
+                    : [
+                        nflGameJson(
+                          status: 'live',
+                          awayScore: 14,
+                          homeScore: 10,
+                        ),
+                      ],
+              ),
+            ),
+            200,
+          ),
+        ),
+      );
+      addTearDown(api.dispose);
+      await api.refresh();
+      await tester.pumpWidget(
+        ForuiTestApp(
+          home: GameScreen(api: api, gameId: 'bdl-1'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      missing = true;
+      await api.refresh();
+      await tester.pumpAndSettle();
+      expect(find.text('Game unavailable'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      missing = false;
+      await tester.ensureVisible(find.text('Refresh scores'));
+      await tester.tap(find.text('Refresh scores'));
+      await tester.pumpAndSettle();
+      expect(find.text('14 : 10'), findsOneWidget);
+      expect(find.text('Game unavailable'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'final score waits for pick settlement instead of announcing a loss',
+    (tester) async {
+      var settled = false;
+      final api = BetSafeApi(
+        client: MockClient(
+          (_) async => http.Response(
+            jsonEncode(
+              stateJson(
+                nfl: nflOk(),
+                games: [
+                  nflGameJson(status: 'final', awayScore: 14, homeScore: 17),
+                ],
+                picks: [
+                  pickJson(
+                    gameId: 'bdl-1',
+                    status: settled ? 'won' : 'pending',
+                    payout: settled ? 200 : 0,
+                  ),
+                ],
+              ),
+            ),
+            200,
+          ),
+        ),
+      );
+      addTearDown(api.dispose);
+      await api.refresh();
+      await tester.pumpWidget(
+        ForuiTestApp(
+          home: GameScreen(api: api, gameId: 'bdl-1'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Result pending'), findsOneWidget);
+      expect(find.text('You lost'), findsNothing);
+      settled = true;
+      await api.refresh();
+      await tester.pumpAndSettle();
+      expect(find.text('Result pending'), findsNothing);
+      expect(find.text('You won'), findsOneWidget);
+    },
+  );
 }
