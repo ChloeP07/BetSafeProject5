@@ -17,6 +17,7 @@ import '../widgets/shared.dart';
 import '../widgets/sports_ui.dart';
 import 'game_screen.dart';
 import 'pick_screen.dart';
+import 'favorite_teams_screen.dart';
 
 const _ink = BetSafeColors.ink;
 const _yellow = BetSafeColors.yellow;
@@ -192,6 +193,19 @@ class _GamesScreenState extends State<GamesScreen> {
                 ),
                 _CoinChip(state: state),
               ],
+            ),
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const FavoriteTeamsScreen(),
+                ),
+              ),
+              icon: const Icon(Icons.star_outline_rounded),
+              label: const Text('Favorite teams'),
+              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
             ),
           ),
           if (walletNotice != null) ...[
