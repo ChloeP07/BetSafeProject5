@@ -20,6 +20,8 @@ class Game {
     this.awayLogoUrl,
     this.homeLogoUrl,
     this.statusDetail,
+    this.awayTeamId = '',
+    this.homeTeamId = '',
     this.league = League.nfl,
     this.clock,
     this.awayColor,
@@ -41,6 +43,8 @@ class Game {
     awayLogoUrl: json['awayLogoUrl'] as String?,
     homeLogoUrl: json['homeLogoUrl'] as String?,
     statusDetail: json['statusDetail'] as String?,
+    awayTeamId: json['awayTeamId'] as String? ?? '',
+    homeTeamId: json['homeTeamId'] as String? ?? '',
     league: League.from(json['league'] as String?),
     clock: json['clock'] as String?,
     awayColor: _color(json['awayColor']),
@@ -54,6 +58,7 @@ class Game {
   final String source, awayAbbreviation, homeAbbreviation;
   final String? awayLogoUrl, homeLogoUrl;
   final String? statusDetail;
+  final String awayTeamId, homeTeamId;
   final DateTime? kickoff;
   final League league;
 

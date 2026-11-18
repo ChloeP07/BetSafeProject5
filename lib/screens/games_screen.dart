@@ -217,7 +217,7 @@ class _GamesScreenState extends State<GamesScreen> {
             child: TextButton.icon(
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => const FavoriteTeamsScreen(),
+                  builder: (_) => FavoriteTeamsScreen(games: api.state!.games),
                 ),
               ),
               icon: const Icon(Icons.star_outline_rounded),

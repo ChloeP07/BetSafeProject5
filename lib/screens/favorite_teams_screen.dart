@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../models/favorite_team.dart';
-import '../models/nfl_teams.dart';
+import '../models/demo_state.dart';
+import '../models/leagues.dart';
+import '../models/favorite_team_options.dart';
 import '../services/favorite_teams_store.dart';
 import '../theme.dart';
 import '../widgets/glass.dart';
@@ -9,8 +11,9 @@ import '../widgets/shared.dart';
 import '../widgets/sports_ui.dart';
 
 class FavoriteTeamsScreen extends StatefulWidget {
-  const FavoriteTeamsScreen({super.key, this.store});
+  const FavoriteTeamsScreen({super.key, this.store, this.games = const []});
   final FavoriteTeamsStore? store;
+  final List<Game> games;
 
   @override
   State<FavoriteTeamsScreen> createState() => _FavoriteTeamsScreenState();
@@ -24,6 +27,7 @@ class _FavoriteTeamsScreenState extends State<FavoriteTeamsScreen> {
   String? error;
   final search = TextEditingController();
   bool savedOnly = false;
+  League? selectedLeague;
 
   @override
   void dispose() {
@@ -34,6 +38,7 @@ class _FavoriteTeamsScreenState extends State<FavoriteTeamsScreen> {
   void _clearFilters() => setState(() {
     search.clear();
     savedOnly = false;
+    selectedLeague = null;
   });
 
   @override
@@ -81,22 +86,22 @@ class _FavoriteTeamsScreenState extends State<FavoriteTeamsScreen> {
   @override
   Widget build(BuildContext context) {
     final query = search.text.trim().toLowerCase();
-    final teams = nflTeamCodes.entries.where((entry) {
+    final teams = favoriteTeamOptions(widget.games, favorites).where((option) {
       final matches =
-          entry.key.toLowerCase().contains(query) ||
-          entry.value.toLowerCase().contains(query);
-      final saved = favorites.any(
-        (team) =>
-            team.league == 'nfl' && team.teamId == entry.value.toLowerCase(),
-      );
-      return matches && (!savedOnly || saved);
+          option.team.name.toLowerCase().contains(query) ||
+          (option.code ?? '').toLowerCase().contains(query);
+      return matches &&
+          (!savedOnly || favorites.contains(option.team)) &&
+          (selectedLeague == null || selectedLeague == option.league);
     }).toList();
     return DetailPage(
       title: 'Favorite teams',
       children: [
         Text('Your teams', style: Theme.of(context).textTheme.headlineSmall),
         const SizedBox(height: 8),
-        const Text('Tap a star to keep your favorites saved on this device.'),
+        const Text(
+          'Tap a star to save a team. Lists include recent and upcoming games.',
+        ),
         const SizedBox(height: 16),
         if (loading)
           const Center(child: CircularProgressIndicator())
@@ -131,20 +136,36 @@ class _FavoriteTeamsScreenState extends State<FavoriteTeamsScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: FilterChip(
-              label: const Text('Saved only'),
-              selected: savedOnly,
-              onSelected: (value) => setState(() => savedOnly = value),
-              materialTapTargetSize: MaterialTapTargetSize.padded,
-            ),
+          Wrap(
+            spacing: 12,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              DropdownButton<League>(
+                value: selectedLeague,
+                hint: const Text('All leagues'),
+                onChanged: (value) => setState(() => selectedLeague = value),
+                items: [
+                  const DropdownMenuItem(
+                    value: null,
+                    child: Text('All leagues'),
+                  ),
+                  for (final league in League.values)
+                    DropdownMenuItem(value: league, child: Text(league.label)),
+                ],
+              ),
+              FilterChip(
+                label: const Text('Saved only'),
+                selected: savedOnly,
+                onSelected: (value) => setState(() => savedOnly = value),
+                materialTapTargetSize: MaterialTapTargetSize.padded,
+              ),
+            ],
           ),
           const SizedBox(height: 12),
           if (teams.isEmpty) ...[
             Text(
               savedOnly && query.isEmpty
-                  ? 'No saved NFL teams yet. Add a star from the full list.'
+                  ? 'No saved teams yet. Add a star from the full list.'
                   : 'No teams match your search.',
             ),
             TextButton(
@@ -152,48 +173,62 @@ class _FavoriteTeamsScreenState extends State<FavoriteTeamsScreen> {
               child: const Text('Show all teams'),
             ),
           ],
-          for (final entry in teams) ...[
-            Builder(
-              builder: (context) {
-                final team = FavoriteTeam(
-                  league: 'nfl',
-                  teamId: entry.value,
-                  name: entry.key,
-                );
-                final selected = favorites.contains(team);
-                return GlassPanel(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 4,
-                  ),
-                  child: Row(
-                    children: [
-                      TeamBadge(team: team.name, size: 44),
-                      const SizedBox(width: 12),
-                      Expanded(child: Text(team.name)),
-                      IconButton(
-                        key: ValueKey('favorite-${team.id}'),
-                        tooltip:
-                            '${selected ? 'Remove' : 'Add'} ${team.name} ${selected ? 'from' : 'to'} favorites',
-                        isSelected: selected,
-                        constraints: const BoxConstraints(
-                          minWidth: 48,
-                          minHeight: 48,
-                        ),
-                        onPressed: saving ? null : () => _toggle(team),
-                        icon: const Icon(Icons.star_border_rounded),
-                        selectedIcon: const Icon(Icons.star_rounded),
-                        color: selected
-                            ? BetSafeColors.brownStrong
-                            : BetSafeColors.muted,
+          for (final league in League.values)
+            if (teams.any((option) => option.league == league)) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Text(
+                  league.label,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+              for (final option in teams.where(
+                (option) => option.league == league,
+              )) ...[
+                Builder(
+                  builder: (context) {
+                    final team = option.team;
+                    final selected = favorites.contains(team);
+                    return GlassPanel(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 4,
                       ),
-                    ],
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: 8),
-          ],
+                      child: Row(
+                        children: [
+                          TeamBadge(
+                            team: team.name,
+                            size: 44,
+                            league: league,
+                            code: option.code,
+                            logoUrl: option.logoUrl,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(child: Text(team.name)),
+                          IconButton(
+                            key: ValueKey('favorite-${team.id}'),
+                            tooltip:
+                                '${selected ? 'Remove' : 'Add'} ${team.name} ${selected ? 'from' : 'to'} favorites',
+                            isSelected: selected,
+                            constraints: const BoxConstraints(
+                              minWidth: 48,
+                              minHeight: 48,
+                            ),
+                            onPressed: saving ? null : () => _toggle(team),
+                            icon: const Icon(Icons.star_border_rounded),
+                            selectedIcon: const Icon(Icons.star_rounded),
+                            color: selected
+                                ? BetSafeColors.brownStrong
+                                : BetSafeColors.muted,
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 8),
+              ],
+            ],
         ],
       ],
     );

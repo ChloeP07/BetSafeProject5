@@ -39,6 +39,8 @@ export function normalizeEvent(league, event) {
     id: `espn-${league}-${event.id}`, source: 'espn', league,
     home: home.team.displayName, away: away.team.displayName,
     homeAbbreviation: home.team.abbreviation ?? '', awayAbbreviation: away.team.abbreviation ?? '',
+    homeTeamId: String(home.team.id ?? home.team.abbreviation ?? ''),
+    awayTeamId: String(away.team.id ?? away.team.abbreviation ?? ''),
     homeLogoUrl: home.team.logo ?? null, awayLogoUrl: away.team.logo ?? null,
     homeColor: hex(home.team.color), homeAltColor: hex(home.team.alternateColor),
     awayColor: hex(away.team.color), awayAltColor: hex(away.team.alternateColor),
@@ -82,6 +84,9 @@ export function createScoresFeed({ leagues = LEAGUE_IDS, fetchImpl = fetch, now 
   async function requestDay({ league, day }) {
     const url = new URL(`${BASE}/${LEAGUES[league].espnPath}/scoreboard`);
     url.searchParams.set('dates', day);
+    // College defaults can show only ranked teams; include the full division.
+    if (LEAGUES[league].group) url.searchParams.set('groups', LEAGUES[league].group);
+    url.searchParams.set('limit', '1000');
     const response = await fetchImpl(url, { signal: AbortSignal.timeout(7000) });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const body = await response.json();

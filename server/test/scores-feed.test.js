@@ -119,3 +119,20 @@ test('every sport has a demo game that plays out with its own scores', () => {
     assert.equal(game.clock, null);
   }
 });
+
+test('college leagues request the complete division and preserve team IDs and timing', async () => {
+  const urls = [];
+  const feed = createScoresFeed({ leagues: ['ncaaf', 'ncaam', 'ncaaw'], fetchImpl: async (url) => {
+    urls.push(url);
+    const raw = event({ state: 'in' });
+    raw.competitions[0].competitors.find(side => side.homeAway === 'home').team.id = '150';
+    return Response.json({ events: [raw] });
+  } });
+  const result = await feed.get();
+  assert.equal(result.error, null);
+  assert.equal(result.games.length, 3);
+  assert.ok(urls.every(url => url.searchParams.get('limit') === '1000'));
+  assert.ok(urls.filter(url => url.pathname.includes('college-football')).every(url => url.searchParams.get('groups') === '80'));
+  assert.ok(urls.filter(url => url.pathname.includes('basketball')).every(url => url.searchParams.get('groups') === '50'));
+  assert.ok(result.games.every(game => game.homeTeamId === '150'));
+});

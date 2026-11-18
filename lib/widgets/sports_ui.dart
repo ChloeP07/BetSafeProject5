@@ -66,7 +66,7 @@ class TeamBadge extends StatelessWidget {
     final cdnCode = abbreviation == 'WAS' && sport == League.nfl
         ? 'wsh'
         : abbreviation.toLowerCase();
-    final cdn = !RegExp(r'^[a-z0-9]+$').hasMatch(cdnCode)
+    final cdn = sport.isCollege || !RegExp(r'^[a-z0-9]+$').hasMatch(cdnCode)
         ? null
         : 'https://a.espncdn.com/i/teamlogos/${sport.name}/500/$cdnCode.png';
     final provided = logoUrl?.trim();
@@ -154,8 +154,8 @@ class BadgePainter extends CustomPainter {
   /// The outline of the badge for [league], in a [size] square.
   static Path outline(League league, Size size) {
     final w = size.width, h = size.height;
-    return switch (league) {
-      League.nfl =>
+    return switch (league.badgeSport) {
+      League.nfl || League.ncaaf =>
         Path()
           ..moveTo(w * .5, h * .03)
           ..quadraticBezierTo(w * .72, h * .13, w * .93, h * .1)
@@ -174,7 +174,7 @@ class BadgePainter extends CustomPainter {
           ..lineTo(w * .06, h * .74)
           ..lineTo(w * .06, h * .26)
           ..close(),
-      League.nba || League.mlb =>
+      League.nba || League.ncaam || League.ncaaw || League.mlb =>
         Path()..addOval(Rect.fromLTWH(w * .03, h * .03, w * .94, h * .94)),
     };
   }
@@ -199,14 +199,17 @@ class BadgePainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = w * .045
       ..strokeCap = StrokeCap.round;
-    switch (league) {
+    switch (league.badgeSport) {
       case League.nfl:
+      case League.ncaaf:
         // A helmet stripe down the middle, behind the letters.
         canvas.drawRect(
           Rect.fromLTWH(w * .44, 0, w * .12, h),
           Paint()..color = look.accent.withValues(alpha: .35),
         );
       case League.nba:
+      case League.ncaam:
+      case League.ncaaw:
         // Basketball seams.
         canvas.drawLine(Offset(w * .5, 0), Offset(w * .5, h), mark);
         canvas.drawLine(Offset(0, h * .5), Offset(w, h * .5), mark);

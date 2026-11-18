@@ -49,7 +49,7 @@ abstract final class TeamLooks {
     League league,
   ) {
     final fallback = of(team, league: league);
-    _known[team.trim()] = TeamLook(
+    _known['${league.name}:${team.trim()}'] = TeamLook(
       code: code.trim().isEmpty ? fallback.code : code.trim().toUpperCase(),
       color: color ?? fallback.color,
       accent: accent ?? fallback.accent,
@@ -60,7 +60,12 @@ abstract final class TeamLooks {
   /// The look for [team]. A team the server has not sent falls back to the
   /// known NFL colors, then to a steady color picked from its name.
   static TeamLook of(String team, {League? league, String code = ''}) {
-    final known = _known[team.trim()];
+    final known = league == null
+        ? _known.entries
+              .where((entry) => entry.key.endsWith(':${team.trim()}'))
+              .firstOrNull
+              ?.value
+        : _known['${league.name}:${team.trim()}'];
     if (known != null) {
       return code.trim().isEmpty
           ? known

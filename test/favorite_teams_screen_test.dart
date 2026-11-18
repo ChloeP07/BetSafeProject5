@@ -1,4 +1,5 @@
 import 'package:betsafeproject5/models/favorite_team.dart';
+import 'package:betsafeproject5/models/demo_state.dart';
 import 'package:betsafeproject5/screens/favorite_teams_screen.dart';
 import 'package:betsafeproject5/services/favorite_teams_store.dart';
 import 'package:flutter/material.dart';
@@ -129,7 +130,7 @@ void main() {
     await tester.tap(star);
     await tester.pumpAndSettle();
     expect(
-      find.text('No saved NFL teams yet. Add a star from the full list.'),
+      find.text('No saved teams yet. Add a star from the full list.'),
       findsOneWidget,
     );
     await tester.tap(find.text('Show all teams'));
@@ -164,6 +165,54 @@ void main() {
       );
       expect(tester.widget<IconButton>(star).isSelected, isTrue);
       expect(store.teams, hasLength(1));
+    },
+  );
+  testWidgets(
+    'college favorites are grouped and the same school saves separately',
+    (tester) async {
+      final store = ScreenStore();
+      final games = [
+        for (final league in ['ncaam', 'ncaaw'])
+          Game.fromJson({
+            ...nflGameJson(),
+            'league': league,
+            'source': 'espn',
+            'home': 'Duke Blue Devils',
+            'away': 'North Carolina Tar Heels',
+            'homeTeamId': '150',
+            'awayTeamId': '153',
+            'homeAbbreviation': 'DUKE',
+            'awayAbbreviation': 'UNC',
+          }),
+      ];
+      await tester.pumpWidget(
+        ForuiTestApp(
+          home: FavoriteTeamsScreen(store: store, games: games),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Duke');
+      await tester.pumpAndSettle();
+      expect(find.text('College men’s basketball'), findsOneWidget);
+      expect(find.text('College women’s basketball'), findsOneWidget);
+      for (final league in ['ncaam', 'ncaaw']) {
+        final target = find.byKey(ValueKey('favorite-$league:150'));
+        await tester.ensureVisible(target);
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+      }
+      expect(store.teams.map((team) => team.id).toSet(), {
+        'ncaam:150',
+        'ncaaw:150',
+      });
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(
+        ForuiTestApp(home: FavoriteTeamsScreen(store: store)),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Duke');
+      await tester.pumpAndSettle();
+      expect(find.text('Duke Blue Devils'), findsNWidgets(2));
     },
   );
 }
