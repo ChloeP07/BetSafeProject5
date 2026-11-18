@@ -27,20 +27,9 @@ List<FavoriteTeamOption> favoriteTeamOptions(
   }
   for (final game in games) {
     for (final home in [false, true]) {
-      final name = home ? game.home : game.away;
+      final team = favoriteTeamForGame(game, home: home);
+      if (team == null) continue;
       final code = home ? game.homeAbbreviation : game.awayAbbreviation;
-      final providerId = home ? game.homeTeamId : game.awayTeamId;
-      final id = game.league == League.nfl
-          ? (code.isEmpty ? teamCode(name) : code)
-          : (providerId.isEmpty ? code : providerId);
-      if (id.isEmpty || !RegExp(r'^[a-zA-Z0-9][a-zA-Z0-9_-]*$').hasMatch(id)) {
-        continue;
-      }
-      final team = FavoriteTeam(
-        league: game.league.name,
-        teamId: id,
-        name: name,
-      );
       options[team.id] = FavoriteTeamOption(
         team,
         game.league,
@@ -60,3 +49,23 @@ List<FavoriteTeamOption> favoriteTeamOptions(
     return byLeague != 0 ? byLeague : a.team.name.compareTo(b.team.name);
   });
 }
+
+/// One identity rule shared by the favorites screen and game filtering.
+FavoriteTeam? favoriteTeamForGame(Game game, {required bool home}) {
+  final name = home ? game.home : game.away;
+  final code = home ? game.homeAbbreviation : game.awayAbbreviation;
+  final providerId = home ? game.homeTeamId : game.awayTeamId;
+  final id = game.league == League.nfl
+      ? (code.isEmpty ? teamCode(name) : code)
+      : (providerId.isEmpty ? code : providerId);
+  if (name.trim().isEmpty ||
+      id.isEmpty ||
+      !RegExp(r'^[a-zA-Z0-9][a-zA-Z0-9_-]*$').hasMatch(id)) {
+    return null;
+  }
+  return FavoriteTeam(league: game.league.name, teamId: id, name: name);
+}
+
+bool isFavoriteGame(Game game, Iterable<FavoriteTeam> favorites) =>
+    favorites.contains(favoriteTeamForGame(game, home: false)) ||
+    favorites.contains(favoriteTeamForGame(game, home: true));

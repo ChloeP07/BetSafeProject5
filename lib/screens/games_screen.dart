@@ -5,6 +5,8 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:forui/forui.dart';
 
 import '../models/demo_state.dart';
+import '../models/favorite_team.dart';
+import '../models/favorite_team_options.dart';
 import '../models/game_list.dart';
 import '../models/game_status.dart';
 import '../models/game_time.dart';
@@ -12,6 +14,7 @@ import '../models/leagues.dart';
 import '../models/nfl_teams.dart';
 import '../models/pick_rules.dart';
 import '../services/betsafe_api.dart';
+import '../services/favorite_teams_store.dart';
 import '../theme.dart';
 import '../widgets/glass.dart';
 import '../widgets/motion.dart';
@@ -33,8 +36,9 @@ TextStyle _type(double size, double weight, [Color color = _ink]) => TextStyle(
 );
 
 class GamesScreen extends StatefulWidget {
-  const GamesScreen({super.key, required this.api});
+  const GamesScreen({super.key, required this.api, this.favoritesStore});
   final BetSafeApi api;
+  final FavoriteTeamsStore? favoritesStore;
 
   @override
   State<GamesScreen> createState() => _GamesScreenState();
@@ -50,6 +54,56 @@ class _GamesScreenState extends State<GamesScreen> {
   final search = TextEditingController();
   bool showFinished = false;
   late final Timer clock;
+  FavoriteTeamsStore? _favoritesStore;
+  List<FavoriteTeam> favorites = const [];
+  bool favoriteGamesOnly = false;
+  bool loadingFavorites = false;
+
+  FavoriteTeamsStore get favoritesStore =>
+      _favoritesStore ??= widget.favoritesStore ?? FavoriteTeamsStore();
+
+  Future<void> _filterFavorites(bool selected) async {
+    if (loadingFavorites) return;
+    if (!selected) {
+      setState(() => favoriteGamesOnly = false);
+      return;
+    }
+    setState(() => loadingFavorites = true);
+    try {
+      final saved = await favoritesStore.load();
+      if (!mounted) return;
+      setState(() {
+        favorites = saved;
+        favoriteGamesOnly = true;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => favoriteGamesOnly = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Couldn’t load favorites. Try again.')),
+      );
+    } finally {
+      if (mounted) setState(() => loadingFavorites = false);
+    }
+  }
+
+  Future<void> _manageFavorites() async {
+    try {
+      final store = favoritesStore;
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              FavoriteTeamsScreen(games: widget.api.state!.games, store: store),
+        ),
+      );
+      if (mounted && favoriteGamesOnly) await _filterFavorites(true);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Couldn’t open favorites. Try again.')),
+      );
+    }
+  }
 
   @override
   void initState() {
@@ -87,6 +141,7 @@ class _GamesScreenState extends State<GamesScreen> {
   void _clearFilters() => setState(() {
     filter = GameFilter.all;
     search.clear();
+    favoriteGamesOnly = false;
   });
 
   void _open(Game game, {String? team}) {
@@ -108,7 +163,11 @@ class _GamesScreenState extends State<GamesScreen> {
     final now = DateTime.now();
     // Only the chosen sport, in both the live and the demo lists.
     final inLeague = state.games
-        .where((game) => league == null || game.league == league)
+        .where(
+          (game) =>
+              (league == null || game.league == league) &&
+              (!favoriteGamesOnly || isFavoriteGame(game, favorites)),
+        )
         .toList();
     final nfl = gamesForSource(inLeague, simulation: false)
       ..sort((a, b) => (a.kickoff ?? now).compareTo(b.kickoff ?? now));
@@ -212,18 +271,25 @@ class _GamesScreenState extends State<GamesScreen> {
               ],
             ),
           ),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => FavoriteTeamsScreen(games: api.state!.games),
-                ),
+          Wrap(
+            spacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              TextButton.icon(
+                onPressed: _manageFavorites,
+                icon: const Icon(Icons.star_outline_rounded),
+                label: const Text('Favorite teams'),
+                style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
               ),
-              icon: const Icon(Icons.star_outline_rounded),
-              label: const Text('Favorite teams'),
-              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-            ),
+              FilterChip(
+                label: Text(
+                  loadingFavorites ? 'Loading favorites…' : 'Favorite games',
+                ),
+                selected: favoriteGamesOnly,
+                onSelected: loadingFavorites ? null : _filterFavorites,
+                materialTapTargetSize: MaterialTapTargetSize.padded,
+              ),
+            ],
           ),
           const SizedBox(height: 16),
           // The sport picker: every sport, or one league at a time.
@@ -359,14 +425,22 @@ class _GamesScreenState extends State<GamesScreen> {
               children: [
                 if (listGames.isEmpty)
                   _EmptyList(
-                    title: isDemo
+                    title: favoriteGamesOnly && inLeague.isEmpty
+                        ? 'No favorite games'
+                        : isDemo
                         ? 'No demo games available'
                         : featured == null
                         ? 'No ${league?.label ?? 'live'} games this week'
                         : 'No more games this week',
-                    message: isDemo
+                    message: favoriteGamesOnly && inLeague.isEmpty
+                        ? (favorites.isEmpty
+                              ? 'Save a team to see its games here.'
+                              : 'No games for your favorites in this sport right now.')
+                        : isDemo
                         ? 'Restart the demo server to bring back the sample games.'
                         : 'Pull down to refresh, or choose Demo to try the full pick flow.',
+                    action: favoriteGamesOnly ? 'Show all games' : null,
+                    onAction: favoriteGamesOnly ? _clearFilters : null,
                   )
                 else if (shown.isEmpty)
                   _EmptyList(

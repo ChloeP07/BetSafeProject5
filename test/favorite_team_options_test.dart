@@ -86,4 +86,22 @@ void main() {
     );
     TeamLooks.clear();
   });
+  test('favorite games match either side and never cross college leagues', () {
+    final men = college(League.ncaam);
+    final women = college(League.ncaaw);
+    final duke = FavoriteTeam(
+      league: 'ncaam',
+      teamId: '150',
+      name: 'Duke Blue Devils',
+    );
+    final unc = FavoriteTeam(
+      league: 'ncaam',
+      teamId: '153',
+      name: 'North Carolina Tar Heels',
+    );
+    expect(isFavoriteGame(men, [duke]), isTrue);
+    expect(isFavoriteGame(men, [unc]), isTrue);
+    expect(isFavoriteGame(women, [duke, unc]), isFalse);
+    expect(isFavoriteGame(men, []), isFalse);
+  });
 }
