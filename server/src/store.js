@@ -1,14 +1,36 @@
 import { randomUUID } from 'node:crypto';
 
+// A demo game, one per sport, so the full pick flow can be tried at any time.
+// Team colors are plain facts used for the app's own badges.
+const demo = (id, league, [away, awayAbbreviation, awayColor, awayAltColor], [home, homeAbbreviation, homeColor, homeAltColor]) => ({
+  id, league, away, home, awayAbbreviation, homeAbbreviation, awayColor, awayAltColor, homeColor, homeAltColor,
+  label: 'Demo matchup', status: 'scheduled', awayScore: 0, homeScore: 0,
+});
+
+// How each sport's simulation plays out: a live score with its clock, then the
+// final. The home team always wins, so a video or a test can be repeated.
+const SIMULATION = {
+  nfl: { live: [20, 24, 'Q4 2:31', 'fourth quarter'], final: [20, 27] },
+  nba: { live: [96, 101, 'Q4 3:12', 'fourth quarter'], final: [104, 111] },
+  nhl: { live: [1, 2, '3rd 6:40', 'third period'], final: [2, 3] },
+  mlb: { live: [3, 4, 'Bot 8th', 'eighth inning'], final: [3, 5] },
+};
+
+/** Games from a live feed, as opposed to the app's own demo games. */
+export const isFeedGame = (game) => Boolean(game.source);
+
 // Deliberately fictional fixtures: no real schedule, odds, or results are claimed.
 export function createStore() {
   return {
     day: new Date().toISOString().slice(0, 10),
     account: { id: 'demo', name: 'Demo player', coins: 1000, dailyLimit: 500, dailyStaked: 0 },
     games: [
-      { id: 'demo-1', away: 'Kansas City Chiefs', home: 'Buffalo Bills', label: 'Demo matchup', status: 'scheduled', awayScore: 0, homeScore: 0 },
-      { id: 'demo-2', away: 'Dallas Cowboys', home: 'Philadelphia Eagles', label: 'Demo matchup', status: 'scheduled', awayScore: 0, homeScore: 0 },
-      { id: 'demo-3', away: 'Green Bay Packers', home: 'Chicago Bears', label: 'Demo matchup', status: 'scheduled', awayScore: 0, homeScore: 0 },
+      demo('demo-1', 'nfl', ['Kansas City Chiefs', 'KC', '#e31837', '#ffb612'], ['Buffalo Bills', 'BUF', '#00338d', '#d50a0a']),
+      demo('demo-2', 'nfl', ['Dallas Cowboys', 'DAL', '#002a5c', '#b0b7bc'], ['Philadelphia Eagles', 'PHI', '#06424d', '#a5acaf']),
+      demo('demo-3', 'nfl', ['Green Bay Packers', 'GB', '#204e32', '#ffb612'], ['Chicago Bears', 'CHI', '#0b1c3a', '#e64100']),
+      demo('demo-4', 'nba', ['Boston Celtics', 'BOS', '#008348', '#ffffff'], ['Los Angeles Lakers', 'LAL', '#552583', '#fdb927']),
+      demo('demo-5', 'nhl', ['New York Rangers', 'NYR', '#0038a8', '#ce1126'], ['Boston Bruins', 'BOS', '#231f20', '#fcb514']),
+      demo('demo-6', 'mlb', ['New York Yankees', 'NYY', '#132448', '#c4ced4'], ['Los Angeles Dodgers', 'LAD', '#005a9c', '#ef3e42']),
     ],
     picks: [],
     collection: [],
@@ -33,9 +55,9 @@ export function placePick(store, { gameId, team, stake } = {}) {
   const game = store.games.find((item) => item.id === gameId);
   requireCondition(game, 'Game not found.', 404);
   requireCondition(game.status === 'scheduled', 'Picks are closed for this game.', 409);
-  if (game.source === 'balldontlie') {
+  if (isFeedGame(game)) {
     requireCondition(store.nfl?.fetchedAt && !store.nfl.stale && Date.now() - Date.parse(store.nfl.fetchedAt) <= 120_000,
-      'Fresh NFL data is needed before accepting this pick. Try refreshing.', 409);
+      'Fresh live scores are needed before accepting this pick. Try refreshing.', 409);
     requireCondition(Date.parse(game.kickoff) > Date.now(), 'Picks close at kickoff.', 409);
   }
   requireCondition(team === game.home || team === game.away, 'Choose a team in this game.');
@@ -54,14 +76,17 @@ export function placePick(store, { gameId, team, stake } = {}) {
 export function advanceDemo(store, gameId) {
   const game = store.games.find((item) => item.id === gameId);
   requireCondition(game, 'Game not found.', 404);
-  requireCondition(game.source !== 'balldontlie', 'Real NFL games cannot be simulated.', 409);
+  requireCondition(!isFeedGame(game), 'Real games cannot be simulated.', 409);
   requireCondition(game.status !== 'final', 'This game has already finished.', 409);
   requireCondition(store.picks.some((pick) => pick.gameId === gameId), 'Make a pick before starting the simulation.', 409);
+  const plan = SIMULATION[game.league ?? 'nfl'];
   if (game.status === 'scheduled') {
-    Object.assign(game, { status: 'live', awayScore: 20, homeScore: 24, label: 'Simulation · fourth quarter' });
+    const [awayScore, homeScore, clock, stage] = plan.live;
+    Object.assign(game, { status: 'live', awayScore, homeScore, clock, label: `Simulation · ${stage}` });
     return;
   }
-  Object.assign(game, { status: 'final', awayScore: 20, homeScore: 27, label: 'Simulation · final' });
+  const [awayScore, homeScore] = plan.final;
+  Object.assign(game, { status: 'final', awayScore, homeScore, clock: null, label: 'Simulation · final' });
   for (const pick of store.picks.filter((item) => item.gameId === gameId && item.status === 'pending')) {
     pick.status = pick.team === game.home ? 'won' : 'lost';
     if (pick.status === 'won') {
@@ -74,12 +99,12 @@ export function advanceDemo(store, gameId) {
 }
 
 
-// Merge provider records without dropping previously picked games outside the date window.
+// Merge provider records (any league) without dropping previously picked games outside the date window.
 export function syncNfl(store, feed) {
   const { games, ...metadata } = feed;
   store.nfl = metadata;
   const incomingIds = new Set(games.map((game) => game.id));
-  store.games = store.games.filter((game) => game.source !== 'balldontlie' ||
+  store.games = store.games.filter((game) => !isFeedGame(game) ||
     (!incomingIds.has(game.id) && store.picks.some((pick) => pick.gameId === game.id)));
   store.games.push(...games);
   if (feed.stale) return;

@@ -14,7 +14,9 @@ export function createApp({ store = createStore(), demoEnabled = true, nflFeed =
     res.json(snapshot(store));
   });
   app.post('/api/picks', async (req, res) => {
-    if (typeof req.body?.gameId === 'string' && req.body.gameId.startsWith('bdl-')) await refreshNfl();
+    // A pick on a real game needs up-to-date data, so the server checks kickoff
+    // against the latest schedule.
+    if (typeof req.body?.gameId === 'string' && !req.body.gameId.startsWith('demo-')) await refreshNfl();
     placePick(store, req.body);
     res.status(201).json(snapshot(store));
   });

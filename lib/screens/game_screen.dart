@@ -40,6 +40,10 @@ class GameScreen extends StatelessWidget {
                 api.busy ? 'Checking scores…' : 'Refresh scores',
               ),
             ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Back to games'),
+            ),
           ],
         );
       }

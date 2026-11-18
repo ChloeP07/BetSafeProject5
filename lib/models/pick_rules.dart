@@ -15,7 +15,7 @@ enum PickBlock {
   /// A pick for this game already exists.
   alreadyPicked,
 
-  /// The NFL data is stale or failed to load, so the server would turn down
+  /// The live scores are stale or failed to load, so the server would turn down
   /// a pick for a real game until a refresh succeeds.
   staleData,
 
@@ -122,7 +122,7 @@ String? stakeProblemMessage(
 String? lockInHint(PickBlock? block) => switch (block) {
   null || PickBlock.alreadyPicked => null,
   PickBlock.closed => 'Picks are closed for this game.',
-  PickBlock.staleData => 'Refresh the NFL data to continue.',
+  PickBlock.staleData => 'Refresh the live scores to continue.',
   PickBlock.noAffordableStake => 'No stake fits right now.',
   PickBlock.noTeam => 'Choose a team to continue.',
   PickBlock.noStake => 'Choose a stake to continue.',

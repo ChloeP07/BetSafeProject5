@@ -11,6 +11,11 @@ extension GameStatusText on Game {
   /// leftover provider detail from an earlier update.
   String? get liveProgress {
     if (status != 'live' || isSimulation) return null;
+    // Multisport feeds already provide sport-specific timing, including
+    // baseball innings. Preserve it rather than parsing it as an NFL quarter.
+    if (this.clock?.trim() case final String timing when timing.isNotEmpty) {
+      return timing;
+    }
     final detail = statusDetail?.trim() ?? '';
     if (RegExp(r'\bhalf[ -]?time\b', caseSensitive: false).hasMatch(detail)) {
       return 'Halftime';

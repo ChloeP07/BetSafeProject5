@@ -16,7 +16,7 @@ import 'support/fixtures.dart';
 const serverMessages = [
   'Game not found.',
   'Picks are closed for this game.',
-  'Fresh NFL data is needed before accepting this pick. Try refreshing.',
+  'Fresh live scores are needed before accepting this pick. Try refreshing.',
   'Picks close at kickoff.',
   'Choose a team in this game.',
   'Choose a stake of 50, 100, or 250 coins.',
@@ -56,12 +56,7 @@ void main() {
 
   test('unknown errors pass through unchanged', () {
     expect(friendlyPickError('Something new.'), 'Something new.');
-    expect(
-      friendlyPickError(
-        'Cannot reach the demo server. Check that it is running and try again.',
-      ),
-      'Cannot reach the demo server. Check that it is running and try again.',
-    );
+    expect(friendlyPickError(ApiMessages.offline), ApiMessages.offline);
   });
 
   Future<void> rejectWith(WidgetTester tester, String error) async {

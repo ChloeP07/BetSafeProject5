@@ -294,11 +294,11 @@ void main() {
       expect(find.text('Clear filters'), findsNothing);
     });
 
-    testWidgets('an empty NFL schedule points to the demo games', (
+    testWidgets('an empty live schedule points to the demo games', (
       tester,
     ) async {
       await pumpApp(tester, stateJson(nfl: nflOk(), games: [demoGameJson()]));
-      expect(find.text('No NFL games available'), findsOneWidget);
+      expect(find.text('No live games this week'), findsOneWidget);
     });
   });
 

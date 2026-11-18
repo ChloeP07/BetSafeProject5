@@ -8,8 +8,8 @@ const _friendly = {
   'Picks are closed for this game.':
       'Picks just closed for this game. Go back to the games list to choose '
       'another.',
-  'Fresh NFL data is needed before accepting this pick. Try refreshing.':
-      'The NFL schedule needs a refresh before this pick can be saved. Tap '
+  'Fresh live scores are needed before accepting this pick. Try refreshing.':
+      'The live schedule needs a refresh before this pick can be saved. Tap '
       'Try again, then lock in your pick.',
   'Picks close at kickoff.':
       'This game has kicked off, so picks are closed. Go back to the games '
