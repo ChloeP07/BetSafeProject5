@@ -56,7 +56,7 @@ void main() {
 
     // Games: the wallet and the open game.
     expect(find.text('1,000'), findsOneWidget);
-    expect(find.text('500 left today'), findsOneWidget);
+    await expectDailyRemaining(tester, 500);
     await openGame(tester);
     await tester.pumpAndSettle();
     expect(find.byType(PickScreen), findsOneWidget);
@@ -96,7 +96,7 @@ void main() {
     // Back on Games, the server's new figures and the pick show.
     await goBack(tester);
     expect(find.text('750'), findsOneWidget);
-    expect(find.text('250 left today'), findsOneWidget);
+    await expectDailyRemaining(tester, 250);
     expect(find.text('BUF picked'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

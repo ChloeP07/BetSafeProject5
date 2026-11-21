@@ -61,7 +61,7 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, stateJson(nfl: staleNfl()));
-    await tester.tap(find.text('Demo'));
+    await selectLeague(tester, 'Demo games');
     await tester.pumpAndSettle();
     await openGame(tester);
     await tester.pumpAndSettle();

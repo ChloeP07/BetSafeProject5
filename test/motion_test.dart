@@ -4,6 +4,7 @@ import 'package:betsafeproject5/widgets/glass.dart';
 import 'package:betsafeproject5/widgets/motion.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:forui/forui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/fixtures.dart';
@@ -97,10 +98,11 @@ void main() {
 
   testWidgets('a card that a filter brings back rises in', (tester) async {
     await pumpApp(tester, stateJson());
-    await tester.tap(find.textContaining('Live ·'));
+    await revealTeamSearch(tester);
+    await tester.enterText(find.byType(FTextField), 'not a team');
     await tester.pumpAndSettle();
     expect(gameCard(), findsNothing);
-    await tester.tap(find.textContaining('All ·'));
+    await tester.enterText(find.byType(FTextField), '');
     await tester.pump();
     expect(
       find.ancestor(of: gameCard().first, matching: find.byType(Animate)),

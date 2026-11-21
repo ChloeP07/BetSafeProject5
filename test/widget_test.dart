@@ -135,11 +135,11 @@ void main() {
     await tester.pumpWidget(BetSafeApp(api: api));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.text('More this week'),
+      find.text('All games'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('More this week'), findsOneWidget);
+    expect(find.text('All games'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
   testWidgets(

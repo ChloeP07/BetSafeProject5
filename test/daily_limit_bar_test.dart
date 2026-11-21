@@ -66,10 +66,9 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, stateJson(dailyLimit: 800, dailyStaked: 200));
-    expect(find.text('600 left today'), findsOneWidget);
-    final ring = tester.widget<CircularProgressIndicator>(
-      find.byType(CircularProgressIndicator),
-    );
-    expect(ring.value, closeTo(.75, .001));
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    await tester.tap(find.byTooltip('Profile menu'));
+    await tester.pumpAndSettle();
+    expect(find.text('600 coins left to stake today'), findsOneWidget);
   });
 }

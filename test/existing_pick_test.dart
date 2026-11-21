@@ -38,7 +38,7 @@ void main() {
     await goBack(tester);
     expect(find.byType(GameScreen), findsNothing);
     expect(find.byType(PickScreen), findsNothing);
-    expect(find.text('More this week'), findsOneWidget);
+    expect(find.text('All games'), findsOneWidget);
   });
 
   testWidgets('locking in opens the game view exactly once', (tester) async {
@@ -64,7 +64,7 @@ void main() {
     expect(find.text('Your pick: Buffalo Bills'), findsOneWidget);
     // One Back reaches the list. A second game view would still be in the way.
     await goBack(tester);
-    expect(find.text('More this week'), findsOneWidget);
+    expect(find.text('All games'), findsOneWidget);
     expect(find.byType(GameScreen), findsNothing);
   });
 

@@ -35,7 +35,7 @@ void main() {
       await tester.tap(find.text('Back to games'));
       await tester.pumpAndSettle();
       expect(find.byType(GameScreen), findsNothing);
-      expect(find.text('Hey,'), findsOneWidget);
+      expect(find.text('Hey, Demo player'), findsOneWidget);
     });
   });
 

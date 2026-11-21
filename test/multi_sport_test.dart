@@ -36,11 +36,14 @@ Map<String, dynamic> nbaGameJson({
 
 /// Scrolls a button such as a sport or "Demo" into view, then taps it.
 Future<void> tapButton(WidgetTester tester, String label) async {
-  final target = find.text(label).first;
-  await tester.ensureVisible(target);
-  await tester.pumpAndSettle();
-  await tester.tap(target);
-  await tester.pumpAndSettle();
+  final labels = {
+    'NHL': 'Hockey · NHL',
+    'NBA': 'Basketball · NBA',
+    'NFL': 'Football · NFL',
+    'MLB': 'Baseball · MLB',
+    'Demo': 'Demo games',
+  };
+  await selectLeague(tester, labels[label] ?? label);
 }
 
 void main() {
@@ -183,9 +186,7 @@ void main() {
 
     testWidgets('offers every sport, then one at a time', (tester) async {
       await pumpApp(tester, mixed());
-      for (final label in ['All sports', 'NFL', 'NBA', 'NHL', 'MLB']) {
-        expect(find.text(label), findsWidgets);
-      }
+      expect(find.byType(DropdownButtonFormField<String>), findsOneWidget);
       expect(
         gameCard(away: 'Indiana Pacers', home: 'Cleveland Cavaliers'),
         findsOneWidget,
@@ -195,14 +196,14 @@ void main() {
         gameCard(away: 'Indiana Pacers', home: 'Cleveland Cavaliers'),
         findsNothing,
       );
-      expect(find.text('No NHL games this week'), findsOneWidget);
+      expect(find.textContaining('No games on'), findsOneWidget);
       await tapButton(tester, 'NBA');
       expect(
         gameCard(away: 'Indiana Pacers', home: 'Cleveland Cavaliers'),
         findsOneWidget,
       );
       // The NFL game is featured only while NFL games are shown.
-      expect(find.textContaining('· NFL'), findsNothing);
+      expect(find.text('Football · NFL'), findsNothing);
     });
 
     testWidgets('a live game shows its clock from the feed', (tester) async {
@@ -210,9 +211,9 @@ void main() {
       expect(find.text('Q3 5:12'), findsOneWidget);
     });
 
-    testWidgets('the featured game names its league', (tester) async {
+    testWidgets('mixed-sport cards name their leagues', (tester) async {
       await pumpApp(tester, mixed());
-      expect(find.textContaining('· NFL'), findsOneWidget);
+      expect(find.text('NFL'), findsOneWidget);
     });
 
     testWidgets('the demo list follows the chosen sport', (tester) async {

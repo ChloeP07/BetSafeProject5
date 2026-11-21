@@ -6,14 +6,16 @@ import 'glass.dart';
 import 'motion.dart';
 
 class PageBody extends StatelessWidget {
-  const PageBody({super.key, required this.children});
+  const PageBody({super.key, required this.children, this.physics});
   final List<Widget> children;
+  final ScrollPhysics? physics;
   @override
   Widget build(BuildContext context) => Align(
     alignment: Alignment.topCenter,
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 640),
       child: ListView(
+        physics: physics,
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
         children: children,
       ),

@@ -38,7 +38,7 @@ void main() {
     addTearDown(api.dispose);
     await tester.pumpWidget(BetSafeApp(api: api));
     await tester.pumpAndSettle();
-    final context = tester.element(find.text('More this week'));
+    final context = tester.element(find.text('All games'));
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => GameScreen(api: api, gameId: 'bdl-1'),

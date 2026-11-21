@@ -103,7 +103,7 @@ void main() {
     expect(find.byType(GameScreen), findsOneWidget);
     await goBack(tester);
     expect(find.byType(GameScreen), findsNothing);
-    expect(find.text('More this week'), findsOneWidget);
+    expect(find.text('All games'), findsOneWidget);
     expect(posts(requests), 0);
   });
 }

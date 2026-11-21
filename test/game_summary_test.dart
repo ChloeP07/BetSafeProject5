@@ -45,7 +45,7 @@ void main() {
     });
   });
 
-  testWidgets('the Games screen shows the summary', (tester) async {
+  testWidgets('the Games screen shows a compact game count', (tester) async {
     await pumpApp(
       tester,
       stateJson(
@@ -56,6 +56,6 @@ void main() {
         picks: [pickJson(gameId: 'demo-1')],
       ),
     );
-    expect(find.text('2 open · 1 picked'), findsOneWidget);
+    expect(find.text('2 games'), findsOneWidget);
   });
 }

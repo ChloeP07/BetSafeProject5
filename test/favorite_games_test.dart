@@ -70,44 +70,46 @@ void main() {
         FavoriteTeam(league: 'nfl', teamId: 'buf', name: 'Buffalo Bills'),
       ];
     await setup(tester, store);
-    await tester.tap(find.text('Favorite games'));
+    await tester.tap(find.text('My teams'));
     await tester.pumpAndSettle();
-    expect(find.text('All · 1'), findsOneWidget);
+    expect(find.text('1 game'), findsOneWidget);
     expect(find.text('Bills'), findsOneWidget);
     expect(find.text('Cowboys'), findsNothing);
-    await tester.tap(find.text('Favorite games'));
+    await tester.tap(find.text('All games'));
     await tester.pumpAndSettle();
-    expect(find.text('All · 2'), findsOneWidget);
+    expect(find.text('2 games'), findsOneWidget);
   });
   testWidgets('empty favorites explain how to get back to all games', (
     tester,
   ) async {
     await setup(tester, FilterStore());
-    await tester.tap(find.text('Favorite games'));
+    await tester.tap(find.text('My teams'));
     await tester.pumpAndSettle();
-    expect(find.text('Save a team to see its games here.'), findsOneWidget);
-    await tester.ensureVisible(find.text('Show all games'));
-    await tester.tap(find.text('Show all games'));
+    expect(find.text('No saved teams yet'), findsOneWidget);
+    await tester.ensureVisible(find.text('All games'));
+    await tester.tap(find.text('All games'));
     await tester.pumpAndSettle();
-    expect(find.text('All · 2'), findsOneWidget);
+    expect(find.text('2 games'), findsOneWidget);
   });
   testWidgets('storage failures leave the full game list available for retry', (
     tester,
   ) async {
     final store = FilterStore()..fail = true;
     await setup(tester, store);
-    await tester.tap(find.text('Favorite games'));
+    await tester.tap(find.text('My teams'));
     await tester.pumpAndSettle();
     expect(find.text('Couldn’t load favorites. Try again.'), findsOneWidget);
-    expect(find.text('All · 2'), findsOneWidget);
+    expect(find.text('2 games'), findsOneWidget);
     expect(
-      tester.widget<FilterChip>(find.byType(FilterChip)).selected,
-      isFalse,
+      tester
+          .widget<SegmentedButton<bool>>(find.byType(SegmentedButton<bool>))
+          .selected,
+      {false},
     );
     store.fail = false;
-    await tester.tap(find.text('Favorite games'));
+    await tester.tap(find.text('My teams'));
     await tester.pumpAndSettle();
-    expect(find.text('No favorite games'), findsOneWidget);
+    expect(find.text('No saved teams yet'), findsOneWidget);
   });
   testWidgets('removing a team updates the active filter when returning', (
     tester,
@@ -117,9 +119,9 @@ void main() {
         FavoriteTeam(league: 'nfl', teamId: 'buf', name: 'Buffalo Bills'),
       ];
     await setup(tester, store);
-    await tester.tap(find.text('Favorite games'));
+    await tester.tap(find.text('My teams'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Favorite teams'));
+    await openFavorites(tester);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Buffalo');
     await tester.pumpAndSettle();
@@ -130,6 +132,6 @@ void main() {
     Navigator.of(tester.element(find.text('Your teams'))).pop();
     await tester.pumpAndSettle();
     expect(store.teams, isEmpty);
-    expect(find.text('No favorite games'), findsOneWidget);
+    expect(find.text('No saved teams yet'), findsOneWidget);
   });
 }
