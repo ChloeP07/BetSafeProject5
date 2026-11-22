@@ -1,12 +1,14 @@
 # BetSafe
 
-Flutter phone app for virtual NFL picks and collectible rewards. Five-person student project. No login, deposits, cash-outs, or real-money purchases.
+Flutter phone app for virtual sports picks and collectible rewards. Five-person student project. No login, deposits, cash-outs, or real-money purchases.
 
 ## What works in this foundation
 
 Games → select a team and stake → submit to the Node server → start/finish a simulated game → view result → view earned team collectible. My picks shows pending and settled picks. Server validates stakes, duplicate picks, balance, and a 500-coin daily stake limit. A win returns 2× the stake including the original stake; this is a demo rule, not real betting odds. The home team wins each fixture so the video is repeatable.
 
-**NFL schedule** shows real schedules/scores from BALLDONTLIE when a server API key is configured. **Demo games** is the separate, explicitly labeled simulation. All stakes and payouts remain virtual; no sportsbook odds are fetched. Player cards, persistent storage, and deployment remain team tasks. One shared in-memory demo account starts with 1,000 coins. All connected clients share it, and restarting the server resets it. Daily stake usage resets at midnight UTC. Do not expose the demo server publicly.
+**Live games** use the current ESPN integration for NFL, NBA, NHL, MLB, college football, and men's/women's college basketball. The alternative BALLDONTLIE provider remains NFL-only. **Demo games** is the separate, labeled simulation. Favorites are saved locally on each device; account balances, picks, and collectibles still use one shared in-memory server account and reset when that server restarts. Daily stake usage resets at midnight UTC.
+
+See [Current handoff](docs/CURRENT_HANDOFF.md) for the latest navigation, startup commands, verified behavior, demo steps, and remaining release checks.
 
 ## Requirements
 

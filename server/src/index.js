@@ -4,7 +4,7 @@ import { createScoresFeed } from './scores-feed.js';
 const port = Number(process.env.PORT || 3000);
 const host = process.env.HOST || '127.0.0.1';
 // SCORES_PROVIDER picks where real games come from:
-//   espn (default)  NFL, NBA, NHL and MLB from ESPN's public scoreboard, no key
+//   espn (default)  Professional and college leagues from ESPN, no key
 //   balldontlie     NFL only, needs BALLDONTLIE_API_KEY
 //   off             demo games only
 const provider = process.env.SCORES_PROVIDER ?? 'espn';

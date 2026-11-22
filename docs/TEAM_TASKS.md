@@ -1,5 +1,7 @@
 # Five-person task list
 
+For the current integrated app and verified checks, read [Current handoff](CURRENT_HANDOFF.md). The role assignments below are the original team split; they are not confirmation of each teammate’s current progress.
+
 Replace Member 2–5 with names before sharing. Each member owns implementation, validation, and a short handoff for their area.
 
 | Owner | Assigned area | Next concrete work |
@@ -25,7 +27,7 @@ Replace Member 2–5 with names before sharing. Each member owns implementation,
 
 - [ ] Everyone can clone, install, start the server and launch the app
 - [x] Verify Android emulator manually
-- [ ] Verify iPhone simulator manually (deferred; build passed CI)
+- [x] Verify iPhone simulator manually (Games, favorites persistence, connection recovery)
 - [x] Confirm integrated main GitHub Actions server, Android and iOS jobs pass
 - [ ] Download a successful APK artifact from GitHub Actions
 - [x] Connect real NFL schedules/scores and verify authenticated provider access
@@ -45,11 +47,12 @@ Choose the presenter from any role based on microphone quality and confidence. E
 - [ ] Persistent database and separate anonymous demo sessions
 - [ ] Real sports provider credentials, refresh interval, quotas, and attribution confirmed
 - [x] Cache provider responses; handle timeout/rate-limit/outage without inventing scores
-- [ ] Automatic once-only settlement, ties/cancellations/refunds, restart recovery
+- [x] Once-only in-memory settlement and tie/cancellation refunds
+- [ ] Persistent restart recovery for accounts, picks, and rewards
 - [ ] Replace team collectibles with agreed player-card design; use licensed assets
 - [ ] Optional leaderboard/streaks only after the core loop works
 - [ ] Deploy HTTPS backend; disable demo controls; configure mobile release URLs
-- [ ] Device accessibility, network failure and release build checks
+- [ ] Final device accessibility and release build checks (local large-text and simulator recovery checks passed; latest Android/physical-phone checks remain)
 
 ## Branches and sports data
 

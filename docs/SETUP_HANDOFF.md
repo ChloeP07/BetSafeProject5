@@ -1,5 +1,7 @@
 # Setup and integration handoff
 
+The current runtime/navigation handoff is [CURRENT_HANDOFF.md](CURRENT_HANDOFF.md). The original foundation build evidence below is historical; it does not verify newer feature commits.
+
 ## Ready to build on
 
 - Flutter app and Node server with a working virtual-coin demo loop.
@@ -13,7 +15,7 @@
 
 The integrated foundation on main passed all three jobs: [Build and test](https://github.com/ChloeP07/BetSafeProject5/actions/runs/41814653526), commit 51f5665. Open the workflow's Artifacts section for the Android debug APK and iPhone simulator app.
 
-The latest launcher, workflow improvements, handoff updates and HTTP demo-flow test are local changes on setup-integration. Commit and push those yourself, then review their new checks before merging; the existing successful run does not verify unpushed changes.
+Use `git status` and the current branch’s actual GitHub Actions run to determine what remains unpublished. The historical run above does not verify the newer integrated feature branch.
 
 ## Teammate startup check
 
@@ -45,11 +47,11 @@ Do not check off another member's startup confirmation until they report it them
 ## Acceptance check before recording
 
 1. Use a clean local server session for a fresh 1,000-coin demo account. Restarting the server resets the shared in-memory account.
-2. Open Demo games, select the first matchup's home team and stake 100 coins.
+2. Choose Football · NFL and then Demo games in the league selector; select the first matchup's home team and stake 100 coins.
 3. Confirm the balance becomes 900, the pick appears in My picks, and the limit has 400 coins remaining.
 4. Start the simulation, then finish it. Confirm the winning result returns 200 coins (balance 1,100).
 5. Open Collection and confirm one collectible is earned. Refresh without duplicating coins or rewards.
-6. Check that NFL schedule shows a source/fetch time, while Demo games remains labeled simulation.
+6. Check live games and refresh freshness, then verify that Demo games remains labeled simulation. Provider implementation details are kept out of the normal Games UI.
 7. Record the running app with narration, export MP4 under 90 seconds, and play it back before submission.
 
 The disposable HTTP demo-flow test automates the server-side part of this check inside npm run check. It does not mutate the running app's account or call BALLDONTLIE. Manual navigation/recording still needs the emulator.
@@ -63,8 +65,8 @@ Your continuing integration work begins when feature PRs arrive: review shared-f
 ## Known limits to communicate
 
 - One shared in-memory demo account; restarts reset it. Persistence/separate users belong to the server owner.
-- NFL scores refresh about once per minute; play-by-play is not connected. In-game freshness still needs a live-game check.
+- Live scores and available clocks refresh about once per minute. College updates were observed; an actual live NFL-game acceptance check remains separate. Play-by-play is not connected.
 - Scores corrected after settlement and long-postponed games need further server work.
-- iPhone simulator builds passed CI. Manual iPhone runtime verification is deferred while the current preview target is Android.
+- The iPhone simulator has been run manually, including favorites persistence and reconnection. Verify the latest layout on Android and physical phones before release.
 - Real-phone networking/signing and production HTTPS deployment remain separate final-project tasks.
 - Confirm the current course submission deadline/time rather than relying on old dates in chat.
