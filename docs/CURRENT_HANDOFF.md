@@ -41,7 +41,7 @@ Brown glass, yellow accents, team logos, reduced-motion support, and the existin
 - The iPhone simulator build and Games preview were run. Automated checks cover all weekdays, empty days, next-game navigation, week/year boundaries, large text, search, favorites, pick submission, and refresh recovery.
 - Earlier simulator testing verified favorites after fully closing/reopening the app and reconnection after stopping/restarting the local server.
 - Real professional and college schedules were loaded. College score/clock changes were observed. This does not establish an actual in-progress NFL-game check.
-- A previous Android emulator build/run succeeded before this latest layout. Rebuild and check the latest layout on Android before release.
+- The latest Android debug APK built successfully, and its packaged metadata/Internet permission were checked. Manual Android runtime testing of this layout remains pending. See [Build verification](BUILD_VERIFICATION.md) for the artifact, checksum, and CI limitation.
 
 Run the current checks yourself before handing off changes:
 

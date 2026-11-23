@@ -26,7 +26,9 @@ Replace Member 2–5 with names before sharing. Each member owns implementation,
 ## Before Friday's MVP recording
 
 - [ ] Everyone can clone, install, start the server and launch the app
-- [x] Verify Android emulator manually
+- [x] Verify Android emulator manually (earlier UI)
+- [x] Build the latest weekly-layout Android debug APK locally
+- [ ] Manually verify the latest layout on Android
 - [x] Verify iPhone simulator manually (Games, favorites persistence, connection recovery)
 - [x] Confirm integrated main GitHub Actions server, Android and iOS jobs pass
 - [ ] Download a successful APK artifact from GitHub Actions
