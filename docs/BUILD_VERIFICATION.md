@@ -27,9 +27,14 @@ The APK includes the simplified weekly Games UI. This build check does not estab
 
 ## Remote CI status
 
-The connected GitHub tools returned no push/pull-request workflow runs for `b0f45222d14796c10997e0b35cc3f278fd873edf`, no push runs for the previous UI commit `69e0f7bb5d375b606879bcc7b5a65e528e8f6017`, and no combined commit statuses for the latest commit.
+Follow-up checked December 2, 2026, using GitHub's public REST API because the connected tools returned incomplete results.
 
-Treat remote CI as **unverified**. These responses are not proof of a passing or failing run, or proof that no run exists outside the connector's returned results. Check the repository's Actions page and branch/commit before merging. No commit, push, rerun, or workflow dispatch was performed during this check.
+- Run [46938004239](https://github.com/ChloeP07/BetSafeProject5/actions/runs/46938004239) passed all three jobs: server, Android, and iOS. It tested commit `271f037af62840f4178573c3b9cba2e6250a46ad` on this branch, before the simplified weekly layout.
+- The branch's current remote head is `77dce0b41f543cb88f4f5d6c0dbb5e2fb0a280ba`. The API returned zero workflow runs for that exact SHA. Its remote CI remains **unverified**; the earlier success does not validate this revision.
+- The `Build and test` workflow is active and configured for push, pull request, and manual dispatch, with no branch filters. The cause of the missing current run was not established.
+- Manual dispatch could not be completed because the browser was signed out of GitHub. No commit, push, rerun, or workflow dispatch was performed.
+
+To verify the current revision, sign in and open [Build and test](https://github.com/ChloeP07/BetSafeProject5/actions/workflows/build.yml), choose **Run workflow**, select `codex/picks-collection-results-ui`, and run it. Confirm the resulting run tests the intended latest SHA and that server, Android, and iOS all pass before merging.
 
 ## Remaining acceptance
 
