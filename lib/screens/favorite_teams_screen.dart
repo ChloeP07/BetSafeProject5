@@ -122,7 +122,7 @@ class _FavoriteTeamsScreenState extends State<FavoriteTeamsScreen> {
         ),
         const SizedBox(height: 8),
         const Text(
-          'Tap a star to save a team. Lists include recent and upcoming games.',
+          'Tap a star to save a team, then choose My teams in Games to see its matchups.',
         ),
         const SizedBox(height: 16),
         if (loading)
