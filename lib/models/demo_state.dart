@@ -1,4 +1,8 @@
+import 'dart:ui';
+
 import 'game_time.dart';
+import 'leagues.dart';
+import 'team_looks.dart';
 
 class Game {
   const Game({
@@ -13,8 +17,12 @@ class Game {
     this.kickoff,
     this.awayAbbreviation = '',
     this.homeAbbreviation = '',
-    this.awayLogoUrl,
-    this.homeLogoUrl,
+    this.league = League.nfl,
+    this.clock,
+    this.awayColor,
+    this.awayAccent,
+    this.homeColor,
+    this.homeAccent,
   });
   factory Game.fromJson(Map<String, dynamic> json) => Game(
     id: json['id'] as String,
@@ -27,21 +35,42 @@ class Game {
     source: json['source'] as String? ?? 'simulation',
     awayAbbreviation: json['awayAbbreviation'] as String? ?? '',
     homeAbbreviation: json['homeAbbreviation'] as String? ?? '',
-    awayLogoUrl: json['awayLogoUrl'] as String?,
-    homeLogoUrl: json['homeLogoUrl'] as String?,
+    league: League.from(json['league'] as String?),
+    clock: json['clock'] as String?,
+    awayColor: _color(json['awayColor']),
+    awayAccent: _color(json['awayAltColor']),
+    homeColor: _color(json['homeColor']),
+    homeAccent: _color(json['homeAltColor']),
     kickoff: DateTime.tryParse(json['kickoff'] as String? ?? ''),
   );
   final String id, home, away, status, label;
   final int? homeScore, awayScore;
   final String source, awayAbbreviation, homeAbbreviation;
-  final String? awayLogoUrl, homeLogoUrl;
   final DateTime? kickoff;
-  bool get isSimulation => source != 'balldontlie';
+  final League league;
+
+  /// The live clock from the feed, such as "Q3 5:12" or "Top 5th".
+  final String? clock;
+
+  /// Team colors from the server, for the app's own badges.
+  final Color? awayColor, awayAccent, homeColor, homeAccent;
+
+  /// Demo games are the app's own simulations; every other game comes from a
+  /// live feed.
+  bool get isSimulation => source == 'simulation';
   bool get canPick =>
       status == 'scheduled' &&
       (isSimulation || (kickoff?.isAfter(DateTime.now()) ?? false));
   String get kickoffLabel =>
       kickoff == null ? label : friendlyKickoff(kickoff!);
+}
+
+/// A "#rrggbb" color from the server, or null.
+Color? _color(Object? value) {
+  if (value is! String || !RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(value)) {
+    return null;
+  }
+  return Color(0xFF000000 | int.parse(value.substring(1), radix: 16));
 }
 
 class Pick {
@@ -94,7 +123,10 @@ class DemoState {
           .toList(),
       collection = (json['collection'] as List)
           .map((item) => Collectible.fromJson(item as Map<String, dynamic>))
-          .toList();
+          .toList() {
+    // Lets a badge be drawn from a team's name alone.
+    games.forEach(TeamLooks.remember);
+  }
   final NflStatus nfl;
   final String playerName;
   final int coins, dailyLimit, dailyRemaining;
@@ -129,13 +161,15 @@ class NflStatus {
   /// True when a configured feed failed or its data has gone out of date.
   bool get hasProblem => configured && (stale || error != null);
 
-  /// A short note about the NFL feed, or null when it is working normally.
+  /// A short note about the live scores feed, or null when it is working
+  /// normally. (The feed status keeps its original `nfl` name, but covers
+  /// every league.)
   String? get description {
-    if (!configured) return 'NFL games are unavailable. Try Demo games.';
+    if (!configured) return 'Live games are unavailable. Try Demo games.';
     if (error != null || stale) {
       return 'Scores may be out of date. Try refreshing.';
     }
-    if (fetchedAt == null) return 'Checking for NFL games…';
+    if (fetchedAt == null) return 'Checking for live games…';
     return null;
   }
 }

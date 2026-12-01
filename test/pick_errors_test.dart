@@ -16,7 +16,7 @@ import 'support/fixtures.dart';
 const serverMessages = [
   'Game not found.',
   'Picks are closed for this game.',
-  'Fresh NFL data is needed before accepting this pick. Try refreshing.',
+  'Fresh live scores are needed before accepting this pick. Try refreshing.',
   'Picks close at kickoff.',
   'Choose a team in this game.',
   'Choose a stake of 50, 100, or 250 coins.',

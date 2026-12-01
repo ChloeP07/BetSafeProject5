@@ -167,7 +167,7 @@ void main() {
       expect(lockInHint(PickBlock.closed), 'Picks are closed for this game.');
       expect(
         lockInHint(PickBlock.staleData),
-        'Refresh the NFL data to continue.',
+        'Refresh the live scores to continue.',
       );
     });
 
@@ -213,7 +213,7 @@ void main() {
       );
     });
 
-    test('stale NFL data blocks only real NFL games', () {
+    test('stale live scores block only real games', () {
       expect(blockFor(game: nflGameJson(), stale: true), PickBlock.staleData);
       expect(blockFor(game: demoGameJson(), stale: true), isNull);
       expect(blockFor(game: nflGameJson()), isNull);

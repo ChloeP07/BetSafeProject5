@@ -1,38 +1,40 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 
 import '../models/demo_state.dart';
 import '../models/game_status.dart';
 import '../models/game_time.dart';
-import '../models/nfl_teams.dart';
+import '../models/leagues.dart';
+import '../models/team_looks.dart';
 import '../theme.dart';
 import 'glass.dart';
 
 /// The team's abbreviation: the server's when it sends one, then the known
-/// NFL code, then the name's initials ("?" for a blank name).
-String nflTeamCode(String team, [String provided = '']) {
-  if (provided.trim().isNotEmpty) return provided.trim().toUpperCase();
-  final short = team.trim().split(' ').last;
-  return _teams[short]?.$1 ?? teamCode(team);
-}
+/// code, then the name's initials ("?" for a blank name).
+String nflTeamCode(String team, [String provided = '']) =>
+    TeamLooks.of(team, code: provided).code;
 
-Color nflTeamColor(String team) =>
-    Color(_teams[team.trim().split(' ').last]?.$2 ?? 0xff373431);
+/// The team's main color, for stripes and dots.
+Color nflTeamColor(String team) => TeamLooks.of(team).color;
 
+/// BetSafe's own badge for a team: its abbreviation in its colors, on a shape
+/// for its sport. Drawn here rather than loaded, so the app shows no team
+/// logos; the colors and letters make the team easy to spot.
 class TeamBadge extends StatelessWidget {
   const TeamBadge({
     super.key,
     required this.team,
     this.size = 48,
     this.code,
-    this.logoUrl,
-    this.ring = BetSafeColors.yellow,
+    this.league,
     this.heroTag,
   });
   final String team;
   final double size;
-  final String? code, logoUrl;
-  final Color ring;
+  final String? code;
+  final League? league;
 
   /// When set, the badge flies between pages that show the same team of the
   /// same game, such as from a game card to its pick page.
@@ -49,84 +51,57 @@ class TeamBadge extends StatelessWidget {
   }) => TeamBadge(
     team: home ? game.home : game.away,
     code: home ? game.homeAbbreviation : game.awayAbbreviation,
-    logoUrl: home ? game.homeLogoUrl : game.awayLogoUrl,
+    league: game.league,
     size: size,
     heroTag: heroFor(game, home: home),
   );
 
   @override
   Widget build(BuildContext context) {
-    final abbreviation = nflTeamCode(team, code ?? '');
-    final known = _teams[team.trim().split(' ').last]?.$1;
-    final cdnCode = known == 'WAS' ? 'wsh' : known?.toLowerCase();
-    final cdn = cdnCode == null
-        ? null
-        : 'https://a.espncdn.com/i/teamlogos/nfl/500/$cdnCode.png';
-    final provided = logoUrl?.trim();
-    final initials = ColoredBox(
-      color: nflTeamColor(team),
-      child: Center(
-        child: Text(
-          abbreviation,
-          textScaler: TextScaler.noScaling,
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: size * .24,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-      ),
-    );
-    // The initials sit under the logo, so they show while it loads and stay if
-    // it never does.
-    Widget logo(String url, Widget Function() fallback) => Stack(
-      fit: StackFit.expand,
-      children: [
-        initials,
-        Image.network(
-          url,
-          fit: BoxFit.contain,
-          excludeFromSemantics: true,
-          frameBuilder: (context, child, frame, synchronous) =>
-              frame == null && !synchronous
-              ? const SizedBox.shrink()
-              : ColoredBox(
-                  color: Colors.white,
-                  child: Padding(
-                    padding: EdgeInsets.all(size * .10),
-                    child: child,
-                  ),
-                ),
-          errorBuilder: (_, _, _) => fallback(),
-        ),
-      ],
-    );
+    final look = TeamLooks.of(team, league: league, code: code ?? '');
+    final shape = league ?? look.league;
+    final light = look.color.computeLuminance() > .45;
     final badge = Semantics(
       label: team,
       image: true,
       child: ExcludeSemantics(
-        child: Container(
-          width: size,
-          height: size,
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            shape: BoxShape.circle,
+        child: CustomPaint(
+          key: ValueKey('badge-${shape.name}'),
+          size: Size.square(size),
+          painter: BadgePainter(look: look, league: shape),
+          child: SizedBox.square(
+            dimension: size,
+            child: Padding(
+              // The shield's point sits low, so its letters sit a little high.
+              padding: EdgeInsets.only(
+                bottom: shape == League.nfl ? size * .1 : 0,
+                left: size * .12,
+                right: size * .12,
+              ),
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    look.code,
+                    textScaler: TextScaler.noScaling,
+                    style: TextStyle(
+                      color: light ? BetSafeColors.onAccent : Colors.white,
+                      fontSize: size * (look.code.length > 3 ? .22 : .28),
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -.3,
+                      shadows: [
+                        Shadow(
+                          color: (light ? Colors.white : Colors.black)
+                              .withValues(alpha: .35),
+                          blurRadius: size * .06,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
-          foregroundDecoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: ring, width: 2),
-          ),
-          child: provided != null && provided.isNotEmpty
-              ? logo(
-                  provided,
-                  () => cdn == null || provided == cdn
-                      ? initials
-                      : logo(cdn, () => initials),
-                )
-              : cdn == null
-              ? initials
-              : logo(cdn, () => initials),
         ),
       ),
     );
@@ -134,40 +109,146 @@ class TeamBadge extends StatelessWidget {
   }
 }
 
-const _teams = {
-  'Cardinals': ('ARI', 0xff97233f),
-  'Falcons': ('ATL', 0xffa71930),
-  'Ravens': ('BAL', 0xff241773),
-  'Bills': ('BUF', 0xff00338d),
-  'Panthers': ('CAR', 0xff006b91),
-  'Bears': ('CHI', 0xff0b162a),
-  'Bengals': ('CIN', 0xffa6360a),
-  'Browns': ('CLE', 0xff311d00),
-  'Cowboys': ('DAL', 0xff003594),
-  'Broncos': ('DEN', 0xffa63c10),
-  'Lions': ('DET', 0xff006b9a),
-  'Packers': ('GB', 0xff203731),
-  'Texans': ('HOU', 0xff03202f),
-  'Colts': ('IND', 0xff002c5f),
-  'Jaguars': ('JAX', 0xff006778),
-  'Chiefs': ('KC', 0xffa8172d),
-  'Raiders': ('LV', 0xff000000),
-  'Chargers': ('LAC', 0xff006c96),
-  'Rams': ('LAR', 0xff003594),
-  'Dolphins': ('MIA', 0xff006d71),
-  'Vikings': ('MIN', 0xff4f2683),
-  'Patriots': ('NE', 0xff002244),
-  'Saints': ('NO', 0xff5c4d35),
-  'Giants': ('NYG', 0xff0b2265),
-  'Jets': ('NYJ', 0xff125740),
-  'Eagles': ('PHI', 0xff004c54),
-  'Steelers': ('PIT', 0xff3c3014),
-  '49ers': ('SF', 0xffaa0000),
-  'Seahawks': ('SEA', 0xff002244),
-  'Buccaneers': ('TB', 0xffb00018),
-  'Titans': ('TEN', 0xff0c2340),
-  'Commanders': ('WAS', 0xff5a1414),
-};
+/// Paints a team badge: a football shield, a basketball, a hockey crest or a
+/// baseball, filled with the team's color and trimmed with its accent.
+class BadgePainter extends CustomPainter {
+  const BadgePainter({required this.look, required this.league});
+  final TeamLook look;
+  final League league;
+
+  /// The outline of the badge for [league], in a [size] square.
+  static Path outline(League league, Size size) {
+    final w = size.width, h = size.height;
+    return switch (league) {
+      League.nfl =>
+        Path()
+          ..moveTo(w * .5, h * .03)
+          ..quadraticBezierTo(w * .72, h * .13, w * .93, h * .1)
+          ..lineTo(w * .93, h * .5)
+          ..quadraticBezierTo(w * .9, h * .82, w * .5, h * .98)
+          ..quadraticBezierTo(w * .1, h * .82, w * .07, h * .5)
+          ..lineTo(w * .07, h * .1)
+          ..quadraticBezierTo(w * .28, h * .13, w * .5, h * .03)
+          ..close(),
+      League.nhl =>
+        Path()
+          ..moveTo(w * .5, h * .02)
+          ..lineTo(w * .94, h * .26)
+          ..lineTo(w * .94, h * .74)
+          ..lineTo(w * .5, h * .98)
+          ..lineTo(w * .06, h * .74)
+          ..lineTo(w * .06, h * .26)
+          ..close(),
+      League.nba || League.mlb =>
+        Path()..addOval(Rect.fromLTWH(w * .03, h * .03, w * .94, h * .94)),
+    };
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width, h = size.height;
+    final path = outline(league, size);
+    canvas.drawPath(
+      path.shift(Offset(0, h * .03)),
+      Paint()
+        ..color = Colors.black.withValues(alpha: .18)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, w * .03),
+    );
+    canvas.drawPath(path, Paint()..color = look.color);
+    // Sport markings in the accent color, kept inside the shape.
+    canvas.save();
+    canvas.clipPath(path);
+    // Faint, so the letters on top stay easy to read.
+    final mark = Paint()
+      ..color = look.accent.withValues(alpha: .32)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = w * .045
+      ..strokeCap = StrokeCap.round;
+    switch (league) {
+      case League.nfl:
+        // A helmet stripe down the middle, behind the letters.
+        canvas.drawRect(
+          Rect.fromLTWH(w * .44, 0, w * .12, h),
+          Paint()..color = look.accent.withValues(alpha: .35),
+        );
+      case League.nba:
+        // Basketball seams.
+        canvas.drawLine(Offset(w * .5, 0), Offset(w * .5, h), mark);
+        canvas.drawLine(Offset(0, h * .5), Offset(w, h * .5), mark);
+        canvas.drawArc(
+          Rect.fromLTWH(-w * .55, h * .1, w * .9, h * .8),
+          -.9,
+          1.8,
+          false,
+          mark,
+        );
+        canvas.drawArc(
+          Rect.fromLTWH(w * .65, h * .1, w * .9, h * .8),
+          math.pi - .9,
+          1.8,
+          false,
+          mark,
+        );
+      case League.nhl:
+        // Jersey stripes across the crest.
+        final band = Paint()..color = look.accent.withValues(alpha: .45);
+        canvas.drawRect(Rect.fromLTWH(0, h * .2, w, h * .07), band);
+        canvas.drawRect(Rect.fromLTWH(0, h * .73, w, h * .07), band);
+      case League.mlb:
+        // Baseball stitches: two curves with short ticks along them.
+        final seam = Paint()
+          ..color = look.accent.withValues(alpha: .7)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = w * .03
+          ..strokeCap = StrokeCap.round;
+        for (final left in [true, false]) {
+          final center = Offset(left ? -w * .22 : w * 1.22, h * .5);
+          final radius = w * .5;
+          final from = left ? -.75 : math.pi - .75;
+          canvas.drawArc(
+            Rect.fromCircle(center: center, radius: radius),
+            from,
+            1.5,
+            false,
+            seam,
+          );
+          for (var i = 0; i <= 5; i++) {
+            final angle = from + 1.5 * i / 5;
+            final direction = Offset(math.cos(angle), math.sin(angle));
+            final on = center + direction * radius;
+            final out = direction * (w * .05);
+            final across = Offset(-out.dy, out.dx);
+            canvas.drawLine(
+              on - out + across * .6,
+              on + out - across * .6,
+              seam,
+            );
+          }
+        }
+    }
+    canvas.restore();
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = look.accent
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = w * .06,
+    );
+    canvas.drawPath(
+      outline(league, Size(w * .84, h * .84)).shift(Offset(w * .08, h * .08)),
+      Paint()
+        ..color = Colors.white.withValues(alpha: .28)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = w * .015,
+    );
+  }
+
+  @override
+  bool shouldRepaint(BadgePainter oldDelegate) =>
+      oldDelegate.look.color != look.color ||
+      oldDelegate.look.accent != look.accent ||
+      oldDelegate.league != league;
+}
 
 class StatusPill extends StatelessWidget {
   const StatusPill(
@@ -332,9 +413,7 @@ class MatchTicket extends StatelessWidget {
                                   const SizedBox(height: 4),
                                   Text(
                                     game.status == 'live'
-                                        ? (game.isSimulation
-                                              ? '4th quarter'
-                                              : 'Live score')
+                                        ? (game.clock ?? 'Live score')
                                         : game.isTied
                                         ? 'Tied'
                                         : game.status == 'final'

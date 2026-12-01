@@ -8,6 +8,8 @@ import '../models/demo_state.dart';
 import '../models/game_list.dart';
 import '../models/game_status.dart';
 import '../models/game_time.dart';
+import '../models/leagues.dart';
+import '../models/nfl_teams.dart';
 import '../models/pick_rules.dart';
 import '../services/betsafe_api.dart';
 import '../theme.dart';
@@ -40,6 +42,9 @@ class GamesScreen extends StatefulWidget {
 class _GamesScreenState extends State<GamesScreen> {
   DateTime? selectedDay;
   bool? demo;
+
+  /// The sport shown, or null for every sport.
+  League? league;
   GameFilter filter = GameFilter.all;
   final search = TextEditingController();
   bool showFinished = false;
@@ -70,6 +75,14 @@ class _GamesScreenState extends State<GamesScreen> {
     showFinished = false;
   });
 
+  /// Shows one sport, or every sport for null, starting with no filters.
+  void _showLeague(League? value) => setState(() {
+    league = value;
+    filter = GameFilter.all;
+    search.clear();
+    showFinished = false;
+  });
+
   void _clearFilters() => setState(() {
     filter = GameFilter.all;
     search.clear();
@@ -92,7 +105,11 @@ class _GamesScreenState extends State<GamesScreen> {
     final api = widget.api;
     final state = api.state!;
     final now = DateTime.now();
-    final nfl = gamesForSource(state.games, simulation: false)
+    // Only the chosen sport, in both the live and the demo lists.
+    final inLeague = state.games
+        .where((game) => league == null || game.league == league)
+        .toList();
+    final nfl = gamesForSource(inLeague, simulation: false)
       ..sort((a, b) => (a.kickoff ?? now).compareTo(b.kickoff ?? now));
     final featured = nfl
         .where((game) => game.canPick && (game.kickoff?.isAfter(now) ?? false))
@@ -110,7 +127,7 @@ class _GamesScreenState extends State<GamesScreen> {
                   .firstOrNull ??
               days.lastOrNull;
     final listGames = isDemo
-        ? gamesForSource(state.games, simulation: true)
+        ? gamesForSource(inLeague, simulation: true)
         : (remaining
               .where(
                 (game) =>
@@ -192,6 +209,29 @@ class _GamesScreenState extends State<GamesScreen> {
                 ),
                 _CoinChip(state: state),
               ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          // The sport picker: every sport, or one league at a time.
+          enter(
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  _ToggleButton(
+                    label: 'All sports',
+                    selected: league == null,
+                    onPress: () => _showLeague(null),
+                  ),
+                  for (final option in League.values)
+                    _ToggleButton(
+                      label: option.label,
+                      icon: option.icon,
+                      selected: league == option,
+                      onPress: () => _showLeague(option),
+                    ),
+                ],
+              ),
             ),
           ),
           if (walletNotice != null) ...[
@@ -308,7 +348,7 @@ class _GamesScreenState extends State<GamesScreen> {
                     title: isDemo
                         ? 'No demo games available'
                         : featured == null
-                        ? 'No NFL games available'
+                        ? 'No ${league?.label ?? 'live'} games this week'
                         : 'No more games this week',
                     message: isDemo
                         ? 'Restart the demo server to bring back the sample games.'
@@ -394,11 +434,15 @@ class _ToggleButton extends StatelessWidget {
     required this.selected,
     required this.onPress,
     this.trailingGap = true,
+    this.icon,
   });
   final String label;
   final bool selected;
   final VoidCallback onPress;
   final bool trailingGap;
+
+  /// An icon before the label, such as a sport's ball.
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -408,6 +452,7 @@ class _ToggleButton extends StatelessWidget {
       mainAxisSize: .min,
       selected: selected,
       onPress: onPress,
+      prefix: icon == null ? null : Icon(icon, size: 18),
       child: ButtonLabel(label),
     );
     return trailingGap
@@ -587,12 +632,12 @@ class _GameCard extends StatelessWidget {
     final caption = isFinal
         ? null
         : isLive
-        ? 'Live'
+        ? (game.clock ?? 'Live')
         : game.tone == GameTone.waiting
         ? game.statusLabel
         : (timeParts?.length ?? 0) > 1
         ? (featured && home.name.contains(' ')
-              ? '${timeParts!.last} · @ ${home.name.substring(0, home.name.lastIndexOf(' '))}'
+              ? '${timeParts!.last} · @ ${home.name.substring(0, home.name.length - teamShortName(home.name).length).trim()}'
               : timeParts!.last)
         : null;
 
@@ -664,7 +709,7 @@ class _GameCard extends StatelessWidget {
                             runSpacing: 8,
                             children: [
                               Text(
-                                '${MaterialLocalizations.of(context).formatFullDate(kickoff).split(',').first.toUpperCase()} · NFL',
+                                '${MaterialLocalizations.of(context).formatFullDate(kickoff).split(',').first.toUpperCase()} · ${game.league.label}',
                                 style: _type(
                                   12,
                                   800,
@@ -699,13 +744,19 @@ class _GameCard extends StatelessWidget {
                                 ),
                                 child: Column(
                                   children: [
-                                    Text(
-                                      headline,
-                                      textAlign: TextAlign.center,
-                                      style: _type(
-                                        isFinal ? 13 : (featured ? 34 : 18),
-                                        900,
-                                        isFinal ? muted : foreground,
+                                    // Shrinks instead of wrapping, so a
+                                    // time such as "6:00" stays on one line.
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        headline,
+                                        textAlign: TextAlign.center,
+                                        maxLines: 1,
+                                        style: _type(
+                                          isFinal ? 13 : (featured ? 34 : 18),
+                                          900,
+                                          isFinal ? muted : foreground,
+                                        ),
                                       ),
                                     ),
                                     if (caption != null)
@@ -789,10 +840,10 @@ class _TeamDot extends StatelessWidget {
 }
 
 class _Club {
-  const _Club(this.name, this.code, this.color, this.logo, this.heroTag);
+  const _Club(this.name, this.code, this.color, this.league, this.heroTag);
   final String name, code;
   final Color color;
-  final String? logo;
+  final League league;
 
   /// Shared with the game's other pages, so the badge flies between them.
   final String heroTag;
@@ -802,8 +853,8 @@ class _Club {
     return _Club(
       name,
       nflTeamCode(name, home ? game.homeAbbreviation : game.awayAbbreviation),
-      nflTeamColor(name),
-      home ? game.homeLogoUrl : game.awayLogoUrl,
+      (home ? game.homeColor : game.awayColor) ?? nflTeamColor(name),
+      game.league,
       TeamBadge.heroFor(game, home: home),
     );
   }
@@ -813,13 +864,13 @@ class _Club {
       TeamBadge(
         team: name,
         code: code,
-        logoUrl: logo,
+        league: league,
         heroTag: heroTag,
         size: featured ? 64 : 52,
       ),
       const SizedBox(height: 6),
       Text(
-        featured ? name : name.split(' ').last,
+        featured ? name : teamShortName(name),
         textAlign: TextAlign.center,
         style: _type(12, 700, foreground),
       ),

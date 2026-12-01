@@ -428,7 +428,7 @@ class _SavingLabel extends StatelessWidget {
   );
 }
 
-/// Says that NFL picks wait for fresh data, and offers a refresh.
+/// Says that picks on real games wait for fresh data, and offers a refresh.
 class _StaleDataNotice extends StatelessWidget {
   const _StaleDataNotice({required this.onRefresh});
   final VoidCallback? onRefresh;
@@ -439,7 +439,7 @@ class _StaleDataNotice extends StatelessWidget {
       const FAlert(
         icon: Icon(Icons.cloud_off),
         title: Text(
-          'The NFL data may be out of date, so NFL picks are paused '
+          'The live scores may be out of date, so picks on real games are paused '
           'until a refresh works.',
         ),
       ),
@@ -448,7 +448,7 @@ class _StaleDataNotice extends StatelessWidget {
         variant: .outline,
         size: .lg,
         onPress: onRefresh,
-        child: const ButtonLabel('Refresh NFL data'),
+        child: const ButtonLabel('Refresh live scores'),
       ),
     ],
   );

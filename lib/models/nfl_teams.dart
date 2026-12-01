@@ -47,8 +47,16 @@ String teamCode(String team) {
   return words.take(3).map((word) => word[0]).join().toUpperCase();
 }
 
-/// The everyday name, such as "Bills" for "Buffalo Bills".
+/// The everyday name, such as "Bills" for "Buffalo Bills", or "Red Sox" for
+/// "Boston Red Sox".
 String teamShortName(String team) {
   final words = _words(team);
-  return words.isEmpty ? team : words.last;
+  if (words.isEmpty) return team;
+  if (words.length > 2 && _twoWordNicknames.contains(words[words.length - 2])) {
+    return words.skip(words.length - 2).join(' ');
+  }
+  return words.last;
 }
+
+/// First words of two-word nicknames, such as "Maple Leafs" or "Trail Blazers".
+const _twoWordNicknames = {'Red', 'White', 'Blue', 'Golden', 'Maple', 'Trail'};
