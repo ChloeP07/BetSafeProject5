@@ -21,3 +21,14 @@ test('abandoned games refund the stake without a card', () => {
   assert.equal(store.account.coins, 1000);
   assert.equal(store.collection.length, 0);
 });
+
+test('away-team winners receive the correct payout and linked card', () => {
+  const { store, game, feed, pick } = setup('Kansas City Chiefs');
+  syncNfl(store, { ...feed, games: [{ ...game, status: 'final', homeScore: 10, awayScore: 24 }] });
+  assert.equal(pick.status, 'won');
+  assert.equal(pick.payout, 200);
+  assert.equal(store.account.coins, 1100);
+  assert.equal(store.collection.length, 1);
+  assert.equal(store.collection[0].team, game.away);
+  assert.equal(store.collection[0].pickId, pick.id);
+});
