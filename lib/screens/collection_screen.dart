@@ -31,16 +31,16 @@ class CollectionScreen extends StatelessWidget {
           style: text.headlineLarge?.copyWith(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 8),
-        Text('${api.state!.collection.length} cards earned'),
+        Text('${state.collection.length} cards earned'),
         const SizedBox(height: 24),
-        if (api.state!.collection.isEmpty)
+        if (state.collection.isEmpty)
           const EmptyMessage(
             title: 'No cards yet',
             message: 'Win a pick to earn a team card.',
             icon: Icons.layers_outlined,
           ),
         const SizedBox(height: 20),
-        for (final (index, card) in api.state!.collection.indexed) ...[
+        for (final (index, card) in state.collection.indexed) ...[
           Enter(
             index: index,
             child: SportsPanel(
