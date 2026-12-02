@@ -129,10 +129,15 @@ class _FavoriteTeamsScreenState extends State<FavoriteTeamsScreen> {
             ],
           )
         else ...[
-          Text(
-            favorites.isEmpty
-                ? 'No favorites yet'
-                : '${favorites.length} favorite${favorites.length == 1 ? '' : 's'} saved',
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              saving
+                  ? 'Saving favorite teams…'
+                  : favorites.isEmpty
+                  ? 'No favorites yet'
+                  : '${favorites.length} favorite${favorites.length == 1 ? '' : 's'} saved',
+            ),
           ),
           const SizedBox(height: 12),
           TextField(

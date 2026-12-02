@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:betsafeproject5/models/demo_state.dart';
 import 'package:betsafeproject5/models/favorite_team.dart';
 import 'package:betsafeproject5/models/leagues.dart';
@@ -12,6 +14,8 @@ class ScreenStore implements FavoriteTeamsStore {
   List<FavoriteTeam> teams = [];
   bool failLoad = false;
   bool failSave = false;
+  Completer<void>? saveGate;
+  int saveAttempts = 0;
 
   @override
   Future<List<FavoriteTeam>> load() async {
@@ -21,6 +25,8 @@ class ScreenStore implements FavoriteTeamsStore {
 
   @override
   Future<List<FavoriteTeam>> add(FavoriteTeam team) async {
+    saveAttempts++;
+    await saveGate?.future;
     if (failSave) throw StateError('Unavailable');
     teams = [...teams.where((item) => item != team), team];
     return List.of(teams);
@@ -28,6 +34,8 @@ class ScreenStore implements FavoriteTeamsStore {
 
   @override
   Future<List<FavoriteTeam>> remove(FavoriteTeam team) async {
+    saveAttempts++;
+    await saveGate?.future;
     if (failSave) throw StateError('Unavailable');
     teams = teams.where((item) => item != team).toList();
     return List.of(teams);
@@ -36,6 +44,34 @@ class ScreenStore implements FavoriteTeamsStore {
 
 void main() {
   final star = find.byKey(const ValueKey('favorite-nfl:ari'));
+
+  testWidgets(
+    'slow save shows progress and blocks duplicate edits until saved',
+    (tester) async {
+      final gate = Completer<void>();
+      final store = ScreenStore()..saveGate = gate;
+      await tester.pumpWidget(
+        ForuiTestApp(home: FavoriteTeamsScreen(store: store)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(star);
+      await tester.pump();
+      expect(find.text('Saving favorite teams…'), findsOneWidget);
+      expect(find.text('1 favorite saved'), findsNothing);
+      expect(tester.widget<IconButton>(star).onPressed, isNull);
+      expect(tester.widget<IconButton>(star).isSelected, isFalse);
+      await tester.tap(star);
+      await tester.pump();
+      expect(store.saveAttempts, 1);
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('Saving favorite teams…'), findsNothing);
+      expect(find.text('1 favorite saved'), findsOneWidget);
+      expect(tester.widget<IconButton>(star).isSelected, isTrue);
+      expect(tester.widget<IconButton>(star).onPressed, isNotNull);
+      expect(store.teams, hasLength(1));
+    },
+  );
 
   testWidgets('empty league distinguishes unavailable teams from saved teams', (
     tester,
