@@ -47,4 +47,9 @@ void main() {
     expect(find.text('1 won'), findsOneWidget);
   });
 
+  testWidgets('losing pick shows status', (tester) async {
+    await pumpPicks(tester, ['lost']);
+    expect(find.text('Lost'), findsOneWidget);
+  });
+
 }
