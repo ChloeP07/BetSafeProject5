@@ -16,3 +16,9 @@ test('winning settlement preserves daily usage', () => {
   assert.equal(store.account.dailyStaked, 250);
 });
 
+test('losing settlement preserves daily usage', () => {
+  const { store, pick } = finish('Kansas City Chiefs', 50);
+  assert.equal(pick.status, 'lost');
+  assert.equal(store.account.dailyStaked, 50);
+});
+
