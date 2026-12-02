@@ -14,11 +14,13 @@ class ScreenStore implements FavoriteTeamsStore {
   List<FavoriteTeam> teams = [];
   bool failLoad = false;
   bool failSave = false;
+  Completer<void>? loadGate;
   Completer<void>? saveGate;
   int saveAttempts = 0;
 
   @override
   Future<List<FavoriteTeam>> load() async {
+    await loadGate?.future;
     if (failLoad) throw StateError('Unavailable');
     return List.of(teams);
   }
@@ -44,6 +46,72 @@ class ScreenStore implements FavoriteTeamsStore {
 
 void main() {
   final star = find.byKey(const ValueKey('favorite-nfl:ari'));
+
+  testWidgets(
+    'delayed load does not show empty favorites or allow early edits',
+    (tester) async {
+      final gate = Completer<void>();
+      final store = ScreenStore()
+        ..loadGate = gate
+        ..teams = [
+          FavoriteTeam(league: 'nfl', teamId: 'ari', name: 'Arizona Cardinals'),
+        ];
+      await tester.pumpWidget(
+        ForuiTestApp(home: FavoriteTeamsScreen(store: store)),
+      );
+      await tester.pump();
+      expect(star, findsNothing);
+      expect(find.text('No favorites yet'), findsNothing);
+      expect(find.byType(TextField), findsNothing);
+      expect(
+        tester
+            .widget<CircularProgressIndicator>(
+              find.byType(CircularProgressIndicator),
+            )
+            .semanticsLabel,
+        'Loading favorite teams',
+      );
+      expect(store.saveAttempts, 0);
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.text('1 favorite saved'), findsOneWidget);
+      expect(tester.widget<IconButton>(star).isSelected, isTrue);
+    },
+  );
+
+  for (final fails in [false, true]) {
+    testWidgets(
+      'leaving during initial load is safe when completion fails=$fails',
+      (tester) async {
+        final gate = Completer<void>();
+        final store = ScreenStore()
+          ..loadGate = gate
+          ..failLoad = fails
+          ..teams = [
+            FavoriteTeam(
+              league: 'nfl',
+              teamId: 'ari',
+              name: 'Arizona Cardinals',
+            ),
+          ];
+        Widget page() => ForuiTestApp(home: FavoriteTeamsScreen(store: store));
+        await tester.pumpWidget(page());
+        await tester.pump();
+        await tester.pumpWidget(const SizedBox.shrink());
+        gate.complete();
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(store.teams.single.id, 'nfl:ari');
+        store.failLoad = false;
+        await tester.pumpWidget(page());
+        await tester.pumpAndSettle();
+        expect(find.text('1 favorite saved'), findsOneWidget);
+        expect(tester.widget<IconButton>(star).isSelected, isTrue);
+        expect(store.saveAttempts, 0);
+      },
+    );
+  }
 
   testWidgets(
     'delayed save failure releases controls and retries the same edit',

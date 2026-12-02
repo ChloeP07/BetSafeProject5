@@ -120,7 +120,11 @@ class _FavoriteTeamsScreenState extends State<FavoriteTeamsScreen> {
         ),
         const SizedBox(height: 16),
         if (loading)
-          const Center(child: CircularProgressIndicator())
+          const Center(
+            child: CircularProgressIndicator(
+              semanticsLabel: 'Loading favorite teams',
+            ),
+          )
         else if (error != null)
           Column(
             children: [
