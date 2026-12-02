@@ -1,0 +1,78 @@
+import 'package:betsafeproject5/screens/picks_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'support/fixtures.dart';
+
+Future<void> pumpPicks(WidgetTester tester, List<String> statuses) async {
+  tester.view.physicalSize = const Size(420, 4000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  final json = stateJson(
+    games: [for (final (i, status) in statuses.indexed) demoGameJson(id: 'demo-$i', status: status == 'pending' ? 'scheduled' : 'final', awayScore: 14, homeScore: status == 'refunded' ? 14 : status == 'lost' ? 7 : 21)],
+    picks: [for (final (i, status) in statuses.indexed) pickJson(gameId: 'demo-$i', status: status, payout: status == 'won' ? 200 : status == 'refunded' ? 100 : 0)],
+  );
+  final api = apiWith(json)..state = demoState(json);
+  addTearDown(api.dispose);
+  await tester.pumpWidget(ForuiTestApp(home: Scaffold(body: PicksScreen(api: api))));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('empty picks shows guidance', (tester) async {
+    await pumpPicks(tester, []);
+    expect(find.text('No picks yet'), findsOneWidget);
+  });
+
+  testWidgets('empty picks shows zero pending', (tester) async {
+    await pumpPicks(tester, []);
+    expect(find.text('0 pending'), findsOneWidget);
+  });
+
+  testWidgets('empty picks shows zero wins', (tester) async {
+    await pumpPicks(tester, []);
+    expect(find.text('0 won'), findsOneWidget);
+  });
+
+  testWidgets('pending pick shows status', (tester) async {
+    await pumpPicks(tester, ['pending']);
+    expect(find.text('Pending'), findsOneWidget);
+    expect(find.text('1 pending'), findsOneWidget);
+  });
+
+  testWidgets('winning pick shows status', (tester) async {
+    await pumpPicks(tester, ['won']);
+    expect(find.text('Won'), findsOneWidget);
+    expect(find.text('1 won'), findsOneWidget);
+  });
+
+  testWidgets('losing pick shows status', (tester) async {
+    await pumpPicks(tester, ['lost']);
+    expect(find.text('Lost'), findsOneWidget);
+  });
+
+  testWidgets('refunded pick shows status', (tester) async {
+    await pumpPicks(tester, ['refunded']);
+    expect(find.text('Refunded'), findsOneWidget);
+  });
+
+  testWidgets('pick shows staked coins', (tester) async {
+    await pumpPicks(tester, ['pending']);
+    expect(find.text('100 coins staked'), findsOneWidget);
+  });
+
+  testWidgets('existing pick offers details', (tester) async {
+    await pumpPicks(tester, ['pending']);
+    expect(find.text('View pick'), findsOneWidget);
+    expect(find.text('No picks yet'), findsNothing);
+  });
+
+  testWidgets('mixed results count pending and wins separately', (tester) async {
+    await pumpPicks(tester, ['pending', 'won', 'lost', 'refunded']);
+    expect(find.text('1 pending'), findsOneWidget);
+    expect(find.text('1 won'), findsOneWidget);
+    expect(find.text('View pick'), findsNWidgets(4));
+  });
+
+}
