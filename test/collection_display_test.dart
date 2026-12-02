@@ -20,4 +20,9 @@ void main() {
     expect(find.text('Win a pick to earn a team card.'), findsOneWidget);
   });
 
+  testWidgets('empty collection reports zero cards', (tester) async {
+    await pumpCollection(tester, []);
+    expect(find.text('0 cards earned'), findsOneWidget);
+  });
+
 }
