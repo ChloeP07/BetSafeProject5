@@ -19,3 +19,11 @@ test('unknown route returns JSON error', async () => {
   });
 });
 
+test('malformed JSON returns client error', async () => {
+  await withServer({}, async base => {
+    const response = await fetch(base + '/api/picks', {method:'POST',headers:{'Content-Type':'application/json'},body:'{'});
+    assert.equal(response.status, 400);
+    assert.equal(typeof (await response.json()).error, 'string');
+  });
+});
+
