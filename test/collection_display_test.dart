@@ -55,4 +55,10 @@ void main() {
     expect(find.text('2 cards earned'), findsOneWidget);
   });
 
+  testWidgets('multiple rewards retain distinct names', (tester) async {
+    await pumpCollection(tester, [{'team': 'Buffalo Bills', 'name': 'Bills reward', 'rarity': 'rare'}, {'team': 'Kansas City Chiefs', 'name': 'Chiefs reward', 'rarity': 'common'}]);
+    expect(find.text('Bills reward'), findsOneWidget);
+    expect(find.text('Chiefs reward'), findsOneWidget);
+  });
+
 }
