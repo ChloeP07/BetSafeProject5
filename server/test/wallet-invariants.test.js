@@ -72,3 +72,12 @@ test('daily limit rejection preserves wallet', () => {
   assert.equal(store.picks.length, 2);
 });
 
+test('daily reset preserves balance and rewards', () => {
+  const { store } = finish('Buffalo Bills', 100);
+  store.day = '2000-01-01';
+  snapshot(store);
+  assert.equal(store.account.dailyStaked, 0);
+  assert.equal(store.account.coins, 1100);
+  assert.equal(store.collection.length, 1);
+});
+
