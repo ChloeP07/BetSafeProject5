@@ -77,3 +77,11 @@ test('unknown demo advance returns not found', async () => {
   });
 });
 
+test('failed feed refresh hides internal error', async () => {
+  await withServer({nflFeed:{get:async()=>{throw new Error('private detail');}}}, async base => {
+    const response=await fetch(base+'/api/state');
+    assert.equal(response.status,500);
+    assert.equal((await response.json()).error,'Server error. Please try again.');
+  });
+});
+
