@@ -31,7 +31,6 @@ class PicksScreen extends StatelessWidget {
               background: BetSafeColors.yellow,
               color: BetSafeColors.onAccent,
             ),
-            const SizedBox(width: 8),
             StatusPill(
               '${state.picks.where((p) => p.status == 'won').length} won',
               background: BetSafeColors.soft,
