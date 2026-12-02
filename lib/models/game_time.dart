@@ -32,7 +32,8 @@ String updatedAgo(DateTime fetchedAt, {DateTime? now}) {
   final age = (now ?? DateTime.now()).difference(fetchedAt);
   if (age.inMinutes < 1) return 'Updated just now';
   if (age.inMinutes < 60) return 'Updated ${age.inMinutes} min ago';
-  return 'Updated ${age.inHours} hr ago';
+  if (age.inHours < 24) return 'Updated ${age.inHours} hr ago';
+  return 'Updated ${age.inDays} ${age.inDays == 1 ? 'day' : 'days'} ago';
 }
 
 /// Time left before kickoff, for games starting within 24 hours. Null otherwise.
