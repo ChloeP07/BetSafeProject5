@@ -43,3 +43,16 @@ test('final games with missing scores remain unsettled', () => {
     assert.equal(store.collection.length, 0);
   }
 });
+
+test('stale final results wait for a fresh feed before settlement', () => {
+  const { store, game, feed, pick } = setup();
+  const final = { ...game, status: 'final', homeScore: 24, awayScore: 10 };
+  syncNfl(store, { ...feed, stale: true, games: [final] });
+  assert.equal(pick.status, 'pending');
+  assert.equal(store.account.coins, 900);
+  assert.equal(store.collection.length, 0);
+  syncNfl(store, { ...feed, games: [final] });
+  assert.equal(pick.status, 'won');
+  assert.equal(store.account.coins, 1100);
+  assert.equal(store.collection.length, 1);
+});
