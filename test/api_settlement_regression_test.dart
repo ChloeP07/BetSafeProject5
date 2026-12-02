@@ -39,4 +39,10 @@ void main() {
     expect(await api.placePick('demo-1', 'Buffalo Bills', 50), isTrue);
   });
 
+  test('server rejection preserves message', () async {
+    final api = makeApi((_) async => http.Response(jsonEncode({'error': 'Pick rejected'}), 400));
+    expect(await api.refresh(), isFalse);
+    expect(api.error, 'Pick rejected');
+  });
+
 }
