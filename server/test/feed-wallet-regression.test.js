@@ -61,3 +61,10 @@ test('winning reward preserves starter metadata', () => {
   assert.equal(store.collection[0].rarity,'Starter');
 });
 
+test('unpicked final awards no coins', () => {
+  const store=createStore();
+  syncNfl(store,{configured:true,stale:false,games:[{id:'unpicked',source:'balldontlie',status:'final',homeScore:21,awayScore:0}]});
+  assert.equal(store.account.coins,1000);
+  assert.equal(store.collection.length,0);
+});
+
