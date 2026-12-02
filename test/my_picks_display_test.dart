@@ -57,4 +57,9 @@ void main() {
     expect(find.text('Refunded'), findsOneWidget);
   });
 
+  testWidgets('pick shows staked coins', (tester) async {
+    await pumpPicks(tester, ['pending']);
+    expect(find.text('100 coins staked'), findsOneWidget);
+  });
+
 }
