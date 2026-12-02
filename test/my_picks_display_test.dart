@@ -68,4 +68,11 @@ void main() {
     expect(find.text('No picks yet'), findsNothing);
   });
 
+  testWidgets('mixed results count pending and wins separately', (tester) async {
+    await pumpPicks(tester, ['pending', 'won', 'lost', 'refunded']);
+    expect(find.text('1 pending'), findsOneWidget);
+    expect(find.text('1 won'), findsOneWidget);
+    expect(find.text('View pick'), findsNWidgets(4));
+  });
+
 }
