@@ -30,4 +30,9 @@ void main() {
     expect(find.text('0 pending'), findsOneWidget);
   });
 
+  testWidgets('empty picks shows zero wins', (tester) async {
+    await pumpPicks(tester, []);
+    expect(find.text('0 won'), findsOneWidget);
+  });
+
 }
