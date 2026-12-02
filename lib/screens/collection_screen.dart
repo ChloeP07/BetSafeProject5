@@ -12,6 +12,18 @@ class CollectionScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final state = api.state;
+    if (state == null) {
+      return PageBody(
+        children: const [
+          EmptyMessage(
+            title: 'Collection unavailable',
+            message: 'Return to this screen after your account loads.',
+            icon: Icons.info_outline,
+          ),
+        ],
+      );
+    }
     return PageBody(
       children: [
         Text(
