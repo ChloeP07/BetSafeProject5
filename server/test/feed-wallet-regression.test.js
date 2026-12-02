@@ -54,3 +54,10 @@ test('repeated win preserves single reward', () => {
   assert.equal(store.collection.length,1);
 });
 
+test('winning reward preserves starter metadata', () => {
+  const {store,game,feed}=setup();
+  syncNfl(store,{...feed,games:[{...game,status:'final',homeScore:21,awayScore:0}]});
+  assert.equal(store.collection[0].name,'Game Day');
+  assert.equal(store.collection[0].rarity,'Starter');
+});
+
