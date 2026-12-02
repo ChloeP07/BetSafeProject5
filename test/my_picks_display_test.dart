@@ -52,4 +52,9 @@ void main() {
     expect(find.text('Lost'), findsOneWidget);
   });
 
+  testWidgets('refunded pick shows status', (tester) async {
+    await pumpPicks(tester, ['refunded']);
+    expect(find.text('Refunded'), findsOneWidget);
+  });
+
 }
