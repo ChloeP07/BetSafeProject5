@@ -21,4 +21,10 @@ void main() {
     expect(state.picks.single.payout, 0);
   });
 
+  test('refunded pick preserves returned stake', () {
+    final state = demoState(stateJson(picks: [pickJson(status: 'refunded', payout: 100)]));
+    expect(state.picks.single.status, 'refunded');
+    expect(state.picks.single.payout, state.picks.single.stake);
+  });
+
 }
