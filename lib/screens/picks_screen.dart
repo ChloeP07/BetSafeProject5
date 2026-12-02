@@ -49,7 +49,7 @@ class PicksScreen extends StatelessWidget {
           if (state.gameById(pick.gameId) == null)
             ListTile(
               title: Text(pick.team),
-              subtitle: Text('${pick.stake} coins staked · ${pick.status}'),
+              subtitle: Text('${pick.stake} coins staked · ${pick.status}\nGame details unavailable'),
               trailing: const Icon(Icons.info_outline),
             )
           else
