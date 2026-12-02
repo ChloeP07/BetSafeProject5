@@ -48,4 +48,9 @@ void main() {
     expect(state.coins, 1100);
   });
 
+  test('zero wallet balance is preserved', () {
+    final state = demoState(stateJson(coins: 0));
+    expect(state.coins, 0);
+  });
+
 }
