@@ -34,4 +34,14 @@ void main() {
     expect(game.isTied, true);
   });
 
+  test('scoreless final tie', () {
+    final game = gameFrom(nflGameJson(
+      status: 'final',
+      awayScore: 0,
+      homeScore: 0,
+    ));
+    expect(game.winner, null);
+    expect(game.isTied, true);
+  });
+
 }
