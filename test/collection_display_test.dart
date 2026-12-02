@@ -25,4 +25,9 @@ void main() {
     expect(find.text('0 cards earned'), findsOneWidget);
   });
 
+  testWidgets('single reward reports count', (tester) async {
+    await pumpCollection(tester, [{'team': 'Buffalo Bills', 'name': 'Bills reward', 'rarity': 'rare'}]);
+    expect(find.text('1 cards earned'), findsOneWidget);
+  });
+
 }
