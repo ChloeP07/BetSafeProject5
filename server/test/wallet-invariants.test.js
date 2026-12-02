@@ -34,3 +34,10 @@ test('maximum stake loss deducts only stake', () => {
   assert.equal(store.account.coins, 750);
 });
 
+test('finished demo cannot pay twice', () => {
+  const { store } = finish('Buffalo Bills', 100);
+  assert.throws(() => advanceDemo(store, 'demo-1'), { status: 409 });
+  assert.equal(store.account.coins, 1100);
+  assert.equal(store.collection.length, 1);
+});
+
