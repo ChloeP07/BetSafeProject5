@@ -120,11 +120,11 @@ class _GamesScreenState extends State<GamesScreen> {
     super.dispose();
   }
 
-  /// Switches the list (a day or Demo) and starts it with no filters.
+  /// Keep team searches while browsing dates; reset when switching to Demo.
   void _showList({DateTime? day, required bool isDemo}) => setState(() {
     demo = isDemo;
     if (day != null) selectedDay = day;
-    search.clear();
+    if (day == null) search.clear();
   });
 
   /// Shows one sport, or every sport for null, starting with no filters.

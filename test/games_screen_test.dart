@@ -10,6 +10,68 @@ DateTime tomorrowAt(int hour) {
 }
 
 void main() {
+  testWidgets(
+    'team search persists across weekdays, weeks and return to today',
+    (tester) async {
+      final now = DateTime.now();
+      final tomorrow = DateTime(now.year, now.month, now.day + 1, 19);
+      await pumpApp(
+        tester,
+        stateJson(
+          nfl: nflOk(),
+          games: [
+            for (final date in [
+              DateTime(now.year, now.month, now.day, 23),
+              tomorrow,
+              DateTime(now.year, now.month, now.day + 8, 19),
+            ]) ...[
+              nflGameJson(
+                id: 'lsu-$date',
+                league: 'ncaaf',
+                away: 'LSU Tigers',
+                home: 'Alabama Crimson Tide',
+                kickoff: date,
+              ),
+              nflGameJson(
+                id: 'other-$date',
+                league: 'ncaaf',
+                away: 'Duke Blue Devils',
+                kickoff: date,
+              ),
+            ],
+          ],
+        ),
+      );
+      await selectLeague(tester, 'Football · College football');
+      await revealTeamSearch(tester);
+      await tester.enterText(find.byType(FTextField), 'LSU');
+      await tester.pumpAndSettle();
+      expect(gameCard(), findsOneWidget);
+      await tester.tap(find.byTooltip('Next week'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+        'LSU',
+      );
+      await tester.tap(find.byKey(ValueKey('day-${tomorrow.weekday}')));
+      await tester.pumpAndSettle();
+      expect(gameCard(), findsOneWidget);
+      expect(find.text('Duke Blue Devils'), findsNothing);
+      await tester.tap(find.text('Back to today'));
+      await tester.pumpAndSettle();
+      expect(gameCard(), findsOneWidget);
+      await tester.tap(find.byKey(ValueKey('day-${tomorrow.weekday}')));
+      await tester.pumpAndSettle();
+      // A Sunday-to-Monday jump stays in the displayed week; either way the
+      // search remains LSU instead of silently showing unrelated teams.
+      expect(
+        tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+        'LSU',
+      );
+      expect(find.text('Duke Blue Devils'), findsNothing);
+    },
+  );
+
   for (final scale in [1.0, 2.0]) {
     testWidgets('return to today has a 48-pixel target at ${scale}x text', (
       tester,
