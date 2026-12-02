@@ -85,3 +85,17 @@ test('failed feed refresh hides internal error', async () => {
   });
 });
 
+test('settled snapshot matches subsequent refresh', async () => {
+  await withServer({}, async base => {
+    await post(base,{gameId:'demo-1',team:'Buffalo Bills',stake:100});
+    await fetch(base+'/api/demo/games/demo-1/advance',{method:'POST'});
+    const response=await fetch(base+'/api/demo/games/demo-1/advance',{method:'POST'});
+    assert.equal(response.status,200);
+    const settled=await response.json();
+    const refreshed=await state(base);
+    assert.deepEqual(refreshed.account,settled.account);
+    assert.deepEqual(refreshed.picks,settled.picks);
+    assert.deepEqual(refreshed.collection,settled.collection);
+  });
+});
+
