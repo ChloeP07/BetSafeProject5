@@ -77,3 +77,11 @@ test('stale cancellation waits for fresh feed', () => {
   assert.equal(pick.status,'refunded');
 });
 
+test('feed settlement leaves demo pick pending', () => {
+  const {store,game,feed}=setup();
+  const demo=placePick(store,{gameId:'demo-1',team:'Buffalo Bills',stake:50});
+  syncNfl(store,{...feed,games:[{...game,status:'final',homeScore:21,awayScore:0}]});
+  assert.equal(demo.status,'pending');
+  assert.equal(store.account.coins,1050);
+});
+
