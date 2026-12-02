@@ -43,4 +43,9 @@ void main() {
     expect(state.pickFor('demo-1'), isNull);
   });
 
+  test('wallet reads settled server balance', () {
+    final state = demoState(stateJson(coins: 1100, picks: [pickJson(status: 'won', payout: 200)]));
+    expect(state.coins, 1100);
+  });
+
 }
