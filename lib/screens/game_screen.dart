@@ -105,6 +105,8 @@ class GameScreen extends StatelessWidget {
                       style: const TextStyle(color: BetSafeColors.muted),
                     ),
 
+                    if (finalGame && pick.status == 'pending')
+                      const Text('Awaiting settlement'),
                     if (pick.status != 'pending') ...[
                       const SizedBox(height: 24),
                       Text(
