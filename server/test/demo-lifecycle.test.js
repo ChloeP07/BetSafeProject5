@@ -12,3 +12,13 @@ test('finishing one demo does not settle another pending pick', () => {
  assert.equal(store.account.coins,1050);
  assert.equal(store.collection.length,1);
 });
+
+test('starting a simulation does not settle its pick', () => {
+ const store = createStore();
+ const pick = placePick(store,{gameId:'demo-1',team:'Buffalo Bills',stake:100});
+ advanceDemo(store,'demo-1');
+ assert.equal(pick.status,'pending');
+ assert.equal(pick.payout,0);
+ assert.equal(store.account.coins,900);
+ assert.equal(store.collection.length,0);
+});
