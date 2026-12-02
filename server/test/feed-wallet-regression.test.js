@@ -31,3 +31,10 @@ test('live lead never credits wallet', () => {
   assert.equal(store.account.coins,900);
 });
 
+test('postponed game remains pending', () => {
+  const {store,game,feed,pick}=setup();
+  syncNfl(store,{...feed,games:[{...game,status:'postponed'}]});
+  assert.equal(pick.status,'pending');
+  assert.equal(store.collection.length,0);
+});
+
