@@ -78,7 +78,6 @@ class _GamesScreenState extends State<GamesScreen> {
       });
     } catch (_) {
       if (!mounted) return;
-      setState(() => favoriteGamesOnly = false);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Couldn’t load favorites. Try again.')),
       );

@@ -134,4 +134,41 @@ void main() {
     expect(store.teams, isEmpty);
     expect(find.text('No saved teams yet'), findsOneWidget);
   });
+
+  testWidgets(
+    'failed reload preserves the active filter and permits recovery',
+    (tester) async {
+      final store = FilterStore()
+        ..teams = [
+          FavoriteTeam(league: 'nfl', teamId: 'buf', name: 'Buffalo Bills'),
+        ];
+      await setup(tester, store);
+      await tester.tap(find.text('My teams'));
+      await tester.pumpAndSettle();
+      await openFavorites(tester);
+      await tester.pumpAndSettle();
+      store.fail = true;
+      Navigator.of(tester.element(find.text('Your teams'))).pop();
+      await tester.pumpAndSettle();
+      expect(find.text('Couldn’t load favorites. Try again.'), findsOneWidget);
+      expect(find.text('Bills'), findsOneWidget);
+      expect(find.text('Cowboys'), findsNothing);
+      expect(
+        tester
+            .widget<SegmentedButton<bool>>(find.byType(SegmentedButton<bool>))
+            .selected,
+        {true},
+      );
+      store.fail = false;
+      store.teams = [];
+      await openFavorites(tester);
+      await tester.pumpAndSettle();
+      Navigator.of(tester.element(find.text('Your teams'))).pop();
+      await tester.pumpAndSettle();
+      expect(find.text('No saved teams yet'), findsOneWidget);
+      await tester.tap(find.text('All games'));
+      await tester.pumpAndSettle();
+      expect(find.text('2 games'), findsOneWidget);
+    },
+  );
 }
