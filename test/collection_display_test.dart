@@ -1,0 +1,23 @@
+import 'package:betsafeproject5/screens/collection_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'support/fixtures.dart';
+
+Future<void> pumpCollection(WidgetTester tester, List<Map<String, dynamic>> cards) async {
+  final json = stateJson();
+  json['collection'] = cards;
+  final api = apiWith(json)..state = demoState(json);
+  addTearDown(api.dispose);
+  await tester.pumpWidget(ForuiTestApp(home: Scaffold(body: CollectionScreen(api: api))));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('empty collection shows guidance', (tester) async {
+    await pumpCollection(tester, []);
+    expect(find.text('No cards yet'), findsOneWidget);
+    expect(find.text('Win a pick to earn a team card.'), findsOneWidget);
+  });
+
+}
