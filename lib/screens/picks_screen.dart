@@ -36,6 +36,11 @@ class PicksScreen extends StatelessWidget {
               background: BetSafeColors.soft,
               color: BetSafeColors.ink,
             ),
+            StatusPill(
+              '${state.picks.where((p) => p.status == 'lost').length} lost',
+              background: BetSafeColors.loss,
+              color: BetSafeColors.lossInk,
+            ),
           ],
         ),
         if (state.picks.isEmpty)
