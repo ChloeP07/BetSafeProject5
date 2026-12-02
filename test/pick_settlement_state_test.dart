@@ -53,4 +53,13 @@ void main() {
     expect(state.coins, 0);
   });
 
+  test('collection reads reward metadata', () {
+    final json = stateJson();
+    json['collection'] = [{'team': 'Buffalo Bills', 'name': 'Bills reward', 'rarity': 'rare'}];
+    final reward = demoState(json).collection.single;
+    expect(reward.team, 'Buffalo Bills');
+    expect(reward.name, 'Bills reward');
+    expect(reward.rarity, 'rare');
+  });
+
 }
