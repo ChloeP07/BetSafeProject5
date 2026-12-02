@@ -35,6 +35,7 @@ class BalancePreview extends StatelessWidget {
               child: Wrap(
                 alignment: WrapAlignment.spaceBetween,
                 spacing: 12,
+                runSpacing: 4,
                 children: [
                   Text(
                     label,
