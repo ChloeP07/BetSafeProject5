@@ -45,4 +45,9 @@ void main() {
     expect(find.text('rare'), findsOneWidget);
   });
 
+  testWidgets('earned reward hides empty guidance', (tester) async {
+    await pumpCollection(tester, [{'team': 'Buffalo Bills', 'name': 'Bills reward', 'rarity': 'rare'}]);
+    expect(find.text('No cards yet'), findsNothing);
+  });
+
 }
