@@ -67,7 +67,7 @@ class CollectionScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          card.name,
+                          card.name.trim().isEmpty ? 'Team reward' : card.name,
                           style: text.titleMedium,
                         ),
                         const SizedBox(height: 8),
