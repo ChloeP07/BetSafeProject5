@@ -45,4 +45,10 @@ void main() {
     expect(api.error, 'Pick rejected');
   });
 
+  test('missing server error uses fallback', () async {
+    final api = makeApi((_) async => http.Response('{}', 500));
+    expect(await api.refresh(), isFalse);
+    expect(api.error, 'Request failed. Please try again.');
+  });
+
 }
