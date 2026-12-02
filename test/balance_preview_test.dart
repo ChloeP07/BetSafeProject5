@@ -56,4 +56,14 @@ void main() {
     expect(find.text('Choose a positive stake'), findsOneWidget);
     expect(find.text('After this pick'), findsNothing);
   });
+
+  testWidgets('allow exact balance stake', (tester) async {
+    await tester.pumpWidget(
+      const ForuiTestApp(
+        home: Scaffold(body: BalancePreview(coins: 100, stake: 100)),
+      ),
+    );
+    expect(find.text('0 coins'), findsOneWidget);
+    expect(find.text('100 coins deducted'), findsOneWidget);
+  });
 }
