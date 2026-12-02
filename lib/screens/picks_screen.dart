@@ -23,16 +23,27 @@ class PicksScreen extends StatelessWidget {
           style: text.headlineLarge?.copyWith(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 20),
-        Row(
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
           children: [
             StatusPill(
               '${state.picks.where((p) => p.status == 'pending').length} pending',
               background: BetSafeColors.yellow,
               color: BetSafeColors.onAccent,
             ),
-            const SizedBox(width: 8),
             StatusPill(
               '${state.picks.where((p) => p.status == 'won').length} won',
+              background: BetSafeColors.soft,
+              color: BetSafeColors.ink,
+            ),
+            StatusPill(
+              '${state.picks.where((p) => p.status == 'lost').length} lost',
+              background: BetSafeColors.loss,
+              color: BetSafeColors.lossInk,
+            ),
+            StatusPill(
+              '${state.picks.where((p) => p.status == 'refunded').length} refunded',
               background: BetSafeColors.soft,
               color: BetSafeColors.ink,
             ),
@@ -94,6 +105,13 @@ class _PickCard extends StatelessWidget {
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 4),
+                  if (pick.status == 'pending')
+                    const Text('Awaiting final result'),
+                  if (pick.status == 'lost') const Text('No coins returned'),
+                  if (pick.status == 'refunded')
+                    Text('${pick.payout} coins refunded'),
+                  if (pick.status == 'won')
+                    Text('${pick.payout} coins returned'),
                   Text(
                     '${pick.stake} coins staked',
                     style: const TextStyle(

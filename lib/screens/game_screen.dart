@@ -19,7 +19,7 @@ class GameScreen extends StatelessWidget {
     listenable: api,
     builder: (context, _) {
       final state = api.state;
-      final game = state?.games.where((item) => item.id == gameId).firstOrNull;
+      final game = state?.gameById(gameId);
       if (game == null) {
         return DetailPage(
           title: 'Game details',
@@ -58,6 +58,20 @@ class GameScreen extends StatelessWidget {
         title: finalGame ? 'Result' : 'Game details',
         children: [
           Enter(child: MatchTicket(game: game)),
+          if (game.status == 'final' &&
+              game.homeScore != null &&
+              game.homeScore == game.awayScore)
+            const Text('Final result: Tie'),
+          if (game.status == 'final' &&
+              game.homeScore != null &&
+              game.awayScore != null &&
+              game.homeScore != game.awayScore)
+            Text(
+              'Winner: ${game.homeScore! > game.awayScore! ? game.home : game.away}',
+            ),
+          if (game.status == 'final' &&
+              (game.homeScore == null || game.awayScore == null))
+            const Text('Final score unavailable'),
           const SizedBox(height: 24),
 
           if (pick != null) ...[
@@ -208,6 +222,12 @@ class GameScreen extends StatelessWidget {
             const SizedBox(height: 16),
           ],
 
+          if (finalGame && pick?.status == 'pending' && game.isSimulation)
+            FButton(
+              variant: .outline,
+              onPress: api.busy ? null : () => api.refresh(),
+              child: const ButtonLabel('Refresh settlement'),
+            ),
           if (finalGame)
             FButton(
               size: .lg,

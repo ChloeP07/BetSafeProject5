@@ -13,14 +13,19 @@ class BalancePreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final insufficient = stake != null && stake! > coins;
     final rows = [
       ('Balance now', '$coins coins'),
-      if (stake case final value?)
+      if (stake case final value? when value > 0 && value <= coins)
         ('After this pick', '${coins - value} coins'),
+      if (stake case final value? when value > 0 && value <= coins)
+        ('Stake cost', '$value coins deducted'),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (stake != null && stake! <= 0) const Text('Choose a positive stake'),
+        if (insufficient) const Text('Not enough coins for this stake'),
         for (final (label, amount) in rows)
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
@@ -28,6 +33,7 @@ class BalancePreview extends StatelessWidget {
               child: Wrap(
                 alignment: WrapAlignment.spaceBetween,
                 spacing: 12,
+                runSpacing: 4,
                 children: [
                   Text(
                     label,
