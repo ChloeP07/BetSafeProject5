@@ -74,4 +74,13 @@ void main() {
     expect(api.state?.coins, 900);
   });
 
+  test('successful retry clears error', () async {
+    var fail = true;
+    final api = makeApi((_) async => fail ? http.Response('{}', 500) : http.Response(jsonEncode(stateJson()), 200));
+    expect(await api.refresh(), isFalse);
+    fail = false;
+    expect(await api.refresh(), isTrue);
+    expect(api.error, isNull);
+  });
+
 }
