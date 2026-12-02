@@ -19,7 +19,7 @@ void main() {
     final json = stateJson();
     final api = await pumpPick(tester, json);
     expect(find.byType(PickScreen), findsOneWidget);
-    json['picks'] = [pickJson(gameId: 'demo-1', team: 'Kansas City Chiefs')];
+    json['picks'] = [pickJson(team: 'Kansas City Chiefs')];
     await api.refresh();
     await tester.pumpAndSettle();
     expect(find.byType(PickScreen), findsNothing);
@@ -32,7 +32,7 @@ void main() {
   ) async {
     final json = stateJson();
     final api = await pumpPick(tester, json);
-    json['picks'] = [pickJson(gameId: 'demo-1')];
+    json['picks'] = [pickJson()];
     await api.refresh();
     await tester.pumpAndSettle();
     await goBack(tester);

@@ -10,14 +10,14 @@ void main() {
       gameFrom(
         nflGameJson(id: 'same-day', kickoff: DateTime(2030, 12, 31, 23, 59)),
       ),
-      gameFrom(nflGameJson(id: 'midnight', kickoff: DateTime(2031, 1, 1))),
+      gameFrom(nflGameJson(id: 'midnight', kickoff: DateTime(2031))),
     ];
     expect(nextScheduledGame(games, day, day)?.id, 'midnight');
-    expect(nextScheduledGame(games, day, DateTime(2031, 1, 1)), isNull);
+    expect(nextScheduledGame(games, day, DateTime(2031)), isNull);
   });
 
   test('Monday-Sunday stays complete through a year boundary', () {
-    final days = weekDays(weekStart(DateTime(2027, 1, 1)));
+    final days = weekDays(weekStart(DateTime(2027)));
     expect(days, hasLength(7));
     expect(days.first, DateTime(2026, 12, 28));
     expect(days.last, DateTime(2027, 1, 3));
@@ -37,7 +37,7 @@ void main() {
       gameFrom(nflGameJson(id: 'later', kickoff: DateTime(2030, 1, 4, 10))),
       gameFrom(nflGameJson(id: 'next', kickoff: DateTime(2030, 1, 3, 10))),
     ];
-    expect(nextScheduledGame(games, DateTime(2030, 1, 1), now)?.id, 'next');
+    expect(nextScheduledGame(games, DateTime(2030), now)?.id, 'next');
     expect(nextScheduledGame(games, DateTime(2030, 1, 3), now)?.id, 'later');
     expect(nextScheduledGame(games, DateTime(2030, 1, 5), now), isNull);
   });

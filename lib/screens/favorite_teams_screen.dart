@@ -1,9 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
-import '../models/favorite_team.dart';
 import '../models/demo_state.dart';
-import '../models/leagues.dart';
+import '../models/favorite_team.dart';
 import '../models/favorite_team_options.dart';
+import '../models/leagues.dart';
 import '../services/favorite_teams_store.dart';
 import '../theme.dart';
 import '../widgets/glass.dart';
@@ -45,7 +47,7 @@ class _FavoriteTeamsScreenState extends State<FavoriteTeamsScreen> {
   void initState() {
     super.initState();
     store = widget.store ?? FavoriteTeamsStore();
-    _load();
+    unawaited(_load());
   }
 
   Future<void> _load() async {
@@ -56,7 +58,7 @@ class _FavoriteTeamsScreenState extends State<FavoriteTeamsScreen> {
     try {
       final saved = await store.load();
       if (mounted) setState(() => favorites = saved);
-    } catch (_) {
+    } on Object catch (_) {
       if (mounted) {
         setState(() => error = 'Couldn’t load your favorite teams. Try again.');
       }
@@ -75,7 +77,7 @@ class _FavoriteTeamsScreenState extends State<FavoriteTeamsScreen> {
     try {
       final saved = selected ? await store.add(team) : await store.remove(team);
       if (mounted) setState(() => favorites = saved);
-    } catch (_) {
+    } on Object catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -144,7 +146,7 @@ class _FavoriteTeamsScreenState extends State<FavoriteTeamsScreen> {
                   ? null
                   : IconButton(
                       tooltip: 'Clear search',
-                      onPressed: () => setState(() => search.clear()),
+                      onPressed: () => setState(search.clear),
                       icon: const Icon(Icons.close),
                     ),
             ),
@@ -159,10 +161,7 @@ class _FavoriteTeamsScreenState extends State<FavoriteTeamsScreen> {
                 hint: const Text('All leagues'),
                 onChanged: (value) => setState(() => selectedLeague = value),
                 items: [
-                  const DropdownMenuItem(
-                    value: null,
-                    child: Text('All leagues'),
-                  ),
+                  const DropdownMenuItem(child: Text('All leagues')),
                   for (final league in League.values)
                     DropdownMenuItem(value: league, child: Text(league.label)),
                 ],

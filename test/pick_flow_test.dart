@@ -106,7 +106,7 @@ void main() {
   ) async {
     final json = stateJson(
       games: [
-        demoGameJson(id: 'demo-1'),
+        demoGameJson(),
         demoGameJson(
           id: 'demo-2',
           away: 'Dallas Cowboys',

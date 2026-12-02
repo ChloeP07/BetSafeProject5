@@ -16,10 +16,7 @@ Map<String, dynamic> busyState() => stateJson(
   coins: 120,
   dailyStaked: 400,
   games: [
-    nflGameJson(
-      id: 'bdl-1',
-      kickoff: DateTime.now().add(const Duration(hours: 3)),
-    ),
+    nflGameJson(kickoff: DateTime.now().add(const Duration(hours: 3))),
     nflGameJson(
       id: 'bdl-2',
       away: 'Jacksonville Jaguars',

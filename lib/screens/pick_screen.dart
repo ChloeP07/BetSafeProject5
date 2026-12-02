@@ -82,7 +82,7 @@ class _PickScreenState extends State<PickScreen> {
   /// Selects a team. A second tap on the chosen team clears the choice.
   void _choose(String option) {
     final selecting = team != option;
-    if (selecting) HapticFeedback.selectionClick();
+    if (selecting) unawaited(HapticFeedback.selectionClick());
     _clearSubmissionError();
     setState(() => team = selecting ? option : null);
   }
@@ -128,7 +128,7 @@ class _PickScreenState extends State<PickScreen> {
         // At the bottom, so it never covers the header's back button.
         alignment: FToastAlignment.bottomCenter,
         // project05's success check draws itself in.
-        icon: const GlassLottie('success', size: 24),
+        icon: const GlassLottie('success'),
         title: Text(pickLockedMessage(chosen, stake)),
       );
       _showGame();
@@ -387,7 +387,7 @@ class _PickScreenState extends State<PickScreen> {
           if (api.error != null)
             ServerError(
               message: friendlyPickError(api.error!),
-              onRetry: api.busy ? null : () => api.refresh(),
+              onRetry: api.busy ? null : api.refresh,
             ),
           const SizedBox(height: 24),
           // A light sweeps the button when it becomes ready to tap.
@@ -416,13 +416,13 @@ class _PickScreenState extends State<PickScreen> {
 class _SavingLabel extends StatelessWidget {
   const _SavingLabel();
   @override
-  Widget build(BuildContext context) => Flexible(
+  Widget build(BuildContext context) => const Flexible(
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const FCircularProgress(semanticsLabel: 'Saving'),
-        const SizedBox(width: 12),
-        const Flexible(child: Text('Saving pick…')),
+        FCircularProgress(semanticsLabel: 'Saving'),
+        SizedBox(width: 12),
+        Flexible(child: Text('Saving pick…')),
       ],
     ),
   );

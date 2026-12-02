@@ -50,10 +50,10 @@ void main() {
       tester,
       stateJson(
         games: [
-          demoGameJson(id: 'demo-1'),
+          demoGameJson(),
           demoGameJson(id: 'demo-2'),
         ],
-        picks: [pickJson(gameId: 'demo-1')],
+        picks: [pickJson()],
       ),
     );
     expect(find.text('2 games'), findsOneWidget);

@@ -120,21 +120,25 @@ class Collectible {
 }
 
 class DemoState {
+  // The account is read once as a typed map, so every field below is checked
+  // instead of being looked up on an untyped value.
   DemoState.fromJson(Map<String, dynamic> json)
+    : this._(json, json['account'] as Map<String, dynamic>);
+
+  DemoState._(Map<String, dynamic> json, Map<String, dynamic> account)
     : nfl = NflStatus.fromJson(json['nfl'] as Map<String, dynamic>? ?? {}),
-      playerName = json['account']['name'] as String? ?? 'Player',
-      coins = json['account']['coins'] as int,
-      dailyLimit = json['account']['dailyLimit'] as int,
+      playerName = account['name'] as String? ?? 'Player',
+      coins = account['coins'] as int,
+      dailyLimit = account['dailyLimit'] as int,
       dailyRemaining =
-          (json['account']['dailyLimit'] as int) -
-          (json['account']['dailyStaked'] as int),
-      games = (json['games'] as List)
+          (account['dailyLimit'] as int) - (account['dailyStaked'] as int),
+      games = (json['games'] as List<dynamic>)
           .map((item) => Game.fromJson(item as Map<String, dynamic>))
           .toList(),
-      picks = (json['picks'] as List)
+      picks = (json['picks'] as List<dynamic>)
           .map((item) => Pick.fromJson(item as Map<String, dynamic>))
           .toList(),
-      collection = (json['collection'] as List)
+      collection = (json['collection'] as List<dynamic>)
           .map((item) => Collectible.fromJson(item as Map<String, dynamic>))
           .toList() {
     // Lets a badge be drawn from a team's name alone.

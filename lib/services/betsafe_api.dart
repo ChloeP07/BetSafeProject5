@@ -52,6 +52,9 @@ class BetSafeApi extends ChangeNotifier {
   bool busy = false;
   String? error;
 
+  /// Shown when the server answers with something the app cannot read.
+  static const unreadableReply = ApiMessages.unreadable;
+
   Future<bool> refresh() => _request('GET', '/api/state');
   Future<bool> placePick(String gameId, String team, int stake) => _request(
     'POST',

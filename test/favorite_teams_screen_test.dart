@@ -1,5 +1,5 @@
-import 'package:betsafeproject5/models/favorite_team.dart';
 import 'package:betsafeproject5/models/demo_state.dart';
+import 'package:betsafeproject5/models/favorite_team.dart';
 import 'package:betsafeproject5/models/leagues.dart';
 import 'package:betsafeproject5/screens/favorite_teams_screen.dart';
 import 'package:betsafeproject5/services/favorite_teams_store.dart';

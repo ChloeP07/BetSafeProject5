@@ -21,9 +21,9 @@ import '../widgets/glass.dart';
 import '../widgets/motion.dart';
 import '../widgets/shared.dart';
 import '../widgets/sports_ui.dart';
+import 'favorite_teams_screen.dart';
 import 'game_screen.dart';
 import 'pick_screen.dart';
-import 'favorite_teams_screen.dart';
 
 const _ink = BetSafeColors.ink;
 const _yellow = BetSafeColors.yellow;
@@ -76,7 +76,7 @@ class _GamesScreenState extends State<GamesScreen> {
         favorites = saved;
         favoriteGamesOnly = true;
       });
-    } catch (_) {
+    } on Object catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Couldn’t load favorites. Try again.')),
@@ -96,7 +96,7 @@ class _GamesScreenState extends State<GamesScreen> {
         ),
       );
       if (mounted && favoriteGamesOnly) await _filterFavorites(true);
-    } catch (_) {
+    } on Object catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Couldn’t open favorites. Try again.')),
@@ -134,9 +134,7 @@ class _GamesScreenState extends State<GamesScreen> {
     search.clear();
   });
 
-  void _clearFilters() => setState(() {
-    search.clear();
-  });
+  void _clearFilters() => setState(search.clear);
 
   void _open(Game game, {String? team}) {
     final api = widget.api;
@@ -230,7 +228,7 @@ class _GamesScreenState extends State<GamesScreen> {
                 PopupMenuButton<String>(
                   tooltip: 'Profile menu',
                   onSelected: (value) {
-                    if (value == 'favorites') _manageFavorites();
+                    if (value == 'favorites') unawaited(_manageFavorites());
                     if (value == 'demo') _showList(isDemo: true);
                   },
                   itemBuilder: (_) => [
@@ -751,10 +749,8 @@ class _GameCard extends StatelessWidget {
     final canPick = game.canPick && pick == null;
     final time = game.kickoff == null
         ? 'TBD'
-        : MaterialLocalizations.of(context).formatTimeOfDay(
-            TimeOfDay.fromDateTime(game.kickoff!.toLocal()),
-            alwaysUse24HourFormat: false,
-          );
+        : MaterialLocalizations.of(context)
+              .formatTimeOfDay(TimeOfDay.fromDateTime(game.kickoff!.toLocal()));
     final headline = isFinal
         ? 'Game ended'
         : isLive
@@ -801,7 +797,6 @@ class _GameCard extends StatelessWidget {
                 : game.matchupDescription,
             child: ExcludeSemantics(
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Expanded(
                     flex: 5,

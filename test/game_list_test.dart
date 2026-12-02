@@ -7,10 +7,7 @@ import 'support/fixtures.dart';
 void main() {
   group('gamesForSource', () {
     test('keeps NFL and demo games apart', () {
-      final games = [
-        gameFrom(demoGameJson(id: 'demo-1')),
-        gameFrom(nflGameJson(id: 'bdl-1')),
-      ];
+      final games = [gameFrom(demoGameJson()), gameFrom(nflGameJson())];
       expect(gamesForSource(games, simulation: true).map((g) => g.id), [
         'demo-1',
       ]);
@@ -20,7 +17,7 @@ void main() {
     });
 
     test('orders live, then scheduled, then waiting, then final', () {
-      final kickoff = DateTime.utc(2030, 1, 1);
+      final kickoff = DateTime.utc(2030);
       final games = [
         gameFrom(nflGameJson(id: 'f', status: 'final', kickoff: kickoff)),
         gameFrom(nflGameJson(id: 'p', status: 'postponed', kickoff: kickoff)),
@@ -38,7 +35,7 @@ void main() {
     test('orders by kickoff within a status', () {
       final games = [
         gameFrom(nflGameJson(id: 'later', kickoff: DateTime.utc(2030, 1, 2))),
-        gameFrom(nflGameJson(id: 'soon', kickoff: DateTime.utc(2030, 1, 1))),
+        gameFrom(nflGameJson(id: 'soon', kickoff: DateTime.utc(2030))),
       ];
       expect(gamesForSource(games, simulation: false).map((g) => g.id), [
         'soon',
@@ -49,7 +46,7 @@ void main() {
     test('keeps a stable order for games with no kickoff', () {
       final games = [
         gameFrom(demoGameJson(id: 'demo-3')),
-        gameFrom(demoGameJson(id: 'demo-1')),
+        gameFrom(demoGameJson()),
         gameFrom(demoGameJson(id: 'demo-2')),
       ];
       expect(gamesForSource(games, simulation: true).map((g) => g.id), [
@@ -111,9 +108,7 @@ void main() {
   });
 
   group('matchesTeamSearch', () {
-    final game = gameFrom(
-      demoGameJson(away: 'Kansas City Chiefs', home: 'Buffalo Bills'),
-    );
+    final game = gameFrom(demoGameJson());
 
     test('matches either team by part of its name, in any case', () {
       expect(matchesTeamSearch(game, 'chiefs'), isTrue);
@@ -165,11 +160,7 @@ void main() {
     test('shows the most recent finished game first', () {
       final sections = groupGames([
         gameFrom(
-          nflGameJson(
-            id: 'old',
-            status: 'final',
-            kickoff: DateTime.utc(2030, 1, 1),
-          ),
+          nflGameJson(id: 'old', status: 'final', kickoff: DateTime.utc(2030)),
         ),
         gameFrom(
           nflGameJson(

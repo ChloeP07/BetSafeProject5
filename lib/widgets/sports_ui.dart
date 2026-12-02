@@ -119,7 +119,7 @@ class TeamBadge extends StatelessWidget {
           width: size,
           height: size,
           clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             color: Colors.white,
             shape: BoxShape.circle,
           ),
@@ -412,7 +412,6 @@ class MatchTicket extends StatelessWidget {
                   GameStatusPill(game: game),
                   const SizedBox(height: 16),
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Expanded(
                         child: _TeamColumn(

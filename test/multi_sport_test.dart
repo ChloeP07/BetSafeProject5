@@ -163,10 +163,7 @@ void main() {
     Map<String, dynamic> mixed() => stateJson(
       nfl: nflOk(),
       games: [
-        nflGameJson(
-          id: 'bdl-1',
-          kickoff: DateTime.now().add(const Duration(hours: 3)),
-        ),
+        nflGameJson(kickoff: DateTime.now().add(const Duration(hours: 3))),
         nbaGameJson(
           id: 'espn-nba-2',
           status: 'live',

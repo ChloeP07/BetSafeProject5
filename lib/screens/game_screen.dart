@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 
-import '../services/betsafe_api.dart';
 import '../models/game_time.dart';
+import '../services/betsafe_api.dart';
 import '../theme.dart';
 import '../widgets/motion.dart';
 import '../widgets/shared.dart';
@@ -32,10 +32,10 @@ class GameScreen extends StatelessWidget {
             if (api.error != null)
               ServerError(
                 message: api.error!,
-                onRetry: api.busy ? null : () => api.refresh(),
+                onRetry: api.busy ? null : api.refresh,
               ),
             FButton(
-              onPress: api.busy ? null : () => api.refresh(),
+              onPress: api.busy ? null : api.refresh,
               child: ButtonLabel(
                 api.busy ? 'Checking scores…' : 'Refresh scores',
               ),
@@ -178,7 +178,7 @@ class GameScreen extends StatelessWidget {
           if (api.error != null)
             ServerError(
               message: api.error!,
-              onRetry: api.busy ? null : () => api.refresh(),
+              onRetry: api.busy ? null : api.refresh,
             ),
 
           const SizedBox(height: 24),
@@ -214,7 +214,7 @@ class GameScreen extends StatelessWidget {
             FButton(
               variant: .outline,
               size: .lg,
-              onPress: api.busy ? null : () => api.refresh(),
+              onPress: api.busy ? null : api.refresh,
               child: ButtonLabel(
                 api.busy ? 'Checking scores…' : 'Refresh scores',
               ),
@@ -225,7 +225,7 @@ class GameScreen extends StatelessWidget {
           if (finalGame && pick?.status == 'pending' && game.isSimulation)
             FButton(
               variant: .outline,
-              onPress: api.busy ? null : () => api.refresh(),
+              onPress: api.busy ? null : api.refresh,
               child: const ButtonLabel('Refresh settlement'),
             ),
           if (finalGame)

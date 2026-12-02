@@ -128,7 +128,7 @@ class GlassPanel extends StatelessWidget {
     }
     // A solid panel with a bright edge instead of see-through glass.
     if (MediaQuery.highContrastOf(context)) {
-      return Container(
+      return DecoratedBox(
         decoration: BoxDecoration(
           color: dark ? BetSafeColors.ink : BetSafeColors.paper,
           borderRadius: borderRadius,
