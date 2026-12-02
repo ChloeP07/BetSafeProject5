@@ -22,3 +22,9 @@ test('losing settlement preserves daily usage', () => {
   assert.equal(store.account.dailyStaked, 50);
 });
 
+test('minimum stake win returns twice stake', () => {
+  const { store, pick } = finish('Buffalo Bills', 50);
+  assert.equal(pick.payout, 100);
+  assert.equal(store.account.coins, 1050);
+});
+
