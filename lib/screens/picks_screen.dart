@@ -79,6 +79,8 @@ class PicksScreen extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 4),
+                            if (pick.status == 'won')
+                              Text('${pick.payout} coins returned'),
                             Text(
                               '${pick.stake} coins staked',
                               style: const TextStyle(
