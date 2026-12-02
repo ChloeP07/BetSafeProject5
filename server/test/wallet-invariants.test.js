@@ -56,3 +56,10 @@ test('invalid team leaves wallet unchanged', () => {
   assert.equal(store.picks.length, 0);
 });
 
+test('invalid stake leaves daily usage unchanged', () => {
+  const store = createStore();
+  assert.throws(() => placePick(store, { gameId: 'demo-1', team: 'Buffalo Bills', stake: 75 }), { status: 400 });
+  assert.equal(store.account.dailyStaked, 0);
+  assert.equal(store.account.coins, 1000);
+});
+
