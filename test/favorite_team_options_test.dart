@@ -21,6 +21,46 @@ Game college(League league) => Game.fromJson({
 });
 
 void main() {
+  test('incomplete duplicate fixtures preserve team logo and abbreviation', () {
+    final complete = college(League.ncaam);
+    final incomplete = Game.fromJson({
+      ...nflGameJson(),
+      'league': 'ncaam',
+      'home': 'Duke Blue Devils',
+      'homeTeamId': '150',
+      'homeAbbreviation': '',
+      'homeLogoUrl': ' ',
+    });
+    for (final games in [
+      [complete, incomplete],
+      [incomplete, complete],
+    ]) {
+      final duke = favoriteTeamOptions(
+        games,
+        [],
+      ).singleWhere((option) => option.team.id == 'ncaam:150');
+      expect(duke.code, 'DUKE');
+      expect(duke.logoUrl, 'https://example.com/duke.png');
+    }
+  });
+
+  test('new nonempty fixture metadata replaces older team details', () {
+    final updated = Game.fromJson({
+      ...nflGameJson(),
+      'league': 'ncaam',
+      'home': 'Duke Blue Devils',
+      'homeTeamId': '150',
+      'homeAbbreviation': 'DUK',
+      'homeLogoUrl': 'https://example.com/duke-new.png',
+    });
+    final duke = favoriteTeamOptions([
+      college(League.ncaam),
+      updated,
+    ], []).singleWhere((option) => option.team.id == 'ncaam:150');
+    expect(duke.code, 'DUK');
+    expect(duke.logoUrl, 'https://example.com/duke-new.png');
+  });
+
   test('same school has separate favorites in each college league', () {
     final options = favoriteTeamOptions([
       college(League.ncaaf),

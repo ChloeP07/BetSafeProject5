@@ -30,11 +30,15 @@ List<FavoriteTeamOption> favoriteTeamOptions(
       final team = favoriteTeamForGame(game, home: home);
       if (team == null) continue;
       final code = home ? game.homeAbbreviation : game.awayAbbreviation;
+      final logoUrl = home ? game.homeLogoUrl : game.awayLogoUrl;
+      final previous = options[team.id];
       options[team.id] = FavoriteTeamOption(
         team,
         game.league,
-        code: code,
-        logoUrl: home ? game.homeLogoUrl : game.awayLogoUrl,
+        code: code.isEmpty ? previous?.code : code,
+        logoUrl: logoUrl == null || logoUrl.trim().isEmpty
+            ? previous?.logoUrl
+            : logoUrl,
       );
     }
   }
