@@ -13,6 +13,7 @@ class BalancePreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final insufficient = stake != null && stake! > coins;
     final rows = [
       ('Balance now', '$coins coins'),
       if (stake case final value? when value > 0 && value <= coins)
