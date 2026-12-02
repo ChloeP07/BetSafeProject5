@@ -45,3 +45,12 @@ test('zero score final refunds stake', () => {
   assert.equal(store.account.coins,1000);
 });
 
+test('repeated win preserves single reward', () => {
+  const {store,game,feed}=setup();
+  const result={...feed,games:[{...game,status:'final',homeScore:21,awayScore:0}]};
+  syncNfl(store,result);
+  syncNfl(store,result);
+  assert.equal(store.account.coins,1100);
+  assert.equal(store.collection.length,1);
+});
+
