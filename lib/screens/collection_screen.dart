@@ -49,6 +49,7 @@ class CollectionScreen extends StatelessWidget {
             index: index,
             child: SportsPanel(
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   TeamBadge(team: card.team, size: 56),
                   const SizedBox(width: 16),
