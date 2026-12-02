@@ -54,7 +54,40 @@ class BetSafeApi extends ChangeNotifier {
     error = null;
     notifyListeners();
     try {
-      final uri = Uri.parse('$baseUrl$path');
+      final uri = Uri.parse('${baseUrl.replaceFirst(RegExp(r'/+
+      final response =
+          await (method == 'GET'
+                  ? _client.get(uri)
+                  : _client.post(
+                      uri,
+                      headers: {'Content-Type': 'application/json'},
+                      body: jsonEncode(body ?? {}),
+                    ))
+              .timeout(const Duration(seconds: 10));
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      if (response.statusCode >= 400) {
+        error = data['error'] as String? ?? 'Request failed. Please try again.';
+        return false;
+      }
+      state = DemoState.fromJson(data);
+      return true;
+    } catch (_) {
+      error = 'Cannot reach the demo server. Check that it is running and try again.';
+      return false;
+    } finally {
+      busy = false;
+      if (!_disposed) notifyListeners();
+    }
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _client.close();
+    super.dispose();
+  }
+}
+), '')}$path');
       final response =
           await (method == 'GET'
                   ? _client.get(uri)
