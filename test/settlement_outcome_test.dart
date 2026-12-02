@@ -84,4 +84,14 @@ void main() {
     expect(game.isTied, false);
   });
 
+  test('live equal scores', () {
+    final game = gameFrom(nflGameJson(
+      status: 'live',
+      awayScore: 14,
+      homeScore: 14,
+    ));
+    expect(game.winner, null);
+    expect(game.isTied, false);
+  });
+
 }
