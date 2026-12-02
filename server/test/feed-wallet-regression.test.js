@@ -38,3 +38,10 @@ test('postponed game remains pending', () => {
   assert.equal(store.collection.length,0);
 });
 
+test('zero score final refunds stake', () => {
+  const {store,game,feed,pick}=setup();
+  syncNfl(store,{...feed,games:[{...game,status:'final',homeScore:0,awayScore:0}]});
+  assert.equal(pick.status,'refunded');
+  assert.equal(store.account.coins,1000);
+});
+
