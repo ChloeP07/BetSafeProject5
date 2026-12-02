@@ -57,7 +57,7 @@ class BetSafeApi extends ChangeNotifier {
       final uri = Uri.parse('${baseUrl.replaceFirst(RegExp(r'/+
       final response =
           await (method == 'GET'
-                  ? _client.get(uri)
+                  ? _client.get(uri, headers: {'Accept': 'application/json'})
                   : _client.post(
                       uri,
                       headers: {'Content-Type': 'application/json'},
