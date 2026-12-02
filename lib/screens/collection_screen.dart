@@ -68,6 +68,7 @@ class CollectionScreen extends StatelessWidget {
                         const SizedBox(height: 8),
                         Text(
                           card.rarity,
+                          semanticsLabel: 'Rarity: ${card.rarity}',
                           style: const TextStyle(color: BetSafeColors.muted),
                         ),
                       ],
