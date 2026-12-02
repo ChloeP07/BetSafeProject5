@@ -1,0 +1,17 @@
+import 'package:betsafeproject5/models/game_status.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'support/fixtures.dart';
+
+void main() {
+  test('away winner', () {
+    final game = gameFrom(nflGameJson(
+      status: 'final',
+      awayScore: 28,
+      homeScore: 14,
+    ));
+    expect(game.winner, 'Kansas City Chiefs');
+    expect(game.isTied, false);
+  });
+
+}
