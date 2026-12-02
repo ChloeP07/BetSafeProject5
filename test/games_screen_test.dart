@@ -10,6 +10,32 @@ DateTime tomorrowAt(int hour) {
 }
 
 void main() {
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('return to today has a 48-pixel target at ${scale}x text', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpApp(tester, stateJson(nfl: nflOk(), games: [nflGameJson()]));
+      await tester.tap(find.byTooltip('Next week'));
+      await tester.pumpAndSettle();
+      final button = find.widgetWithText(TextButton, 'Back to today');
+      await tester.ensureVisible(button);
+      final size = tester.getSize(button);
+      expect(size.width, greaterThanOrEqualTo(48));
+      expect(size.height, greaterThanOrEqualTo(48));
+      expect(tester.takeException(), isNull);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(find.text('This week'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('weekday accessibility describes today and league game counts', (
     tester,
   ) async {

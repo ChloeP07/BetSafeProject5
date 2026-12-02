@@ -385,7 +385,7 @@ class _GamesScreenState extends State<GamesScreen> {
                                 _showList(day: calendarDay(now), isDemo: false),
                             style: TextButton.styleFrom(
                               foregroundColor: _ink,
-                              minimumSize: const Size(44, 44),
+                              minimumSize: const Size(48, 48),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 4,
                               ),
