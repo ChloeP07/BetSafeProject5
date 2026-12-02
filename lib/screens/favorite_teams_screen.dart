@@ -94,6 +94,15 @@ class _FavoriteTeamsScreenState extends State<FavoriteTeamsScreen> {
           (!savedOnly || favorites.contains(option.team)) &&
           (selectedLeague == null || selectedLeague == option.league);
     }).toList();
+    final emptyMessage = query.isNotEmpty
+        ? 'No teams match your search.'
+        : savedOnly
+        ? selectedLeague == null
+              ? 'No saved teams yet. Add a star from the full list.'
+              : 'No saved teams in ${selectedLeague!.label} yet.'
+        : selectedLeague == null
+        ? 'No teams available yet.'
+        : 'No ${selectedLeague!.label} teams in the loaded schedule yet.';
     return DetailPage(
       title: 'Favorite teams',
       children: [
@@ -163,11 +172,7 @@ class _FavoriteTeamsScreenState extends State<FavoriteTeamsScreen> {
           ),
           const SizedBox(height: 12),
           if (teams.isEmpty) ...[
-            Text(
-              savedOnly && query.isEmpty
-                  ? 'No saved teams yet. Add a star from the full list.'
-                  : 'No teams match your search.',
-            ),
+            Text(emptyMessage),
             TextButton(
               onPressed: _clearFilters,
               child: const Text('Show all teams'),

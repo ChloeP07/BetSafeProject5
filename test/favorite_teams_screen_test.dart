@@ -1,5 +1,6 @@
 import 'package:betsafeproject5/models/favorite_team.dart';
 import 'package:betsafeproject5/models/demo_state.dart';
+import 'package:betsafeproject5/models/leagues.dart';
 import 'package:betsafeproject5/screens/favorite_teams_screen.dart';
 import 'package:betsafeproject5/services/favorite_teams_store.dart';
 import 'package:flutter/material.dart';
@@ -35,6 +36,44 @@ class ScreenStore implements FavoriteTeamsStore {
 
 void main() {
   final star = find.byKey(const ValueKey('favorite-nfl:ari'));
+
+  testWidgets('empty league distinguishes unavailable teams from saved teams', (
+    tester,
+  ) async {
+    final store = ScreenStore()
+      ..teams = [
+        FavoriteTeam(league: 'nfl', teamId: 'ari', name: 'Arizona Cardinals'),
+      ];
+    await tester.pumpWidget(
+      ForuiTestApp(home: FavoriteTeamsScreen(store: store)),
+    );
+    await tester.pumpAndSettle();
+    final dropdown = tester.widget<DropdownButton<League>>(
+      find.byType(DropdownButton<League>),
+    );
+    final college = League.values.firstWhere(
+      (league) => league.label == 'College men’s basketball',
+    );
+    dropdown.onChanged!(college);
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'No College men’s basketball teams in the loaded schedule yet.',
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Saved only'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('No saved teams in College men’s basketball yet.'),
+      findsOneWidget,
+    );
+    expect(find.text('No favorites yet'), findsNothing);
+    expect(store.teams.single.name, 'Arizona Cardinals');
+    await tester.enterText(find.byType(TextField), 'Duke');
+    await tester.pumpAndSettle();
+    expect(find.text('No teams match your search.'), findsOneWidget);
+  });
 
   testWidgets('saves stars, reloads on reopening, and removes favorites', (
     tester,
