@@ -44,7 +44,7 @@ class CollectionScreen extends StatelessWidget {
             icon: Icons.layers_outlined,
           ),
         const SizedBox(height: 20),
-        for (final (index, card) in state.collection.indexed) ...[
+        for (final (index, card) in state.collection.reversed.indexed) ...[
           Enter(
             index: index,
             child: SportsPanel(
