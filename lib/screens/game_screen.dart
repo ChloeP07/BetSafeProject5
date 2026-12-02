@@ -105,7 +105,7 @@ class GameScreen extends StatelessWidget {
                       style: const TextStyle(color: BetSafeColors.muted),
                     ),
 
-                    if (finalGame) ...[
+                    if (pick.status != 'pending') ...[
                       const SizedBox(height: 24),
                       Text(
                         pick.status == 'refunded'
