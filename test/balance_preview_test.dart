@@ -46,4 +46,14 @@ void main() {
     expect(find.text('Not enough coins for this stake'), findsOneWidget);
     expect(find.text('After this pick'), findsNothing);
   });
+
+  testWidgets('reject zero stake preview', (tester) async {
+    await tester.pumpWidget(
+      const ForuiTestApp(
+        home: Scaffold(body: BalancePreview(coins: 100, stake: 0)),
+      ),
+    );
+    expect(find.text('Choose a positive stake'), findsOneWidget);
+    expect(find.text('After this pick'), findsNothing);
+  });
 }
