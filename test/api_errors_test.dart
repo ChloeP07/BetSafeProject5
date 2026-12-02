@@ -21,6 +21,31 @@ Future<String?> errorAfterRefresh(BetSafeApi api) async {
 
 void main() {
   test(
+    'refresh retains the failure message until fresh data arrives',
+    () async {
+      final response = Completer<http.Response>();
+      var requests = 0;
+      final api = BetSafeApi(
+        client: MockClient((_) async {
+          if (++requests == 1) throw http.ClientException('offline');
+          return response.future;
+        }),
+      );
+      addTearDown(api.dispose);
+      await api.refresh();
+      final retry = api.refresh();
+      expect(api.busy, isTrue);
+      expect(api.error, ApiMessages.offline);
+      expect(await api.refresh(), isFalse);
+      response.complete(http.Response(jsonEncode(stateJson()), 200));
+      expect(await retry, isTrue);
+      expect(requests, 2);
+      expect(api.busy, isFalse);
+      expect(api.error, isNull);
+    },
+  );
+
+  test(
     'a proxy error page names the server problem, not the connection',
     () async {
       final api = answering(502, '<html><h1>502 Bad Gateway</h1></html>');

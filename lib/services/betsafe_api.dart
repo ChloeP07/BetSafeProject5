@@ -79,7 +79,9 @@ class BetSafeApi extends ChangeNotifier {
   ]) async {
     if (busy || _disposed) return false;
     busy = true;
-    error = null;
+    // Keep a failed connection visible until a refresh actually succeeds.
+    // New player actions still clear the error from their previous attempt.
+    if (method != 'GET') error = null;
     notifyListeners();
     // Each kind of failure gets its own message, so the player is not told the
     // server is unreachable when it answered with something else.
@@ -110,6 +112,7 @@ class BetSafeApi extends ChangeNotifier {
         return false;
       }
       state = DemoState.fromJson(data);
+      error = null;
       return true;
     } on TimeoutException {
       error = ApiMessages.slow;
