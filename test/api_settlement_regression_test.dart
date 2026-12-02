@@ -29,4 +29,14 @@ void main() {
     expect(await api.refresh(), isTrue);
   });
 
+  test('pick sends selected team and stake', () async {
+    final api = makeApi((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/picks');
+      expect(jsonDecode(request.body), {'gameId': 'demo-1', 'team': 'Buffalo Bills', 'stake': 50});
+      return http.Response(jsonEncode(stateJson()), 200);
+    });
+    expect(await api.placePick('demo-1', 'Buffalo Bills', 50), isTrue);
+  });
+
 }
