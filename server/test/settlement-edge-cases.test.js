@@ -67,3 +67,12 @@ test('a picked game remains available when the provider window changes', () => {
   assert.equal(store.picks[0].id, pick.id);
   assert.equal(pick.status, 'pending');
 });
+
+test('real NFL losses award neither coins nor cards', () => {
+  const { store, game, feed, pick } = setup();
+  syncNfl(store, { ...feed, games: [{ ...game, status: 'final', homeScore: 10, awayScore: 24 }] });
+  assert.equal(pick.status, 'lost');
+  assert.equal(pick.payout, 0);
+  assert.equal(store.account.coins, 900);
+  assert.equal(store.collection.length, 0);
+});
