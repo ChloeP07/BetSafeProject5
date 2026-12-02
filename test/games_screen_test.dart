@@ -10,6 +10,33 @@ DateTime tomorrowAt(int hour) {
 }
 
 void main() {
+  testWidgets('weekday accessibility describes today and league game counts', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpApp(
+      tester,
+      stateJson(
+        nfl: nflOk(),
+        games: [
+          nflGameJson(),
+          nflGameJson(id: 'nba', league: 'nba'),
+          demoGameJson(),
+        ],
+      ),
+    );
+    expect(find.bySemanticsLabel(RegExp(r', today, 2 games$')), findsOneWidget);
+    await selectLeague(tester, 'Football · NFL');
+    expect(find.bySemanticsLabel(RegExp(r', today, 1 game$')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r', 0 games$')), findsNWidgets(6));
+    final tomorrow = DateTime.now().weekday % 7 + 1;
+    await tester.tap(find.byKey(ValueKey('day-$tomorrow')));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel(RegExp(r', today, 1 game$')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    semantics.dispose();
+  });
+
   testWidgets(
     'compact header and seven weekdays replace the crowded controls',
     (tester) async {

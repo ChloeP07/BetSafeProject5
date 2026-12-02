@@ -164,6 +164,13 @@ class _GamesScreenState extends State<GamesScreen> {
         )
         .toList();
     final realGames = gamesForSource(inLeague, simulation: false);
+    final gamesPerDay = <DateTime, int>{};
+    for (final game in realGames) {
+      final kickoff = game.kickoff;
+      if (kickoff == null) continue;
+      final day = calendarDay(kickoff.toLocal());
+      gamesPerDay.update(day, (count) => count + 1, ifAbsent: () => 1);
+    }
     final isDemo = demo ?? !state.nfl.configured;
     final activeDay = selectedDay ?? calendarDay(now);
     final days = weekDays(weekStart(activeDay));
@@ -415,7 +422,11 @@ class _GamesScreenState extends State<GamesScreen> {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 1),
                       child: Semantics(
-                        label: locale.formatFullDate(day),
+                        label:
+                            '${locale.formatFullDate(day)}'
+                            '${DateUtils.isSameDay(day, now) ? ', today' : ''}'
+                            ', ${gamesPerDay[day] ?? 0} '
+                            '${gamesPerDay[day] == 1 ? 'game' : 'games'}',
                         selected: DateUtils.isSameDay(activeDay, day),
                         child: TextButton(
                           key: ValueKey('day-${day.weekday}'),
@@ -455,15 +466,7 @@ class _GamesScreenState extends State<GamesScreen> {
                                   height: 4,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
-                                    color:
-                                        realGames.any(
-                                          (g) =>
-                                              g.kickoff != null &&
-                                              DateUtils.isSameDay(
-                                                g.kickoff!.toLocal(),
-                                                day,
-                                              ),
-                                        )
+                                    color: (gamesPerDay[day] ?? 0) > 0
                                         ? _ink
                                         : Colors.transparent,
                                   ),
