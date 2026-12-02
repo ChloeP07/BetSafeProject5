@@ -79,6 +79,8 @@ class PicksScreen extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 4),
+                            if (pick.status == 'lost')
+                              const Text('No coins returned'),
                             if (pick.status == 'refunded')
                               Text('${pick.payout} coins refunded'),
                             if (pick.status == 'won')
