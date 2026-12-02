@@ -35,4 +35,9 @@ void main() {
     expect(find.text('Buffalo Bills'), findsOneWidget);
   });
 
+  testWidgets('earned reward displays name', (tester) async {
+    await pumpCollection(tester, [{'team': 'Buffalo Bills', 'name': 'Bills reward', 'rarity': 'rare'}]);
+    expect(find.text('Bills reward'), findsOneWidget);
+  });
+
 }
