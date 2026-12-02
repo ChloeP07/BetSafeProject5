@@ -49,3 +49,10 @@ test('duplicate pick does not debit wallet', () => {
   assert.equal(store.account.dailyStaked, 100);
 });
 
+test('invalid team leaves wallet unchanged', () => {
+  const store = createStore();
+  assert.throws(() => placePick(store, { gameId: 'demo-1', team: 'Other', stake: 100 }), { status: 400 });
+  assert.equal(store.account.coins, 1000);
+  assert.equal(store.picks.length, 0);
+});
+
