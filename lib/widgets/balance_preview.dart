@@ -19,7 +19,7 @@ class BalancePreview extends StatelessWidget {
       if (stake case final value? when value > 0 && value <= coins)
         ('After this pick', '${coins - value} coins'),
       if (stake case final value? when value > 0 && value <= coins)
-        ('Stake cost', '$value coins'),
+        ('Stake cost', '$value coins deducted'),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
