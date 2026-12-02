@@ -22,7 +22,9 @@ class PicksScreen extends StatelessWidget {
           style: text.headlineLarge?.copyWith(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 20),
-        Row(
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
           children: [
             StatusPill(
               '${state.picks.where((p) => p.status == 'pending').length} pending',
