@@ -43,3 +43,11 @@ test('invalid team returns validation message', async () => {
   });
 });
 
+test('string stake is rejected', async () => {
+  await withServer({}, async base => {
+    const response = await post(base,{gameId:'demo-1',team:'Buffalo Bills',stake:'100'});
+    assert.equal(response.status,400);
+    assert.equal((await state(base)).account.coins,1000);
+  });
+});
+
