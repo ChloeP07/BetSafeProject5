@@ -46,6 +46,13 @@ class PicksScreen extends StatelessWidget {
           ),
         const SizedBox(height: 20),
         for (final (index, pick) in state.picks.reversed.indexed) ...[
+          if (state.gameById(pick.gameId) == null)
+            ListTile(
+              title: Text(pick.team),
+              subtitle: Text('${pick.stake} coins staked · ${pick.status}'),
+              trailing: const Icon(Icons.info_outline),
+            )
+          else
           Enter(
             key: ValueKey('pick-${pick.gameId}'),
             index: index,
