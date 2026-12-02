@@ -68,6 +68,37 @@ void main() {
     expect((await reopened.load()).single.name, 'Buffalo Bills');
   });
 
+  test(
+    'same college team persists independently across sports after removal',
+    () async {
+      final teams = [
+        for (final league in ['ncaaf', 'ncaam', 'ncaaw'])
+          FavoriteTeam(league: league, teamId: '150', name: 'Duke Blue Devils'),
+      ];
+      for (final team in teams) {
+        await store.add(team);
+      }
+      final reopened = FavoriteTeamsStore(preferences: preferences);
+      expect((await reopened.load()).map((team) => team.id).toSet(), {
+        'ncaaf:150',
+        'ncaam:150',
+        'ncaaw:150',
+      });
+      await reopened.remove(teams[1]);
+      final afterRemoval = FavoriteTeamsStore(preferences: preferences);
+      expect((await afterRemoval.load()).map((team) => team.id).toSet(), {
+        'ncaaf:150',
+        'ncaaw:150',
+      });
+      await afterRemoval.add(teams[1]);
+      expect((await store.load()).map((team) => team.id).toSet(), {
+        'ncaaf:150',
+        'ncaam:150',
+        'ncaaw:150',
+      });
+    },
+  );
+
   test('adding an existing ID updates its name without duplicates', () async {
     await store.add(bills());
     await store.add(bills('Bills'));
