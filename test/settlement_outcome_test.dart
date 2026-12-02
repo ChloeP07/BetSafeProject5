@@ -94,4 +94,14 @@ void main() {
     expect(game.isTied, false);
   });
 
+  test('canceled game with scores', () {
+    final game = gameFrom(nflGameJson(
+      status: 'canceled',
+      awayScore: 28,
+      homeScore: 14,
+    ));
+    expect(game.winner, null);
+    expect(game.isTied, false);
+  });
+
 }
