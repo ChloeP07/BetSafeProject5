@@ -37,4 +37,10 @@ void main() {
     expect(state.pickFor('missing'), isNull);
   });
 
+  test('empty pick list remains empty', () {
+    final state = demoState(stateJson());
+    expect(state.picks, isEmpty);
+    expect(state.pickFor('demo-1'), isNull);
+  });
+
 }
