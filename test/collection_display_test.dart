@@ -50,4 +50,9 @@ void main() {
     expect(find.text('No cards yet'), findsNothing);
   });
 
+  testWidgets('multiple rewards report total', (tester) async {
+    await pumpCollection(tester, [{'team': 'Buffalo Bills', 'name': 'Bills reward', 'rarity': 'rare'}, {'team': 'Kansas City Chiefs', 'name': 'Chiefs reward', 'rarity': 'common'}]);
+    expect(find.text('2 cards earned'), findsOneWidget);
+  });
+
 }
