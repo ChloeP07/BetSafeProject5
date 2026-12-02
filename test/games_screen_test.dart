@@ -74,6 +74,43 @@ void main() {
   );
 
   testWidgets(
+    'next game stays in the chosen league and skips postponed games',
+    (tester) async {
+      final now = DateTime.now();
+      final nextNfl = DateTime(now.year, now.month, now.day + 8, 19);
+      await pumpApp(
+        tester,
+        stateJson(
+          nfl: nflOk(),
+          games: [
+            nflGameJson(
+              id: 'basketball',
+              league: 'nba',
+              kickoff: tomorrowAt(12),
+            ),
+            nflGameJson(
+              id: 'postponed',
+              status: 'postponed',
+              kickoff: tomorrowAt(18),
+            ),
+            nflGameJson(id: 'next-nfl', kickoff: nextNfl),
+            demoGameJson(),
+          ],
+        ),
+      );
+      await selectLeague(tester, 'Football · NFL');
+      await tester.tap(find.text('View next NFL game →'));
+      await tester.pumpAndSettle();
+      expect(gameCard(), findsOneWidget);
+      expect(find.text('7:00 PM'), findsOneWidget);
+      expect(find.text('This week'), findsNothing);
+      expect(find.text('Back to today'), findsOneWidget);
+      expect(find.textContaining('View next'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
     'week arrows cross month boundaries and hide unavailable next-game links',
     (tester) async {
       await pumpApp(tester, stateJson(nfl: nflOk(), games: [nflGameJson()]));

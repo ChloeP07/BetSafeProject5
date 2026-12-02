@@ -4,6 +4,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support/fixtures.dart';
 
 void main() {
+  test('next game includes midnight on the following calendar day', () {
+    final day = DateTime(2030, 12, 31, 23, 45);
+    final games = [
+      gameFrom(
+        nflGameJson(id: 'same-day', kickoff: DateTime(2030, 12, 31, 23, 59)),
+      ),
+      gameFrom(nflGameJson(id: 'midnight', kickoff: DateTime(2031, 1, 1))),
+    ];
+    expect(nextScheduledGame(games, day, day)?.id, 'midnight');
+    expect(nextScheduledGame(games, day, DateTime(2031, 1, 1)), isNull);
+  });
+
   test('Monday-Sunday stays complete through a year boundary', () {
     final days = weekDays(weekStart(DateTime(2027, 1, 1)));
     expect(days, hasLength(7));
