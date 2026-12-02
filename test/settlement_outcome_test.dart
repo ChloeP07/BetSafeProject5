@@ -14,4 +14,14 @@ void main() {
     expect(game.isTied, false);
   });
 
+  test('home winner', () {
+    final game = gameFrom(nflGameJson(
+      status: 'final',
+      awayScore: 14,
+      homeScore: 28,
+    ));
+    expect(game.winner, 'Buffalo Bills');
+    expect(game.isTied, false);
+  });
+
 }
