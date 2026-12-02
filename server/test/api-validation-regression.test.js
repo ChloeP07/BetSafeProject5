@@ -69,3 +69,11 @@ test('advance without pick preserves game', async () => {
   });
 });
 
+test('unknown demo advance returns not found', async () => {
+  await withServer({}, async base => {
+    const response=await fetch(base+'/api/demo/games/missing/advance',{method:'POST'});
+    assert.equal(response.status,404);
+    assert.equal((await response.json()).error,'Game not found.');
+  });
+});
+
