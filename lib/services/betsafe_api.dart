@@ -60,7 +60,10 @@ class BetSafeApi extends ChangeNotifier {
                   ? _client.get(uri, headers: {'Accept': 'application/json'})
                   : _client.post(
                       uri,
-                      headers: {'Content-Type': 'application/json'},
+                      headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                      },
                       body: jsonEncode(body ?? {}),
                     ))
               .timeout(const Duration(seconds: 10));
