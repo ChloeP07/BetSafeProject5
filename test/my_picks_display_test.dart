@@ -62,4 +62,10 @@ void main() {
     expect(find.text('100 coins staked'), findsOneWidget);
   });
 
+  testWidgets('existing pick offers details', (tester) async {
+    await pumpPicks(tester, ['pending']);
+    expect(find.text('View pick'), findsOneWidget);
+    expect(find.text('No picks yet'), findsNothing);
+  });
+
 }
