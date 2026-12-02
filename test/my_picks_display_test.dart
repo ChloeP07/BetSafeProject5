@@ -25,4 +25,9 @@ void main() {
     expect(find.text('No picks yet'), findsOneWidget);
   });
 
+  testWidgets('empty picks shows zero pending', (tester) async {
+    await pumpPicks(tester, []);
+    expect(find.text('0 pending'), findsOneWidget);
+  });
+
 }
