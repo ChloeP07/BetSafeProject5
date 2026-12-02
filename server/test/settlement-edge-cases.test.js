@@ -32,3 +32,14 @@ test('away-team winners receive the correct payout and linked card', () => {
   assert.equal(store.collection[0].team, game.away);
   assert.equal(store.collection[0].pickId, pick.id);
 });
+
+test('final games with missing scores remain unsettled', () => {
+  const { store, game, feed, pick } = setup();
+  for (const scores of [{ homeScore: null, awayScore: 10 }, { homeScore: 20, awayScore: null }]) {
+    syncNfl(store, { ...feed, games: [{ ...game, ...scores, status: 'final' }] });
+    assert.equal(pick.status, 'pending');
+    assert.equal(pick.payout, 0);
+    assert.equal(store.account.coins, 900);
+    assert.equal(store.collection.length, 0);
+  }
+});
