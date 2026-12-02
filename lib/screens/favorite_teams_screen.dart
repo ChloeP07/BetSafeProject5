@@ -65,18 +65,26 @@ class _FavoriteTeamsScreenState extends State<FavoriteTeamsScreen> {
     }
   }
 
-  Future<void> _toggle(FavoriteTeam team) async {
+  Future<void> _toggle(FavoriteTeam team) =>
+      _setFavorite(team, selected: !favorites.contains(team));
+
+  Future<void> _setFavorite(FavoriteTeam team, {required bool selected}) async {
     if (loading || saving || error != null) return;
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
     setState(() => saving = true);
     try {
-      final saved = favorites.contains(team)
-          ? await store.remove(team)
-          : await store.add(team);
+      final saved = selected ? await store.add(team) : await store.remove(team);
       if (mounted) setState(() => favorites = saved);
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Couldn’t save that change. Try again.')),
+        SnackBar(
+          content: const Text('Couldn’t save that change. Try again.'),
+          action: SnackBarAction(
+            label: 'Try again',
+            onPressed: () => _setFavorite(team, selected: selected),
+          ),
+        ),
       );
     } finally {
       if (mounted) setState(() => saving = false);

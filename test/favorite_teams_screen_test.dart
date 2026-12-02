@@ -111,9 +111,36 @@ void main() {
     expect(find.text('Couldn’t save that change. Try again.'), findsOneWidget);
     expect(tester.widget<IconButton>(star).isSelected, isFalse);
     store.failSave = false;
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<IconButton>(star).isSelected, isTrue);
+    expect(store.teams, hasLength(1));
+    expect(find.text('Couldn’t save that change. Try again.'), findsNothing);
+  });
+
+  testWidgets('retrying a failed removal removes only the intended team', (
+    tester,
+  ) async {
+    final store = ScreenStore()
+      ..teams = [
+        FavoriteTeam(league: 'nfl', teamId: 'ari', name: 'Arizona Cardinals'),
+        FavoriteTeam(league: 'nfl', teamId: 'buf', name: 'Buffalo Bills'),
+      ]
+      ..failSave = true;
+    await tester.pumpWidget(
+      ForuiTestApp(home: FavoriteTeamsScreen(store: store)),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(star);
     await tester.pumpAndSettle();
     expect(tester.widget<IconButton>(star).isSelected, isTrue);
+    expect(store.teams, hasLength(2));
+    store.failSave = false;
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<IconButton>(star).isSelected, isFalse);
+    expect(store.teams.single.name, 'Buffalo Bills');
+    expect(find.text('1 favorite saved'), findsOneWidget);
   });
 
   testWidgets('failed load offers retry before editing teams', (tester) async {
