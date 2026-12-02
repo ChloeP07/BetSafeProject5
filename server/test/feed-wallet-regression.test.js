@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createStore, placePick, syncNfl } from '../src/store.js';
+
+function setup(stake = 100) {
+  const store = createStore();
+  const game = { id: 'bdl-wallet', source: 'balldontlie', home: 'Buffalo Bills', away: 'Kansas City Chiefs', status: 'scheduled', homeScore: null, awayScore: null, kickoff: new Date(Date.now() + 3600000).toISOString() };
+  const feed = { configured: true, stale: false, fetchedAt: new Date().toISOString() };
+  syncNfl(store, { ...feed, games: [game] });
+  const pick = placePick(store, { gameId: game.id, team: game.home, stake });
+  return { store, game, feed, pick };
+}
+
+test('canceled feed refunds maximum stake', () => {
+  const {store,game,feed,pick}=setup(250);
+  syncNfl(store,{...feed,games:[{...game,status:'canceled'}]});
+  assert.equal(pick.payout,250);
+  assert.equal(store.account.coins,1000);
+});
+
