@@ -63,3 +63,12 @@ test('invalid stake leaves daily usage unchanged', () => {
   assert.equal(store.account.coins, 1000);
 });
 
+test('daily limit rejection preserves wallet', () => {
+  const store = createStore();
+  placePick(store, { gameId: 'demo-1', team: 'Buffalo Bills', stake: 250 });
+  placePick(store, { gameId: 'demo-2', team: 'Philadelphia Eagles', stake: 250 });
+  assert.throws(() => placePick(store, { gameId: 'demo-3', team: 'Chicago Bears', stake: 50 }), { status: 400 });
+  assert.equal(store.account.coins, 500);
+  assert.equal(store.picks.length, 2);
+});
+
