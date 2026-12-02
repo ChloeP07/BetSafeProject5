@@ -22,3 +22,10 @@ test('starting a simulation does not settle its pick', () => {
  assert.equal(store.account.coins,900);
  assert.equal(store.collection.length,0);
 });
+
+test('simulation cannot start without a pick', () => {
+ const store = createStore();
+ assert.throws(()=>advanceDemo(store,'demo-1'),{status:409});
+ assert.equal(store.games[0].status,'scheduled');
+ assert.equal(store.account.coins,1000);
+});
