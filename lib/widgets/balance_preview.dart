@@ -15,7 +15,7 @@ class BalancePreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final rows = [
       ('Balance now', '$coins coins'),
-      if (stake case final value?)
+      if (stake case final value? when value > 0 && value <= coins)
         ('After this pick', '${coins - value} coins'),
     ];
     return Column(
