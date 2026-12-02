@@ -67,6 +67,7 @@ class BetSafeApi extends ChangeNotifier {
                       body: jsonEncode(body ?? {}),
                     ))
               .timeout(const Duration(seconds: 10));
+      if (_disposed) return false;
       final data = jsonDecode(response.body) as Map<String, dynamic>;
       if (response.statusCode >= 400) {
         error = data['error'] as String? ?? 'Request failed. Please try again.';
