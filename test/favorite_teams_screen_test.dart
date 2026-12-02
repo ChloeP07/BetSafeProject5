@@ -46,6 +46,61 @@ void main() {
   final star = find.byKey(const ValueKey('favorite-nfl:ari'));
 
   testWidgets(
+    'delayed save failure releases controls and retries the same edit',
+    (tester) async {
+      final gate = Completer<void>();
+      final store = ScreenStore()
+        ..saveGate = gate
+        ..failSave = true;
+      await tester.pumpWidget(
+        ForuiTestApp(home: FavoriteTeamsScreen(store: store)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(star);
+      await tester.pump();
+      expect(find.text('Saving favorite teams…'), findsOneWidget);
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('Saving favorite teams…'), findsNothing);
+      expect(tester.widget<IconButton>(star).onPressed, isNotNull);
+      expect(tester.widget<IconButton>(star).isSelected, isFalse);
+      expect(store.teams, isEmpty);
+      store.failSave = false;
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(store.saveAttempts, 2);
+      expect(store.teams.single.id, 'nfl:ari');
+      expect(find.text('1 favorite saved'), findsOneWidget);
+    },
+  );
+
+  for (final fails in [false, true]) {
+    testWidgets('leaving during a save is safe when completion fails=$fails', (
+      tester,
+    ) async {
+      final gate = Completer<void>();
+      final store = ScreenStore()
+        ..saveGate = gate
+        ..failSave = fails;
+      Widget page() => ForuiTestApp(home: FavoriteTeamsScreen(store: store));
+      await tester.pumpWidget(page());
+      await tester.pumpAndSettle();
+      await tester.tap(star);
+      await tester.pump();
+      await tester.pumpWidget(const SizedBox.shrink());
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(page());
+      await tester.pumpAndSettle();
+      expect(tester.widget<IconButton>(star).isSelected, !fails);
+      expect(store.teams, hasLength(fails ? 0 : 1));
+      expect(find.text('Saving favorite teams…'), findsNothing);
+      expect(find.text('Couldn’t save that change. Try again.'), findsNothing);
+    });
+  }
+
+  testWidgets(
     'slow save shows progress and blocks duplicate edits until saved',
     (tester) async {
       final gate = Completer<void>();
