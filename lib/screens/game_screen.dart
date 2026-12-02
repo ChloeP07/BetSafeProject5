@@ -186,6 +186,12 @@ class GameScreen extends StatelessWidget {
             const SizedBox(height: 16),
           ],
 
+          if (finalGame && pick?.status == 'pending' && game.isSimulation)
+            FButton(
+              variant: .outline,
+              onPress: api.busy ? null : () => api.refresh(),
+              child: const ButtonLabel('Refresh settlement'),
+            ),
           if (finalGame)
             FButton(
               size: .lg,
