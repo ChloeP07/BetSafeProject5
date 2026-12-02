@@ -27,4 +27,9 @@ void main() {
     expect(state.picks.single.payout, state.picks.single.stake);
   });
 
+  test('pick lookup distinguishes games', () {
+    final state = demoState(stateJson(picks: [pickJson(gameId: 'demo-1'), pickJson(gameId: 'demo-2', team: 'Kansas City Chiefs')]));
+    expect(state.pickFor('demo-2')?.team, 'Kansas City Chiefs');
+  });
+
 }
