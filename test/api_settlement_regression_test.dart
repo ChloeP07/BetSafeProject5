@@ -65,4 +65,13 @@ void main() {
     expect(api.error, contains('Cannot reach'));
   });
 
+  test('failed refresh preserves last balance', () async {
+    var fail = false;
+    final api = makeApi((_) async => fail ? http.Response('{}', 500) : http.Response(jsonEncode(stateJson(coins: 900)), 200));
+    expect(await api.refresh(), isTrue);
+    fail = true;
+    expect(await api.refresh(), isFalse);
+    expect(api.state?.coins, 900);
+  });
+
 }
