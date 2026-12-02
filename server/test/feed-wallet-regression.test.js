@@ -18,3 +18,9 @@ test('canceled feed refunds maximum stake', () => {
   assert.equal(store.account.coins,1000);
 });
 
+test('refund preserves daily stake usage', () => {
+  const {store,game,feed}=setup(50);
+  syncNfl(store,{...feed,games:[{...game,status:'canceled'}]});
+  assert.equal(store.account.dailyStaked,50);
+});
+
