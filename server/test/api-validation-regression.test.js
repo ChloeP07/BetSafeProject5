@@ -35,3 +35,11 @@ test('unknown game returns not found', async () => {
   });
 });
 
+test('invalid team returns validation message', async () => {
+  await withServer({}, async base => {
+    const response = await post(base,{gameId:'demo-1',team:'Other',stake:100});
+    assert.equal(response.status,400);
+    assert.equal((await response.json()).error,'Choose a team in this game.');
+  });
+});
+
