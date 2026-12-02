@@ -27,3 +27,11 @@ test('malformed JSON returns client error', async () => {
   });
 });
 
+test('unknown game returns not found', async () => {
+  await withServer({}, async base => {
+    const response = await post(base,{gameId:'missing',team:'Buffalo Bills',stake:100});
+    assert.equal(response.status,404);
+    assert.equal((await response.json()).error,'Game not found.');
+  });
+});
+
