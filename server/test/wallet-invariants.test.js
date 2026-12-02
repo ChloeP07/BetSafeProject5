@@ -41,3 +41,11 @@ test('finished demo cannot pay twice', () => {
   assert.equal(store.collection.length, 1);
 });
 
+test('duplicate pick does not debit wallet', () => {
+  const store = createStore();
+  placePick(store, { gameId: 'demo-1', team: 'Buffalo Bills', stake: 100 });
+  assert.throws(() => placePick(store, { gameId: 'demo-1', team: 'Buffalo Bills', stake: 100 }), { status: 409 });
+  assert.equal(store.account.coins, 900);
+  assert.equal(store.account.dailyStaked, 100);
+});
+
