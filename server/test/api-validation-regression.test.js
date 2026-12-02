@@ -61,3 +61,11 @@ test('client supplied status cannot settle pick', async () => {
   });
 });
 
+test('advance without pick preserves game', async () => {
+  await withServer({}, async base => {
+    const response=await fetch(base+'/api/demo/games/demo-1/advance',{method:'POST'});
+    assert.equal(response.status,409);
+    assert.equal((await state(base)).games[0].status,'scheduled');
+  });
+});
+
