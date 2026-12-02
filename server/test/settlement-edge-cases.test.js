@@ -56,3 +56,14 @@ test('stale final results wait for a fresh feed before settlement', () => {
   assert.equal(store.account.coins, 1100);
   assert.equal(store.collection.length, 1);
 });
+
+test('a picked game remains available when the provider window changes', () => {
+  const { store, game, feed, pick } = setup();
+  const other = { ...game, id: 'bdl-other' };
+  syncNfl(store, { ...feed, games: [other] });
+  syncNfl(store, { ...feed, games: [] });
+  assert.ok(store.games.some(item => item.id === game.id));
+  assert.ok(!store.games.some(item => item.id === other.id));
+  assert.equal(store.picks[0].id, pick.id);
+  assert.equal(pick.status, 'pending');
+});
