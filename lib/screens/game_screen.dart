@@ -17,7 +17,19 @@ class GameScreen extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: api,
     builder: (context, _) {
-      final game = api.state!.games.firstWhere((item) => item.id == gameId);
+      final game = api.state?.gameById(gameId);
+      if (game == null) {
+        return DetailPage(
+          title: 'Game details',
+          children: [
+            const Text('Game details unavailable.'),
+            FButton(
+              onPress: api.busy ? null : () => api.refresh(),
+              child: const ButtonLabel('Refresh scores'),
+            ),
+          ],
+        );
+      }
       final pick = api.state!.pickFor(gameId);
       final text = Theme.of(context).textTheme;
       final feedNotice = api.state!.nfl.description;
