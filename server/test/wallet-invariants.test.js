@@ -28,3 +28,9 @@ test('minimum stake win returns twice stake', () => {
   assert.equal(store.account.coins, 1050);
 });
 
+test('maximum stake loss deducts only stake', () => {
+  const { store, pick } = finish('Kansas City Chiefs', 250);
+  assert.equal(pick.payout, 0);
+  assert.equal(store.account.coins, 750);
+});
+
