@@ -28,7 +28,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final lifecycle = WidgetsBinding.instance.lifecycleState;
     if (lifecycle != null && lifecycle != AppLifecycleState.resumed) return;
     refreshTimer = Timer.periodic(const Duration(seconds: 60), (_) {
-      if (api.state?.nfl.configured ?? false) api.refresh();
+      // Recover from an offline launch even before a first state is available.
+      if (api.state == null || api.state!.nfl.configured) api.refresh();
     });
   }
 

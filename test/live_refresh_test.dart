@@ -11,6 +11,39 @@ import 'package:http/testing.dart';
 import 'support/fixtures.dart';
 
 void main() {
+  testWidgets('offline launch retries in foreground and recovers', (
+    tester,
+  ) async {
+    var offline = true;
+    var requests = 0;
+    final api = BetSafeApi(
+      client: MockClient((_) async {
+        requests++;
+        if (offline) throw http.ClientException('offline');
+        return http.Response(jsonEncode(stateJson(nfl: nflOk())), 200);
+      }),
+    );
+    addTearDown(api.dispose);
+    await tester.pumpWidget(BetSafeApp(api: api));
+    await tester.pumpAndSettle();
+    expect(requests, 1);
+    expect(find.text('Can’t connect'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 60));
+    await tester.pumpAndSettle();
+    expect(requests, 2);
+    expect(api.state, isNull);
+    offline = false;
+    await tester.pump(const Duration(seconds: 60));
+    await tester.pumpAndSettle();
+    expect(requests, 3);
+    expect(api.error, isNull);
+    expect(find.text('All games'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(minutes: 2));
+    expect(requests, 3);
+  });
+
   testWidgets('foreground refresh updates an open game from live to final', (
     tester,
   ) async {
