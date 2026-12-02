@@ -51,3 +51,13 @@ test('string stake is rejected', async () => {
   });
 });
 
+test('client supplied status cannot settle pick', async () => {
+  await withServer({}, async base => {
+    const response = await post(base,{gameId:'demo-1',team:'Buffalo Bills',stake:100,status:'won',payout:5000});
+    assert.equal(response.status,201);
+    const data=await response.json();
+    assert.equal(data.picks[0].status,'pending');
+    assert.equal(data.picks[0].payout,0);
+  });
+});
+
