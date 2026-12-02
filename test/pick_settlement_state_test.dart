@@ -15,4 +15,10 @@ void main() {
     expect(state.picks.single.payout, 200);
   });
 
+  test('losing pick preserves zero payout', () {
+    final state = demoState(stateJson(picks: [pickJson(status: 'lost')]));
+    expect(state.picks.single.status, 'lost');
+    expect(state.picks.single.payout, 0);
+  });
+
 }
