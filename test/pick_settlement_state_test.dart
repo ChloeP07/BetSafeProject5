@@ -9,4 +9,10 @@ void main() {
     expect(state.pickFor('demo-1')?.status, 'pending');
   });
 
+  test('winning pick preserves payout', () {
+    final state = demoState(stateJson(picks: [pickJson(status: 'won', payout: 200)]));
+    expect(state.picks.single.status, 'won');
+    expect(state.picks.single.payout, 200);
+  });
+
 }
