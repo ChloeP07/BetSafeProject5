@@ -24,3 +24,10 @@ test('refund preserves daily stake usage', () => {
   assert.equal(store.account.dailyStaked,50);
 });
 
+test('live lead never credits wallet', () => {
+  const {store,game,feed,pick}=setup();
+  syncNfl(store,{...feed,games:[{...game,status:'live',homeScore:30,awayScore:0}]});
+  assert.equal(pick.status,'pending');
+  assert.equal(store.account.coins,900);
+});
+
