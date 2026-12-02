@@ -68,3 +68,12 @@ test('unpicked final awards no coins', () => {
   assert.equal(store.collection.length,0);
 });
 
+test('stale cancellation waits for fresh feed', () => {
+  const {store,game,feed,pick}=setup();
+  const games=[{...game,status:'canceled'}];
+  syncNfl(store,{...feed,stale:true,games});
+  assert.equal(pick.status,'pending');
+  syncNfl(store,{...feed,games});
+  assert.equal(pick.status,'refunded');
+});
+
