@@ -43,6 +43,8 @@ class CollectionScreen extends StatelessWidget {
             message: 'Win a pick to earn a team card.',
             icon: Icons.layers_outlined,
           ),
+        if (state.collection.isNotEmpty)
+          const Text('Most recently added first'),
         const SizedBox(height: 20),
         for (final (index, card) in state.collection.reversed.indexed) ...[
           Enter(
