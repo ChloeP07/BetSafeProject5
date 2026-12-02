@@ -76,3 +76,13 @@ test('real NFL losses award neither coins nor cards', () => {
   assert.equal(store.account.coins, 900);
   assert.equal(store.collection.length, 0);
 });
+
+test('repeated tied results refund only once', () => {
+  const { store, game, feed, pick } = setup();
+  const result = { ...feed, games: [{ ...game, status: 'final', homeScore: 14, awayScore: 14 }] };
+  syncNfl(store, result);
+  syncNfl(store, result);
+  assert.equal(pick.status, 'refunded');
+  assert.equal(store.account.coins, 1000);
+  assert.equal(store.collection.length, 0);
+});
