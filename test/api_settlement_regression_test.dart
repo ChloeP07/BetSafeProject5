@@ -51,4 +51,11 @@ void main() {
     expect(api.error, 'Request failed. Please try again.');
   });
 
+  test('invalid JSON releases busy state', () async {
+    final api = makeApi((_) async => http.Response('not json', 200));
+    expect(await api.refresh(), isFalse);
+    expect(api.busy, isFalse);
+    expect(api.error, isNotNull);
+  });
+
 }
