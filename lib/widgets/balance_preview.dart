@@ -22,6 +22,8 @@ class BalancePreview extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (insufficient)
+          const Text('Not enough coins for this stake'),
         for (final (label, amount) in rows)
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
