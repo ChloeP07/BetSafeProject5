@@ -14,4 +14,15 @@ void main() {
     expect(find.text('Game details unavailable.'), findsOneWidget);
     expect(find.text('Refresh scores'), findsOneWidget);
   });
+
+  testWidgets('pending final settlement', (tester) async {
+    final api = apiWith(stateJson(games: [demoGameJson(status: 'final', homeScore: 21, awayScore: 14)], picks: [pickJson()]));
+    addTearDown(api.dispose);
+    await api.refresh();
+    await tester.pumpWidget(
+      ForuiTestApp(home: GameScreen(api: api, gameId: 'demo-1')),
+    );
+    expect(find.text('Awaiting settlement'), findsOneWidget);
+    expect(find.text('You lost'), findsNothing);
+  });
 }
