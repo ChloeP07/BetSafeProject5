@@ -83,4 +83,15 @@ void main() {
     expect(api.error, isNull);
   });
 
+  test('advance reads updated settlement balance', () async {
+    final api = makeApi((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/demo/games/demo-1/advance');
+      return http.Response(jsonEncode(stateJson(coins: 1100, picks: [pickJson(status: 'won', payout: 200)])), 200);
+    });
+    expect(await api.advance('demo-1'), isTrue);
+    expect(api.state?.coins, 1100);
+    expect(api.state?.picks.single.status, 'won');
+  });
+
 }
