@@ -41,6 +41,10 @@ class GameScreen extends StatelessWidget {
         title: finalGame ? 'Result' : 'Game details',
         children: [
           Enter(child: MatchTicket(game: game)),
+          if (game.status == 'final' &&
+              game.homeScore != null &&
+              game.homeScore == game.awayScore)
+            const Text('Final result: Tie'),
           const SizedBox(height: 24),
 
           if (pick != null) ...[
