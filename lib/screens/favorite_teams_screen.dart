@@ -87,10 +87,7 @@ class _FavoriteTeamsScreenState extends State<FavoriteTeamsScreen> {
   Widget build(BuildContext context) {
     final query = search.text.trim().toLowerCase();
     final teams = favoriteTeamOptions(widget.games, favorites).where((option) {
-      final matches =
-          option.team.name.toLowerCase().contains(query) ||
-          (option.code ?? '').toLowerCase().contains(query);
-      return matches &&
+      return option.matchesSearch(query) &&
           (!savedOnly || favorites.contains(option.team)) &&
           (selectedLeague == null || selectedLeague == option.league);
     }).toList();

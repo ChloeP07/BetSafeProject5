@@ -8,6 +8,16 @@ class FavoriteTeamOption {
   final FavoriteTeam team;
   final League league;
   final String? code, logoUrl;
+
+  /// Match every entered word against the name or abbreviation, in any order.
+  bool matchesSearch(String query) {
+    final words = query.toLowerCase().trim().split(RegExp(r'\s+'));
+    final name = team.name.toLowerCase();
+    final abbreviation = (code ?? '').toLowerCase();
+    return words.every(
+      (word) => name.contains(word) || abbreviation.contains(word),
+    );
+  }
 }
 
 /// Saved teams remain manageable even after leaving the schedule window.

@@ -144,6 +144,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Buffalo Bills'), findsOneWidget);
     expect(find.text('Arizona Cardinals'), findsNothing);
+    await tester.enterText(find.byType(TextField), '  BILLS   buffalo  ');
+    await tester.pumpAndSettle();
+    expect(find.text('Buffalo Bills'), findsOneWidget);
+    expect(find.text('Arizona Cardinals'), findsNothing);
     await tester.enterText(find.byType(TextField), 'Detroit');
     await tester.pumpAndSettle();
     expect(find.text('Detroit Lions'), findsOneWidget);

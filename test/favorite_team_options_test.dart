@@ -21,6 +21,33 @@ Game college(League league) => Game.fromJson({
 });
 
 void main() {
+  test(
+    'favorites search tolerates spacing and word order without ignoring words',
+    () {
+      final option = FavoriteTeamOption(
+        FavoriteTeam(league: 'nfl', teamId: 'buf', name: 'Buffalo Bills'),
+        League.nfl,
+        code: 'BUF',
+      );
+      for (final query in [
+        '',
+        '  ',
+        'BILLS Buffalo',
+        '  buffalo   bills  ',
+        'buf bills',
+        'Bills\tBuffalo',
+      ]) {
+        expect(option.matchesSearch(query), isTrue, reason: query);
+      }
+      for (final query in ['Buffalo Bears', 'Bills NFL', 'Detroit']) {
+        expect(option.matchesSearch(query), isFalse, reason: query);
+      }
+      final saved = FavoriteTeamOption(option.team, League.nfl);
+      expect(saved.matchesSearch('bills buffalo'), isTrue);
+      expect(saved.matchesSearch('BUF bills'), isTrue);
+    },
+  );
+
   test('incomplete duplicate fixtures preserve team logo and abbreviation', () {
     final complete = college(League.ncaam);
     final incomplete = Game.fromJson({
