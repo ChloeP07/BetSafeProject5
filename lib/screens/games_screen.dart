@@ -369,12 +369,23 @@ class _GamesScreenState extends State<GamesScreen> {
                   icon: const Icon(Icons.chevron_left),
                 ),
                 Expanded(
-                  child: Text(
-                    DateUtils.isSameDay(weekStart(now), days.first)
-                        ? 'This week'
-                        : 'Week',
-                    style: _type(18, 800),
-                  ),
+                  child: DateUtils.isSameDay(activeDay, now)
+                      ? Text('This week', style: _type(18, 800))
+                      : Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton(
+                            onPressed: () =>
+                                _showList(day: calendarDay(now), isDemo: false),
+                            style: TextButton.styleFrom(
+                              foregroundColor: _ink,
+                              minimumSize: const Size(44, 44),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                              ),
+                            ),
+                            child: Text('Back to today', style: _type(14, 800)),
+                          ),
+                        ),
                 ),
                 Flexible(
                   child: Text(

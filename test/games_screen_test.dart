@@ -79,13 +79,40 @@ void main() {
       await pumpApp(tester, stateJson(nfl: nflOk(), games: [nflGameJson()]));
       await tester.tap(find.byTooltip('Next week'));
       await tester.pumpAndSettle();
-      expect(find.text('Week'), findsOneWidget);
+      expect(find.text('Back to today'), findsOneWidget);
       expect(gameCard(), findsNothing);
       expect(find.textContaining('View next'), findsNothing);
       await tester.tap(find.byTooltip('Previous week'));
       await tester.pumpAndSettle();
       expect(find.text('This week'), findsOneWidget);
       expect(gameCard(), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'back to today returns from distant weeks without resetting league',
+    (tester) async {
+      await pumpApp(tester, stateJson(nfl: nflOk(), games: [nflGameJson()]));
+      await selectLeague(tester, 'Football · NFL');
+      for (var week = 0; week < 3; week++) {
+        await tester.tap(find.byTooltip('Next week'));
+        await tester.pumpAndSettle();
+      }
+      expect(gameCard(), findsNothing);
+      await tester.tap(find.text('Back to today'));
+      await tester.pumpAndSettle();
+      expect(find.text('This week'), findsOneWidget);
+      expect(find.text('Back to today'), findsNothing);
+      expect(gameCard(), findsOneWidget);
+      expect(find.text('Football · NFL'), findsOneWidget);
+      final otherDay = DateTime.now().weekday == 1 ? 2 : 1;
+      await tester.tap(find.byKey(ValueKey('day-$otherDay')));
+      await tester.pumpAndSettle();
+      expect(find.text('Back to today'), findsOneWidget);
+      await tester.tap(find.text('Back to today'));
+      await tester.pumpAndSettle();
+      expect(gameCard(), findsOneWidget);
+      expect(tester.takeException(), isNull);
     },
   );
 
