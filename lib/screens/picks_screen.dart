@@ -79,6 +79,8 @@ class PicksScreen extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 4),
+                            if (pick.status == 'pending')
+                              const Text('Awaiting final result'),
                             if (pick.status == 'lost')
                               const Text('No coins returned'),
                             if (pick.status == 'refunded')
