@@ -32,4 +32,9 @@ void main() {
     expect(state.pickFor('demo-2')?.team, 'Kansas City Chiefs');
   });
 
+  test('missing pick lookup returns null', () {
+    final state = demoState(stateJson(picks: [pickJson()]));
+    expect(state.pickFor('missing'), isNull);
+  });
+
 }
