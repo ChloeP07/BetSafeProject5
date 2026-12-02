@@ -44,4 +44,14 @@ void main() {
     expect(game.isTied, true);
   });
 
+  test('missing away score', () {
+    final game = gameFrom(nflGameJson(
+      status: 'final',
+      awayScore: null,
+      homeScore: 14,
+    ));
+    expect(game.winner, null);
+    expect(game.isTied, false);
+  });
+
 }
