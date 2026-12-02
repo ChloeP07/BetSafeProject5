@@ -20,4 +20,13 @@ void main() {
     expect(api.state?.coins, 1250);
   });
 
+  test('refresh sends GET state request', () async {
+    final api = makeApi((request) async {
+      expect(request.method, 'GET');
+      expect(request.url.path, '/api/state');
+      return http.Response(jsonEncode(stateJson()), 200);
+    });
+    expect(await api.refresh(), isTrue);
+  });
+
 }
