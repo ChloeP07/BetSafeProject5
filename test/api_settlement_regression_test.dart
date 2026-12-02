@@ -58,4 +58,11 @@ void main() {
     expect(api.error, isNotNull);
   });
 
+  test('network failure releases busy state', () async {
+    final api = makeApi((_) async => throw http.ClientException('offline'));
+    expect(await api.refresh(), isFalse);
+    expect(api.busy, isFalse);
+    expect(api.error, contains('Cannot reach'));
+  });
+
 }
