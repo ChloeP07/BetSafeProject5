@@ -34,6 +34,8 @@ class CollectionScreen extends StatelessWidget {
         Text('${state.collection.length} cards earned'),
         if (state.collection.isNotEmpty)
           Text('${state.collection.map((card) => card.team).toSet().length} unique teams'),
+        if (state.collection.isNotEmpty)
+          Text('${state.collection.map((card) => card.rarity).toSet().length} rarity types'),
         const SizedBox(height: 24),
         if (state.collection.isEmpty)
           const EmptyMessage(
