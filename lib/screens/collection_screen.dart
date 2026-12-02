@@ -64,7 +64,10 @@ class CollectionScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 4),
-                        Text(card.name),
+                        Text(
+                          card.name,
+                          style: text.titleMedium,
+                        ),
                         const SizedBox(height: 8),
                         Text(
                           card.rarity,
