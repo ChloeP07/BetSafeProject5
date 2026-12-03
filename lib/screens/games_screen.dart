@@ -127,11 +127,10 @@ class _GamesScreenState extends State<GamesScreen> {
     if (day == null) search.clear();
   });
 
-  /// Shows one sport, or every sport for null, starting with no filters.
+  /// Change the league without discarding the player's team search.
   void _showLeague(League? value) => setState(() {
     league = value;
     demo = false;
-    search.clear();
   });
 
   void _clearFilters() => setState(search.clear);

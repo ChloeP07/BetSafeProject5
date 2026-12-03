@@ -11,6 +11,51 @@ DateTime tomorrowAt(int hour) {
 
 void main() {
   testWidgets(
+    'league changes keep the team query and show only matching games',
+    (tester) async {
+      await pumpApp(
+        tester,
+        stateJson(
+          nfl: nflOk(),
+          games: [
+            nflGameJson(),
+            nflGameJson(
+              id: 'lsu',
+              league: 'ncaaf',
+              away: 'LSU Tigers',
+              home: 'Alabama Crimson Tide',
+            ),
+            nflGameJson(id: 'duke', league: 'ncaaf', away: 'Duke Blue Devils'),
+          ],
+        ),
+      );
+      await revealTeamSearch(tester);
+      await tester.enterText(find.byType(FTextField), 'LSU');
+      await tester.pumpAndSettle();
+      expect(gameCard(), findsOneWidget);
+      await selectLeague(tester, 'Football · NFL');
+      expect(gameCard(), findsNothing);
+      expect(
+        tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+        'LSU',
+      );
+      await selectLeague(tester, 'Football · College football');
+      expect(gameCard(), findsOneWidget);
+      expect(
+        tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+        'LSU',
+      );
+      expect(find.text('Duke Blue Devils'), findsNothing);
+      await selectLeague(tester, 'All sports');
+      expect(gameCard(), findsOneWidget);
+      expect(
+        tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+        'LSU',
+      );
+    },
+  );
+
+  testWidgets(
     'next matching game skips unrelated teams and preserves the query',
     (tester) async {
       final now = DateTime.now();
