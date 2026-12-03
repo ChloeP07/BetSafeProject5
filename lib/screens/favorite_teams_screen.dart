@@ -223,12 +223,16 @@ class _FavoriteTeamsScreenState extends State<FavoriteTeamsScreen> {
                       ),
                       child: Row(
                         children: [
-                          TeamBadge(
-                            team: team.name,
-                            size: 44,
-                            league: league,
-                            code: option.code,
-                            logoUrl: option.logoUrl,
+                          // The name beside it says the same thing, so the
+                          // badge's letters are not read out a second time.
+                          ExcludeSemantics(
+                            child: TeamBadge(
+                              team: team.name,
+                              size: 44,
+                              league: league,
+                              code: option.code,
+                              logoUrl: option.logoUrl,
+                            ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(child: Text(team.name)),
