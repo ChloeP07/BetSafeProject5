@@ -10,6 +10,11 @@ Future<void> pumpCollection(
   WidgetTester tester,
   List<Map<String, dynamic>> cards,
 ) async {
+  // A tall phone-width screen, so every card in the grid is built.
+  tester.view.physicalSize = const Size(420, 4000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
   final json = stateJson();
   json['collection'] = cards;
   final api = apiWith(json)..state = demoState(json);
