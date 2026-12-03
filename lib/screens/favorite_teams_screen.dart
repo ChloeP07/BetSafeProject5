@@ -113,7 +113,13 @@ class _FavoriteTeamsScreenState extends State<FavoriteTeamsScreen> {
     return DetailPage(
       title: 'Favorite teams',
       children: [
-        Text('Your teams', style: Theme.of(context).textTheme.headlineSmall),
+        Semantics(
+          header: true,
+          child: Text(
+            'Your teams',
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+        ),
         const SizedBox(height: 8),
         const Text(
           'Tap a star to save a team. Lists include recent and upcoming games.',
@@ -195,9 +201,12 @@ class _FavoriteTeamsScreenState extends State<FavoriteTeamsScreen> {
             if (teams.any((option) => option.league == league)) ...[
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Text(
-                  league.label,
-                  style: Theme.of(context).textTheme.titleLarge,
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    league.label,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
                 ),
               ),
               for (final option in teams.where(
