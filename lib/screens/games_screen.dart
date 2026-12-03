@@ -543,6 +543,12 @@ class _GamesScreenState extends State<GamesScreen> {
               ),
             ),
           ),
+          if (loadingFavorites)
+            const LinearProgressIndicator(
+              semanticsLabel: 'Loading your teams',
+              color: BetSafeColors.brownStrong,
+              backgroundColor: BetSafeColors.soft,
+            ),
           if (walletNotice != null) ...[
             const SizedBox(height: 12),
             _Notice(icon: Icons.info_outline, message: walletNotice),

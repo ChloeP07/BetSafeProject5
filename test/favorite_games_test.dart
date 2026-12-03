@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:betsafeproject5/models/favorite_team.dart';
@@ -14,8 +15,12 @@ import 'support/fixtures.dart';
 class FilterStore implements FavoriteTeamsStore {
   List<FavoriteTeam> teams = [];
   bool fail = false;
+  Completer<void>? loadGate;
+  int loadCalls = 0;
   @override
   Future<List<FavoriteTeam>> load() async {
+    loadCalls++;
+    await loadGate?.future;
     if (fail) throw StateError('Unavailable');
     return List.of(teams);
   }
@@ -62,6 +67,48 @@ Future<void> setup(WidgetTester tester, FilterStore store) async {
 }
 
 void main() {
+  for (final fails in [false, true]) {
+    testWidgets(
+      'pending favorites filter shows progress and recovers with failure=$fails',
+      (tester) async {
+        final gate = Completer<void>();
+        final store = FilterStore()
+          ..loadGate = gate
+          ..fail = fails
+          ..teams = [
+            FavoriteTeam(league: 'nfl', teamId: 'buf', name: 'Buffalo Bills'),
+          ];
+        await setup(tester, store);
+        await tester.tap(find.text('My teams'));
+        await tester.pump();
+        final progress = find.byType(LinearProgressIndicator);
+        expect(progress, findsOneWidget);
+        expect(
+          tester.widget<LinearProgressIndicator>(progress).semanticsLabel,
+          'Loading your teams',
+        );
+        expect(
+          tester
+              .widget<SegmentedButton<bool>>(find.byType(SegmentedButton<bool>))
+              .onSelectionChanged,
+          isNull,
+        );
+        await tester.tap(find.text('My teams'));
+        await tester.pump();
+        expect(store.loadCalls, 1);
+        gate.complete();
+        await tester.pumpAndSettle();
+        expect(progress, findsNothing);
+        final control = tester.widget<SegmentedButton<bool>>(
+          find.byType(SegmentedButton<bool>),
+        );
+        expect(control.onSelectionChanged, isNotNull);
+        expect(control.selected, {!fails});
+        expect(find.text(fails ? '2 games' : '1 game'), findsOneWidget);
+      },
+    );
+  }
+
   testWidgets('favorite filter matches either side and can restore all games', (
     tester,
   ) async {
