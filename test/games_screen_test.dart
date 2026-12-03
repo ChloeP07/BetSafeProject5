@@ -41,6 +41,7 @@ void main() {
       await revealTeamSearch(tester);
       await tester.enterText(find.byType(FTextField), 'LSU');
       await tester.pumpAndSettle();
+      expect(find.textContaining('No matching games on '), findsOneWidget);
       expect(find.text('Clear search'), findsOneWidget);
       await tester.tap(find.text('View next matching College football game →'));
       await tester.pumpAndSettle();
@@ -352,7 +353,7 @@ void main() {
     await revealTeamSearch(tester);
     await tester.enterText(find.byType(FTextField), 'not a team');
     await tester.pumpAndSettle();
-    expect(find.text('No games match your search'), findsOneWidget);
+    expect(find.text('No demo games match your search'), findsOneWidget);
     await tester.tap(find.text('Clear search'));
     await tester.pumpAndSettle();
     expect(gameCard(), findsOneWidget);

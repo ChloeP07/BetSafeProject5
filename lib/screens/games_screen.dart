@@ -573,7 +573,9 @@ class _GamesScreenState extends State<GamesScreen> {
                 children: [
                   Text(
                     search.text.trim().isNotEmpty
-                        ? 'No games match your search'
+                        ? isDemo
+                              ? 'No demo games match your search'
+                              : 'No matching games on $dayName'
                         : favoriteGamesOnly && favorites.isEmpty
                         ? 'No saved teams yet'
                         : isDemo
