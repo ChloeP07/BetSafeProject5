@@ -1,0 +1,77 @@
+import 'package:flutter/material.dart';
+
+/// The four card rarities, from most to least common. Each one has its own
+/// frame so a card's rarity shows at a glance.
+enum CardRarity {
+  starter(
+    label: 'Starter',
+    frame: [Color(0xFF8A5A41), Color(0xFF694431), Color(0xFF4A2E20)],
+    sheen: [],
+    pill: Color(0xFFEFEDE8),
+    pillInk: Color(0xFF302016),
+  ),
+  rare(
+    label: 'Rare',
+    frame: [
+      Color(0xFFDCE6F4),
+      Color(0xFF8FA9CF),
+      Color(0xFFF4F8FD),
+      Color(0xFF6F8DBA),
+    ],
+    sheen: [Color(0x00FFFFFF), Color(0x2EFFFFFF), Color(0x00FFFFFF)],
+    pill: Color(0xFFDCE6F4),
+    pillInk: Color(0xFF1D3A66),
+  ),
+  epic(
+    label: 'Epic',
+    frame: [
+      Color(0xFFB18CFF),
+      Color(0xFF6A3FD0),
+      Color(0xFFD9C7FF),
+      Color(0xFF4B2A9E),
+    ],
+    sheen: [Color(0x00FFFFFF), Color(0x42D6BEFF), Color(0x00FFFFFF)],
+    pill: Color(0xFFE6DAFF),
+    pillInk: Color(0xFF3D2280),
+  ),
+  legendary(
+    label: 'Legendary',
+    frame: [
+      Color(0xFFFFF1B8),
+      Color(0xFFF7C948),
+      Color(0xFFC9874E),
+      Color(0xFFFFE58A),
+      Color(0xFFB9772F),
+    ],
+    sheen: [Color(0x00FFE58A), Color(0x4DFFE58A), Color(0x00FFE58A)],
+    pill: Color(0xFFF7C948),
+    pillInk: Color(0xFF302016),
+  );
+
+  const CardRarity({
+    required this.label,
+    required this.frame,
+    required this.sheen,
+    required this.pill,
+    required this.pillInk,
+  });
+
+  final String label;
+
+  /// Gradient colors for the card's outer frame.
+  final List<Color> frame;
+
+  /// A light shine across the card; empty for a plain Starter card.
+  final List<Color> sheen;
+
+  /// The rarity label's background and text colors.
+  final Color pill, pillInk;
+
+  /// The rarity the server named, ignoring case. Anything unknown is drawn
+  /// as a Starter card rather than failing.
+  static CardRarity from(String? name) {
+    final key = name?.trim().toLowerCase();
+    return values.where((rarity) => rarity.name == key).firstOrNull ??
+        starter;
+  }
+}
