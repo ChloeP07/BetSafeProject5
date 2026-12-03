@@ -357,9 +357,7 @@ class _GamesScreenState extends State<GamesScreen> {
                     CheckedPopupMenuItem(
                       value: filter,
                       checked: statusFilter == filter,
-                      child: Text(
-                        filter == GameFilter.all ? 'Any status' : filter.label,
-                      ),
+                      child: Text(filter.label),
                     ),
                 ],
               ),

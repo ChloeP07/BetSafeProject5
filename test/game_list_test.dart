@@ -57,7 +57,7 @@ void main() {
     });
   });
 
-  test('GameFilter sorts statuses into the matching chip', () {
+  test('GameFilter matches each group of game statuses', () {
     final soon = DateTime.now().add(const Duration(hours: 3));
     final open = gameFrom(nflGameJson(kickoff: soon));
     final live = gameFrom(nflGameJson(status: 'live', kickoff: soon));
@@ -68,6 +68,7 @@ void main() {
     expect(all.where(GameFilter.all.matches), hasLength(5));
     expect(all.where(GameFilter.open.matches), [open]);
     expect(all.where(GameFilter.live.matches), [live]);
+    expect(all.where(GameFilter.waiting.matches), [wait]);
     expect(all.where(GameFilter.finished.matches), [done, off]);
   });
 

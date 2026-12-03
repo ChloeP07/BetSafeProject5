@@ -53,10 +53,11 @@ String gameSummary(Iterable<Game> games, Iterable<Pick> picks) {
 
 /// The status filter chips above the list.
 enum GameFilter {
-  all('All'),
-  open('Open'),
+  all('Any status'),
+  open('Open for picks'),
   live('Live'),
-  finished('Final');
+  waiting('Waiting for update'),
+  finished('Finished');
 
   const GameFilter(this.label);
   final String label;
@@ -65,6 +66,7 @@ enum GameFilter {
     GameFilter.all => true,
     GameFilter.open => game.tone == GameTone.open,
     GameFilter.live => game.tone == GameTone.live,
+    GameFilter.waiting => game.tone == GameTone.waiting,
     GameFilter.finished => game.tone == GameTone.finished,
   };
 }

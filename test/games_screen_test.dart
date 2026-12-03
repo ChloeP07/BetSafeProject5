@@ -1,3 +1,4 @@
+import 'package:betsafeproject5/models/game_list.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
@@ -27,7 +28,9 @@ void main() {
 
     await tester.tap(find.byTooltip('Filter by game status'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Live'));
+    await tester.tap(
+      find.widgetWithText(CheckedPopupMenuItem<GameFilter>, 'Live'),
+    );
     await tester.pumpAndSettle();
     expect(gameCard(away: 'Detroit Lions'), findsOneWidget);
     expect(gameCard(away: 'Kansas City Chiefs'), findsNothing);
