@@ -102,4 +102,29 @@ void main() {
     expect(card.serial, isNull);
     expect(card.position, isEmpty);
   });
+
+  test('picks and cards carry the ids that link them', () {
+    final json = stateJson(picks: [pickJson()..['id'] = 'pick-7']);
+    json['collection'] = [
+      {
+        'team': 'Buffalo Bills',
+        'name': 'Game Day',
+        'rarity': 'Starter',
+        'pickId': 'pick-7',
+      },
+    ];
+    final state = demoState(json);
+    expect(state.picks.single.id, 'pick-7');
+    expect(state.collection.single.pickId, 'pick-7');
+  });
+
+  test('older picks and cards without ids still load', () {
+    final json = stateJson(picks: [pickJson()]);
+    json['collection'] = [
+      {'team': 'Buffalo Bills', 'name': 'Game Day', 'rarity': 'Starter'},
+    ];
+    final state = demoState(json);
+    expect(state.picks.single.id, isEmpty);
+    expect(state.collection.single.pickId, isEmpty);
+  });
 }
