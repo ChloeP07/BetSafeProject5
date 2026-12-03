@@ -47,7 +47,7 @@ void main() {
     await _searchLsu(tester);
     await tester.tap(find.byTooltip('Profile menu'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Demo games'));
+    await tester.tap(find.widgetWithText(ListTile, 'Demo games'));
     await tester.pumpAndSettle();
     expect(_searchText(tester), 'LSU');
     expect(find.text('No demo games match your search'), findsOneWidget);

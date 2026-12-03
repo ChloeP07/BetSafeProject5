@@ -1,13 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createApp } from '../src/app.js';
+import { withServer } from '../testing/server.js';
 
-async function withServer(options, run) {
-  const server = createApp(options).listen(0, '127.0.0.1');
-  await new Promise((resolve) => server.once('listening', resolve));
-  try { await run(`http://127.0.0.1:${server.address().port}`); }
-  finally { await new Promise((resolve) => server.close(resolve)); }
-}
 
 const post = (url, body) => fetch(url, {
   method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body ?? {}),

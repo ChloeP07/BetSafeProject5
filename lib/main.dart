@@ -3,6 +3,7 @@ import 'package:forui/forui.dart';
 
 import 'forui_theme.dart';
 import 'screens/home_screen.dart';
+import 'screens/player_gate.dart';
 import 'services/betsafe_api.dart';
 import 'theme.dart';
 
@@ -24,6 +25,8 @@ class BetSafeApp extends StatelessWidget {
       data: betSafeForuiTheme,
       child: FToaster(child: FTooltipGroup(child: child!)),
     ),
-    home: HomeScreen(api: api),
+    // A given api (tests) opens the app directly; otherwise the player signs
+    // in first.
+    home: api == null ? const PlayerGate() : HomeScreen(api: api),
   );
 }

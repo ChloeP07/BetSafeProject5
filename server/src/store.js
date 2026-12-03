@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { fail } from './errors.js';
 
 // A demo game, one per sport, so the full pick flow can be tried at any time.
 // Team colors are plain facts used for the app's own badges.
@@ -38,7 +39,7 @@ export function createStore() {
 }
 
 function requireCondition(condition, message, status = 400) {
-  if (!condition) throw Object.assign(new Error(message), { status });
+  if (!condition) fail(message, status);
 }
 
 export function snapshot(store) {
@@ -47,7 +48,10 @@ export function snapshot(store) {
     store.day = today;
     store.account.dailyStaked = 0;
   }
-  return { mode: store.nfl?.configured ? 'mixed' : 'simulation', ...store };
+  // Other players and their trades stay on the server; each player gets a
+  // view of only their own account, picks and cards.
+  const { players: _players, trades: _trades, ...own } = store;
+  return { mode: store.nfl?.configured ? 'mixed' : 'simulation', ...own };
 }
 
 export function placePick(store, { gameId, team, stake } = {}) {
@@ -76,7 +80,8 @@ export function placePick(store, { gameId, team, stake } = {}) {
 // status stay, but every pick, collectible and coin goes back to the start.
 export function resetDemo(store) {
   const fresh = createStore();
-  store.account = fresh.account;
+  // Coins and limits start over, but the player keeps their name.
+  store.account = { ...fresh.account, id: store.account.id, name: store.account.name };
   store.day = fresh.day;
   store.picks = [];
   store.collection = [];
@@ -89,18 +94,35 @@ function streakProgress(picks) {
   return { ...streaks, winsToNextStreakCard: STREAK_REWARD_EVERY - (streaks.currentStreak % STREAK_REWARD_EVERY) };
 }
 
+// Adds a card to the collection with the next card number (1 for the first
+// card ever earned), which the app shows like #001.
+function addCard(store, card) {
+  const serial = store.collection.reduce((top, item) => Math.max(top, item.serial ?? 0), 0) + 1;
+  store.collection.push({ id: randomUUID(), serial, ...card });
+}
+
+/** The largest stake; winning a pick this big earns an Epic Big Call card. */
+export const BIG_CALL_STAKE = 250;
+
 /** Wins in a row needed for each bonus streak card. */
 export const STREAK_REWARD_EVERY = 3;
+
+/** Wins in a row for a Legendary Perfect Week card, given instead of a Hot Streak. */
+export const PERFECT_WEEK_STREAK = 6;
 
 // Every winning pick earns a Game Day card for the team that won. Each time the
 // current win streak reaches another multiple of STREAK_REWARD_EVERY, the
 // player also gets a rarer Hot Streak card, like a bonus for staying on a roll.
 function rewardWin(store, pick, team) {
-  store.collection.push({ id: randomUUID(), team, name: 'Game Day', position: 'Team collectible', rarity: 'Starter', pickId: pick.id });
+  addCard(store, { team, name: 'Game Day', position: 'Team collectible', rarity: 'Starter', pickId: pick.id });
+  if (pick.stake >= BIG_CALL_STAKE) {
+    addCard(store, { team, name: 'Big Call', position: `Won a ${pick.stake}-coin pick`, rarity: 'Epic', pickId: pick.id });
+  }
   const { currentStreak } = winStreaks(store.picks);
-  if (currentStreak > 0 && currentStreak % STREAK_REWARD_EVERY === 0) {
-    store.collection.push({ id: randomUUID(), team, name: 'Hot Streak', position: `${currentStreak} wins in a row`,
-      rarity: 'Rare', pickId: pick.id });
+  if (currentStreak > 0 && currentStreak % PERFECT_WEEK_STREAK === 0) {
+    addCard(store, { team, name: 'Perfect Week', position: `${currentStreak} wins in a row`, rarity: 'Legendary', pickId: pick.id });
+  } else if (currentStreak > 0 && currentStreak % STREAK_REWARD_EVERY === 0) {
+    addCard(store, { team, name: 'Hot Streak', position: `${currentStreak} wins in a row`, rarity: 'Rare', pickId: pick.id });
   }
 }
 
@@ -132,12 +154,13 @@ export function advanceDemo(store, gameId) {
 
 
 // Merge provider records (any league) without dropping previously picked games outside the date window.
-export function syncNfl(store, feed) {
+// [views] are every player whose picks should settle; by default just the store's own.
+export function syncNfl(store, feed, views = [store]) {
   const { games, ...metadata } = feed;
   store.nfl = metadata;
   const incomingIds = new Set(games.map((game) => game.id));
-  store.games = store.games.filter((game) => !isFeedGame(game) ||
-    (!incomingIds.has(game.id) && store.picks.some((pick) => pick.gameId === game.id)));
+  const picked = (id) => views.some((view) => view.picks.some((pick) => pick.gameId === id));
+  store.games = store.games.filter((game) => !isFeedGame(game) || (!incomingIds.has(game.id) && picked(game.id)));
   store.games.push(...games);
   if (feed.stale) return;
   for (const game of games) {
@@ -146,11 +169,13 @@ export function syncNfl(store, feed) {
       (final && game.homeScore === game.awayScore);
     if (!final && !refund) continue;
     const winner = game.homeScore > game.awayScore ? game.home : game.away;
-    for (const pick of store.picks.filter((item) => item.gameId === game.id && item.status === 'pending')) {
-      pick.status = refund ? 'refunded' : pick.team === winner ? 'won' : 'lost';
-      pick.payout = refund ? pick.stake : pick.status === 'won' ? pick.stake * 2 : 0;
-      store.account.coins += pick.payout;
-      if (pick.status === 'won') rewardWin(store, pick, winner);
+    for (const view of views) {
+      for (const pick of view.picks.filter((item) => item.gameId === game.id && item.status === 'pending')) {
+        pick.status = refund ? 'refunded' : pick.team === winner ? 'won' : 'lost';
+        pick.payout = refund ? pick.stake : pick.status === 'won' ? pick.stake * 2 : 0;
+        view.account.coins += pick.payout;
+        if (pick.status === 'won') rewardWin(view, pick, winner);
+      }
     }
   }
 }

@@ -342,10 +342,14 @@ class SportsPanel extends StatelessWidget {
     this.color = Colors.white,
     this.padding = const EdgeInsets.all(20),
     this.onTap,
+    this.solid = false,
   });
   final Widget child;
   final Color color;
   final EdgeInsetsGeometry padding;
+
+  /// Draws an opaque white card instead of glass.
+  final bool solid;
 
   /// Makes the whole panel tappable. Screen readers skip this, so a tappable
   /// panel needs its own button for the same action.
@@ -355,6 +359,7 @@ class SportsPanel extends StatelessWidget {
     radius: 24,
     padding: padding,
     tint: color == Colors.white || color == BetSafeColors.soft ? null : color,
+    solid: solid,
     onTap: onTap,
     child: child,
   );
@@ -369,10 +374,14 @@ class MatchTicket extends StatelessWidget {
     this.onTap,
     this.onTeamTap,
     this.selectedTeam,
+    this.solid = false,
   });
   final Game game;
   final Widget? footer;
   final Color color;
+
+  /// Draws the ticket as an opaque white card instead of glass.
+  final bool solid;
   final VoidCallback? onTap;
 
   /// Lets a tap on either team choose it. The pick screen's team options give
@@ -398,6 +407,7 @@ class MatchTicket extends StatelessWidget {
         : null;
     return SportsPanel(
       color: color,
+      solid: solid,
       onTap: onTap,
       child: Column(
         children: [

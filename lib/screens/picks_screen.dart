@@ -4,13 +4,15 @@ import 'package:forui/forui.dart';
 import '../models/demo_state.dart';
 import '../services/betsafe_api.dart';
 import '../theme.dart';
+import '../widgets/coins.dart';
+import '../widgets/count_chip.dart';
 import '../widgets/motion.dart';
 import '../widgets/shared.dart';
 import '../widgets/sports_ui.dart';
 import 'game_screen.dart';
 
 enum _PickFilter {
-  all('All picks'),
+  all('All'),
   pending('Pending'),
   won('Won'),
   lost('Lost'),
@@ -41,64 +43,25 @@ class _PicksScreenState extends State<PicksScreen> {
     final text = Theme.of(context).textTheme;
     return PageBody(
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                'My picks',
-                style: text.headlineLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-            if (state.picks.isNotEmpty)
-              PopupMenuButton<_PickFilter>(
-                tooltip: filter == _PickFilter.all
-                    ? 'Filter picks by outcome'
-                    : 'Pick outcome: ${filter.label}',
-                icon: Icon(
-                  filter == _PickFilter.all
-                      ? Icons.filter_list
-                      : Icons.filter_alt,
-                ),
-                initialValue: filter,
-                onSelected: (value) => setState(() => filter = value),
-                itemBuilder: (_) => [
-                  for (final option in _PickFilter.values)
-                    CheckedPopupMenuItem(
-                      value: option,
-                      checked: filter == option,
-                      child: Text(option.label),
-                    ),
-                ],
-              ),
-          ],
+        Text(
+          'My picks',
+          style: text.headlineLarge?.copyWith(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 20),
+        // The outcome chips double as the filter, so there is no separate
+        // filter menu.
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
-            StatusPill(
-              '${state.picks.where((p) => p.status == 'pending').length} pending',
-              background: BetSafeColors.yellow,
-              color: BetSafeColors.onAccent,
-            ),
-            StatusPill(
-              '${state.picks.where((p) => p.status == 'won').length} won',
-              background: BetSafeColors.soft,
-              color: BetSafeColors.ink,
-            ),
-            StatusPill(
-              '${state.picks.where((p) => p.status == 'lost').length} lost',
-              background: BetSafeColors.loss,
-              color: BetSafeColors.lossInk,
-            ),
-            StatusPill(
-              '${state.picks.where((p) => p.status == 'refunded').length} refunded',
-              background: BetSafeColors.soft,
-              color: BetSafeColors.ink,
-            ),
+            for (final option in _PickFilter.values)
+              CountChip(
+                name: option.label,
+                count: state.picks.where(option.matches).length,
+                noun: 'pick',
+                selected: filter == option,
+                onSelected: () => setState(() => filter = option),
+              ),
           ],
         ),
         if (state.picks.isEmpty)
@@ -143,11 +106,6 @@ class _PickCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final game = api.state!.gameById(pick.gameId);
-    final color = pick.status == 'won'
-        ? BetSafeColors.mint
-        : pick.status == 'lost'
-        ? BetSafeColors.loss
-        : Colors.white;
     final footer = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -167,21 +125,6 @@ class _PickCard extends StatelessWidget {
                     pick.team,
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  const SizedBox(height: 4),
-                  if (pick.status == 'pending')
-                    const Text('Awaiting final result'),
-                  if (pick.status == 'lost') const Text('No coins returned'),
-                  if (pick.status == 'refunded')
-                    Text('${pick.payout} coins refunded'),
-                  if (pick.status == 'won')
-                    Text('${pick.payout} coins returned'),
-                  Text(
-                    '${pick.stake} coins staked',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: BetSafeColors.muted,
-                    ),
-                  ),
                 ],
               ),
             ),
@@ -194,22 +137,24 @@ class _PickCard extends StatelessWidget {
                   : pick.status == 'refunded'
                   ? 'Refunded'
                   : 'Pending',
+              // Solid fills with white text, so a result stands out.
               background: pick.status == 'lost'
-                  ? BetSafeColors.loss
-                  : pick.status == 'won'
-                  ? BetSafeColors.mint
-                  : BetSafeColors.soft,
-              color: pick.status == 'lost'
                   ? BetSafeColors.lossInk
                   : pick.status == 'won'
                   ? BetSafeColors.green
+                  : pick.status == 'pending'
+                  ? BetSafeColors.yellow
+                  : BetSafeColors.soft,
+              color: pick.status == 'lost' || pick.status == 'won'
+                  ? Colors.white
                   : BetSafeColors.ink,
             ),
           ],
         ),
         const SizedBox(height: 16),
+        _CoinRow(pick: pick),
+        const SizedBox(height: 16),
         FButton(
-          variant: .secondary,
           size: .lg,
           onPress: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
@@ -222,7 +167,7 @@ class _PickCard extends StatelessWidget {
     );
     if (game == null) {
       return SportsPanel(
-        color: color,
+        solid: true,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -236,6 +181,57 @@ class _PickCard extends StatelessWidget {
         ),
       );
     }
-    return MatchTicket(game: game, color: color, footer: footer);
+    // Solid white cards read clearly on the paper background; the result
+    // pill carries the outcome color instead of a pale tint.
+    return MatchTicket(game: game, solid: true, footer: footer);
+  }
+}
+
+/// What a pick put in and got back, side by side with coin icons. A win also
+/// shows the coins gained on top of the stake.
+class _CoinRow extends StatelessWidget {
+  const _CoinRow({required this.pick});
+  final Pick pick;
+
+  @override
+  Widget build(BuildContext context) {
+    final (label, amount) = switch (pick.status) {
+      // The pill above already says won, lost or refunded.
+      'won' || 'refunded' => ('Returned', pick.payout),
+      'lost' => ('Returned', 0),
+      // A win returns twice the stake, the same demo rule the server uses.
+      _ => ('If it wins', pick.stake * 2),
+    };
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: BetSafeColors.dusk,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: BetSafeColors.line),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: CoinStat(label: 'Staked', amount: pick.stake),
+          ),
+          Expanded(
+            child: CoinStat(
+              label: label,
+              amount: amount,
+              color: pick.status == 'lost'
+                  ? BetSafeColors.lossInk
+                  : BetSafeColors.ink,
+            ),
+          ),
+          if (pick.status == 'won')
+            CoinStat(
+              label: 'Gained',
+              amount: pick.payout - pick.stake,
+              prefix: '+',
+              color: BetSafeColors.green,
+            ),
+        ],
+      ),
+    );
   }
 }

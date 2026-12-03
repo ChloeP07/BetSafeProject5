@@ -1,18 +1,31 @@
 # BetSafe
 
-Flutter phone app for virtual sports picks and collectible rewards. Five-person student project. No login, deposits, cash-outs, or real-money purchases.
+Flutter phone app for virtual sports picks and collectible rewards. Five-person student project. Players sign in with just a name (no passwords); there are no deposits, cash-outs, or real-money purchases.
 
 ## What works in this foundation
 
 Games → select a team and stake → submit to the Node server → start/finish a simulated game → view result → view earned team collectible. My picks shows pending and settled picks. Server validates stakes, duplicate picks, balance, and a 500-coin daily stake limit. A win returns 2× the stake including the original stake; this is a demo rule, not real betting odds. The home team wins each fixture so the video is repeatable.
 
-**Live games** use the current ESPN integration for NFL, NBA, NHL, MLB, college football, and men's/women's college basketball. The alternative BALLDONTLIE provider remains NFL-only. **Demo games** is the separate, labeled simulation. Favorites are saved locally on each device; account balances, picks, and collectibles still use one shared in-memory server account and reset when that server restarts. Daily stake usage resets at midnight UTC.
+**Live games** use the current ESPN integration for NFL, NBA, NHL, MLB, college football, and men's/women's college basketball. The alternative BALLDONTLIE provider remains NFL-only. **Demo games** is the separate, labeled simulation. Favorites are saved locally on each device. Each signed-in player has their own in-memory balance, picks, and cards (guests share the demo account); all of it resets when the server restarts, and the app signs a remembered player back in by name. Daily stake usage resets at midnight UTC.
 
 See [Current handoff](docs/CURRENT_HANDOFF.md) for the latest navigation, startup commands, verified behavior, demo steps, and remaining release checks.
 
+### Players and trading
+
+Open the app, type a name and tap **Start playing**, or choose **Play as a guest**. To try trading on one phone: win a card, tap **Trade** on Collection, offer one of your cards for another player's, then use **Switch player** in the profile panel to sign in as them and accept.
+
 ### Streak cards and stats
 
-Every three wins in a row earns a bonus **Hot Streak** card (Rare) on top of the usual Game Day card. Refunds and pending picks don't break a streak; a loss does.
+Cards come in four rarities, each with its own frame in the Collection:
+
+| Rarity | Card | Earned by |
+|---|---|---|
+| Starter | Game Day | Winning any pick |
+| Rare | Hot Streak | 3 wins in a row (and 9, 15, …) |
+| Epic | Big Call | Winning a 250-coin pick |
+| Legendary | Perfect Week | 6 wins in a row (and 12, 18, …), in place of a Hot Streak |
+
+Refunds and pending picks don't break a streak; a loss does. Every card gets a number in the order it was earned, and duplicates stack into one card marked tradeable. Cards show team initials and colors, not logos or player photos.
 
 - `GET /api/stats` returns pick counts (pending, won, lost, refunded), win rate, net virtual coins, current and best win streak, and `winsToNextStreakCard`.
 - `POST /api/demo/reset` starts the demo over (coins, picks, collection, demo games) without restarting the server. Live feed games stay. Like the other demo routes, it is off when `DEMO_CONTROLS=false`.
@@ -65,9 +78,13 @@ Replace the example IP with your Mac's actual Wi-Fi IP. Accept the iPhone local-
 | `lib/screens/home_screen.dart` | Navigation, loading, server recovery |
 | `lib/screens/games_screen.dart`, `pick_screen.dart` | Matchups and selecting/submitting picks |
 | `lib/screens/game_screen.dart`, `picks_screen.dart` | Simulation, results, pick history |
-| `lib/screens/collection_screen.dart` | Collectibles |
-| `lib/models/`, `lib/services/` | Data models and server client |
-| `server/src/` | Express API, state and game rules |
+| `lib/screens/collection_screen.dart`, `trade_screen.dart` | Collectibles by rarity and card trading |
+| `lib/screens/player_gate.dart`, `sign_in_screen.dart` | Name sign-in, guests, switching players |
+| `lib/widgets/collectible_card.dart`, `card_unbox.dart`, `coins.dart` | Rarity cards, the card pack, coins, count-up and coin shower |
+| `lib/models/`, `lib/services/` | Data models, server client, saved player, win sound |
+| `server/src/store.js` | Game state and pick, settlement and card rules |
+| `server/src/players.js`, `trades.js`, `state.js` | Players, trade offers, and what each player's app is sent |
+| `server/src/app.js` | Express routes |
 | `docs/TEAM_TASKS.md` | Five-person ownership and task list |
 | `docs/API.md` | Shared API contract |
 | `docs/DEMO.md` | Narrated video outline |

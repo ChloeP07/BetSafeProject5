@@ -13,8 +13,11 @@ import 'games_screen.dart';
 import 'picks_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, this.api});
+  const HomeScreen({super.key, this.api, this.onSignOut});
   final BetSafeApi? api;
+
+  /// Signs the player out, back to the sign-in screen. Null hides the option.
+  final VoidCallback? onSignOut;
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
@@ -100,7 +103,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     ],
                   ))
           : switch (destination) {
-              0 => GamesScreen(api: api, searchController: gamesSearch),
+              0 => GamesScreen(
+                api: api,
+                searchController: gamesSearch,
+                onSignOut: widget.onSignOut,
+              ),
               1 => PicksScreen(api: api),
               _ => CollectionScreen(api: api),
             };

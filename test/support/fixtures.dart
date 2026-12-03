@@ -244,7 +244,7 @@ Future<void> revealTeamSearch(WidgetTester tester) async {
 Future<void> openFavorites(WidgetTester tester) async {
   await tester.tap(find.byTooltip('Profile menu'));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Favorite teams'));
+  await tester.tap(find.widgetWithText(ListTile, 'Favorite teams'));
   await tester.pumpAndSettle();
 }
 
@@ -252,6 +252,6 @@ Future<void> expectDailyRemaining(WidgetTester tester, int coins) async {
   await tester.tap(find.byTooltip('Profile menu'));
   await tester.pumpAndSettle();
   expect(find.text('$coins coins left to stake today'), findsOneWidget);
-  await tester.tapAt(Offset.zero);
+  await tester.tap(find.byTooltip('Close menu'));
   await tester.pumpAndSettle();
 }

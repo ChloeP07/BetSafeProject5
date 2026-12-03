@@ -1,4 +1,5 @@
 import 'package:betsafeproject5/screens/game_screen.dart';
+import 'package:betsafeproject5/widgets/coins.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/fixtures.dart';
@@ -57,6 +58,11 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Detroit Lions'), findsOneWidget);
-    expect(find.text('50 coins staked'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is CoinStat && widget.label == 'Staked' && widget.amount == 50,
+      ),
+      findsOneWidget,
+    );
   });
 }

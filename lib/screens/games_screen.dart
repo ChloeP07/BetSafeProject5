@@ -17,9 +17,11 @@ import '../models/week_schedule.dart';
 import '../services/betsafe_api.dart';
 import '../services/favorite_teams_store.dart';
 import '../theme.dart';
+import '../widgets/coins.dart';
 import '../widgets/glass.dart';
 import '../widgets/motion.dart';
 import '../widgets/shared.dart';
+import '../widgets/side_panel.dart';
 import '../widgets/sports_ui.dart';
 import 'favorite_teams_screen.dart';
 import 'game_screen.dart';
@@ -42,6 +44,7 @@ class GamesScreen extends StatefulWidget {
     required this.api,
     this.favoritesStore,
     this.searchController,
+    this.onSignOut,
   });
   final BetSafeApi api;
   final FavoriteTeamsStore? favoritesStore;
@@ -49,6 +52,9 @@ class GamesScreen extends StatefulWidget {
   /// Holds the team search. Pass one from a parent that outlives this screen
   /// to keep the search when the player leaves the Games tab and comes back.
   final TextEditingController? searchController;
+
+  /// Switches to another player from the profile panel. Null hides it.
+  final VoidCallback? onSignOut;
 
   @override
   State<GamesScreen> createState() => _GamesScreenState();
@@ -148,6 +154,100 @@ class _GamesScreenState extends State<GamesScreen> {
   });
 
   void _clearFilters() => setState(search.clear);
+
+  static String _initial(String name) =>
+      name.trim().isEmpty ? 'P' : name.trim()[0].toUpperCase();
+
+  /// The profile side panel: the player, their coins, and where to go next.
+  Future<void> _openProfile(DemoState state) => showSidePanel<void>(
+    context,
+    builder: (panel) {
+      void go(VoidCallback action) {
+        Navigator.of(panel).pop();
+        action();
+      }
+
+      return ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        children: [
+          Align(
+            alignment: Alignment.centerRight,
+            child: IconButton(
+              tooltip: 'Close menu',
+              onPressed: () => Navigator.of(panel).pop(),
+              icon: const Icon(Icons.close, color: _ink),
+            ),
+          ),
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 30,
+                backgroundColor: _ink,
+                child: Text(
+                  _initial(state.playerName),
+                  style: _type(26, 800, _yellow),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  state.playerName,
+                  style: _type(22, 800),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: BetSafeColors.line),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CoinStat(label: 'Balance', amount: state.coins),
+                const SizedBox(height: 12),
+                Text(
+                  '${state.dailyRemaining} coins left to stake today',
+                  style: _type(14, 600, _muted),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          for (final (icon, label, action) in [
+            (Icons.star_rounded, 'Favorite teams', () => unawaited(_manageFavorites())),
+            (Icons.sports_esports_outlined, 'Demo games', () => _showList(isDemo: true)),
+          ])
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+              minTileHeight: 56,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              leading: Icon(icon, color: _ink),
+              title: Text(label, style: _type(17, 700)),
+              trailing: const Icon(Icons.chevron_right, color: _muted),
+              onTap: () => go(action),
+            ),
+          if (widget.onSignOut case final signOut?) ...[
+            const Divider(height: 32),
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+              minTileHeight: 56,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              leading: const Icon(Icons.swap_horiz, color: _ink),
+              title: Text('Switch player', style: _type(17, 700)),
+              onTap: () => go(signOut),
+            ),
+          ],
+        ],
+      );
+    },
+  );
 
   void _open(Game game, {String? team}) {
     final api = widget.api;
@@ -250,41 +350,17 @@ class _GamesScreenState extends State<GamesScreen> {
           enter(
             Row(
               children: [
-                PopupMenuButton<String>(
+                IconButton(
                   tooltip: 'Profile menu',
-                  onSelected: (value) {
-                    if (value == 'favorites') unawaited(_manageFavorites());
-                    if (value == 'demo') _showList(isDemo: true);
-                  },
-                  itemBuilder: (_) => [
-                    const PopupMenuItem(
-                      value: 'favorites',
-                      child: Text('Favorite teams'),
-                    ),
-                    const PopupMenuItem(
-                      value: 'demo',
-                      child: Text('Demo games'),
-                    ),
-                    PopupMenuItem(
-                      enabled: false,
-                      child: Text(
-                        '${state.dailyRemaining} coins left to stake today',
-                      ),
-                    ),
-                  ],
-                  child: SizedBox.square(
-                    dimension: 48,
-                    child: Center(
-                      child: CircleAvatar(
-                        radius: 21,
-                        backgroundColor: _ink,
-                        child: Text(
-                          state.playerName.trim().isEmpty
-                              ? 'P'
-                              : state.playerName.trim()[0].toUpperCase(),
-                          style: _type(18, 800, _yellow),
-                        ),
-                      ),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                  onPressed: () => unawaited(_openProfile(state)),
+                  icon: CircleAvatar(
+                    radius: 21,
+                    backgroundColor: _ink,
+                    child: Text(
+                      _initial(state.playerName),
+                      style: _type(18, 800, _yellow),
                     ),
                   ),
                 ),

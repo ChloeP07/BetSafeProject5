@@ -93,6 +93,7 @@ class GlassPanel extends StatelessWidget {
     this.onTap,
     this.strong = false,
     this.dark = false,
+    this.solid = false,
   });
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -103,6 +104,10 @@ class GlassPanel extends StatelessWidget {
   /// A brighter, more opaque glass, for the panel that should stand out.
   final bool strong;
   final bool dark;
+
+  /// An opaque white card with a soft edge and shadow instead of glass, for
+  /// lists that need to read clearly against the background.
+  final bool solid;
 
   @override
   Widget build(BuildContext context) {
@@ -133,6 +138,23 @@ class GlassPanel extends StatelessWidget {
           color: dark ? BetSafeColors.ink : BetSafeColors.paper,
           borderRadius: borderRadius,
           border: Border.all(color: BetSafeColors.brownStrong, width: 1.5),
+        ),
+        child: content,
+      );
+    }
+    if (solid) {
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: dark ? BetSafeColors.ink : Colors.white,
+          borderRadius: borderRadius,
+          border: Border.all(color: BetSafeColors.line),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x1F302016),
+              blurRadius: 24,
+              offset: Offset(0, 10),
+            ),
+          ],
         ),
         child: content,
       );

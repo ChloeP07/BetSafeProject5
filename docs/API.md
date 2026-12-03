@@ -1,13 +1,22 @@
 # BetSafe API contract
 
-Base URL: `http://127.0.0.1:3000` locally. JSON bodies. One shared demo account; no authentication. State is in memory and resets on server restart. Routes are for local development.
+Base URL: `http://127.0.0.1:3000` locally. JSON bodies. Players sign in by name only (no passwords); requests without a player use the shared demo account. State is in memory and resets on server restart. Routes are for local development.
+
+Send the signed-in player's id in an `X-Player-Id` header on every request. With no header the request is for the shared `demo` player, so older clients keep working. An unknown id answers 401 so the app can sign in again by name.
 
 | Method | Route | Body | Response |
 | --- | --- | --- | --- |
 | GET | `/health` | — | `{status, service, mode}` |
 | GET | `/api/state` | — | Full snapshot |
+| POST | `/api/players` | `{name}` | 201, that player's snapshot (creates them the first time) |
+| GET | `/api/stats` | — | Pick counts, win rate, net coins, streaks, `winsToNextStreakCard` |
 | POST | `/api/picks` | `{gameId, team, stake}` | 201, full snapshot |
 | POST | `/api/demo/games/:id/advance` | `{}` | Full snapshot; scheduled → live → final |
+| POST | `/api/demo/reset` | `{}` | The player's snapshot, started over (keeps their name) |
+| POST | `/api/trades` | `{toPlayerId, offerCardId, wantCardId}` | 201, snapshot with the new offer |
+| POST | `/api/trades/:id/accept` | `{}` | Snapshot; the two cards are swapped (only the player offered) |
+| POST | `/api/trades/:id/decline` | `{}` | Snapshot (only the player offered) |
+| POST | `/api/trades/:id/cancel` | `{}` | Snapshot (only the player who offered) |
 
 Snapshot:
 
@@ -22,11 +31,15 @@ Snapshot:
 }
 ```
 
-A pick has `id`, `gameId`, `team`, `stake`, `status` (`pending`, `won`, `lost`, `refunded`) and `payout`. Payout is total coins returned, including stake. A collectible has `id`, `team`, `name`, `position`, `rarity`, `pickId`.
+A pick has `id`, `gameId`, `team`, `stake`, `status` (`pending`, `won`, `lost`, `refunded`) and `payout`. Payout is total coins returned, including stake. A collectible has `id`, `serial` (its number in the order earned), `team`, `name`, `position` (how it was earned), `rarity` (`Starter`, `Rare`, `Epic`, `Legendary`) and `pickId`.
+
+The snapshot also has `playerId`, `traders` (every other player as `{id, name, cards}`) and `trades` (open offers this player is part of, as `{id, direction: "incoming" | "outgoing", otherPlayer, offerCard, wantCard}`). Other players' accounts and picks are never sent.
+
+Trades: a player offers one of their own cards for one of another player's. Nothing moves until the other player accepts; the server checks both cards are still owned at that moment and cancels the trade if not. A card can be in only one open offer.
 
 Pick validation: existing scheduled game, matching team, integer stake 50/100/250, one pick per game, enough balance, at most 500 coins staked per UTC day. Stake is debited immediately. Server-owned demo payout is 2× on wins; no client-supplied multiplier or payout is accepted. Home team wins fixtures; each final is settled once. Demo controls can be disabled using `DEMO_CONTROLS=false`.
 
-Errors: JSON `{ "error": "Readable message" }`. 400 invalid input, 404 missing route/game, 409 duplicate/closed operation, 500 unexpected failure. Flutter displays server messages and allows recovery. GET state is the refresh operation.
+Errors: JSON `{ "error": "Readable message" }`. 400 invalid input, 401 unknown player, 403 not your trade to answer, 404 missing route/game/trade, 409 duplicate/closed operation, 500 unexpected failure. Flutter displays server messages and allows recovery. GET state is the refresh operation.
 
 ## Live sports integration
 

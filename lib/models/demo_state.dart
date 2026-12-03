@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'game_time.dart';
 import 'leagues.dart';
 import 'team_looks.dart';
+import 'trading.dart';
 
 class Game {
   const Game({
@@ -93,14 +94,19 @@ class Pick {
     required this.stake,
     required this.status,
     required this.payout,
+    this.id = '',
   });
   factory Pick.fromJson(Map<String, dynamic> json) => Pick(
+    id: json['id'] as String? ?? '',
     gameId: json['gameId'] as String,
     team: json['team'] as String,
     stake: json['stake'] as int,
     status: json['status'] as String,
     payout: json['payout'] as int,
   );
+
+  /// The server's id for this pick, which its reward cards point back to.
+  final String id;
   final String gameId, team, status;
   final int stake, payout;
 }
@@ -110,13 +116,33 @@ class Collectible {
     required this.team,
     required this.name,
     required this.rarity,
+    this.serial,
+    this.position = '',
+    this.pickId = '',
+    this.id = '',
   });
   factory Collectible.fromJson(Map<String, dynamic> json) => Collectible(
+    id: json['id'] as String? ?? '',
     team: json['team'] as String,
     name: json['name'] as String,
     rarity: json['rarity'] as String,
+    serial: json['serial'] as int?,
+    position: json['position'] as String? ?? '',
+    pickId: json['pickId'] as String? ?? '',
   );
+
+  /// The id of the winning pick that earned this card.
+  final String pickId;
+
+  /// The server's id for this one card, used to trade it.
+  final String id;
   final String team, name, rarity;
+
+  /// The card's number in the order it was earned, if the server sent one.
+  final int? serial;
+
+  /// How the card was earned, for example "3 wins in a row".
+  final String position;
 }
 
 class DemoState {
@@ -140,6 +166,13 @@ class DemoState {
           .toList(),
       collection = (json['collection'] as List<dynamic>)
           .map((item) => Collectible.fromJson(item as Map<String, dynamic>))
+          .toList(),
+      playerId = json['playerId'] as String? ?? 'demo',
+      traders = (json['traders'] as List<dynamic>? ?? [])
+          .map((item) => Trader.fromJson(item as Map<String, dynamic>))
+          .toList(),
+      trades = (json['trades'] as List<dynamic>? ?? [])
+          .map((item) => TradeOffer.fromJson(item as Map<String, dynamic>))
           .toList() {
     // Lets a badge be drawn from a team's name alone.
     games.forEach(TeamLooks.remember);
@@ -150,6 +183,16 @@ class DemoState {
   final List<Game> games;
   final List<Pick> picks;
   final List<Collectible> collection;
+
+  /// Who this state belongs to; "demo" for the shared demo player.
+  final String playerId;
+
+  /// The other players, with the cards they could trade.
+  final List<Trader> traders;
+
+  /// Open trade offers this player made or was sent.
+  final List<TradeOffer> trades;
+
   Game? gameById(String id) {
     for (final game in games) {
       if (game.id == id) return game;
