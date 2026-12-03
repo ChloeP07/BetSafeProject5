@@ -89,4 +89,12 @@ void main() {
       '/api/trades/t3/cancel',
     ]);
   });
+
+  test('refused sign-in preserves an existing player', () async {
+    final (api, _) = _api({'error': 'Invalid name'},
+        playerId: 'chloe', status: 400);
+    addTearDown(api.dispose);
+    expect(await api.signIn('!'), isFalse);
+    expect(api.playerId, 'chloe');
+  });
 }
