@@ -53,3 +53,6 @@ node_modules/
 .env.*
 !.env.example
 server/data/
+
+# Demo recordings (large; made by scripts/record-demo.sh)
+demo-video/
