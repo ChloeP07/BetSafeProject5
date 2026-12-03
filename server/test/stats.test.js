@@ -41,3 +41,22 @@ test('refunded picks count separately and do not change the net', () => {
   assert.equal(summary.net, 0);
   assert.equal(summary.winRate, null);
 });
+
+const settled = (status) => ({ id: status + Math.random(), gameId: 'x', team: 'A', stake: 50, status,
+  payout: status === 'won' ? 100 : status === 'refunded' ? 50 : 0 });
+
+test('a loss resets the current streak but keeps the best one', () => {
+  const store = createStore();
+  store.picks.push(settled('won'), settled('won'), settled('lost'), settled('won'));
+  const { currentStreak, bestStreak } = summarizePicks(store);
+  assert.equal(currentStreak, 1);
+  assert.equal(bestStreak, 2);
+});
+
+test('refunds and pending picks do not break a streak', () => {
+  const store = createStore();
+  store.picks.push(settled('won'), settled('refunded'), settled('pending'), settled('won'));
+  const { currentStreak, bestStreak } = summarizePicks(store);
+  assert.equal(currentStreak, 2);
+  assert.equal(bestStreak, 2);
+});
