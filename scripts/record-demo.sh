@@ -13,7 +13,7 @@ rm -rf $OUT
 mkdir -p $OUT
 
 # One line per scene in integration_test/demo_walkthrough_test.dart.
-LINES=(
+NARRATION=(
   "This is BetSafe, a sports picks app where every coin is virtual. Getting started takes one step: enter your name. No passwords, and no real money."
   "The Games screen lists today's matchups across football, basketball, hockey and baseball, with search, filters and favorite teams close at hand."
   "To make a pick, choose a team and a stake. BetSafe shows exactly what you could win, and a daily limit keeps play balanced."
@@ -34,8 +34,8 @@ done
 echo "Voice: $VOICE" | tee $OUT/voice.txt
 
 HOLDS=()
-for i in {1..${#LINES[@]}}; do
-  say -v "$VOICE" -r 172 -o $OUT/voice-$i.aiff "${LINES[$i]}"
+for i in {1..${#NARRATION[@]}}; do
+  say -v "$VOICE" -r 172 -o $OUT/voice-$i.aiff "${NARRATION[$i]}"
   afconvert -f WAVE -d LEI16@44100 $OUT/voice-$i.aiff $OUT/voice-$i.wav
   rm $OUT/voice-$i.aiff
   seconds=$(afinfo $OUT/voice-$i.wav | awk '/estimated duration/ {print $3}')
