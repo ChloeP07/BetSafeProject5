@@ -83,9 +83,19 @@ export function resetDemo(store) {
   store.games = [...fresh.games, ...store.games.filter(isFeedGame)];
 }
 
-// Every winning pick earns a Game Day card for the team that won.
+/** Wins in a row needed for each bonus streak card. */
+export const STREAK_REWARD_EVERY = 3;
+
+// Every winning pick earns a Game Day card for the team that won. Each time the
+// current win streak reaches another multiple of STREAK_REWARD_EVERY, the
+// player also gets a rarer Hot Streak card, like a bonus for staying on a roll.
 function rewardWin(store, pick, team) {
   store.collection.push({ id: randomUUID(), team, name: 'Game Day', position: 'Team collectible', rarity: 'Starter', pickId: pick.id });
+  const { currentStreak } = winStreaks(store.picks);
+  if (currentStreak > 0 && currentStreak % STREAK_REWARD_EVERY === 0) {
+    store.collection.push({ id: randomUUID(), team, name: 'Hot Streak', position: `${currentStreak} wins in a row`,
+      rarity: 'Rare', pickId: pick.id });
+  }
 }
 
 // Separate demo-only route drives a repeatable video; clients cannot choose a winner.
