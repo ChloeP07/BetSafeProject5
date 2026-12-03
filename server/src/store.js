@@ -72,6 +72,17 @@ export function placePick(store, { gameId, team, stake } = {}) {
   return pick;
 }
 
+// Starts the demo over for another run-through. Live feed games and the feed
+// status stay, but every pick, collectible and coin goes back to the start.
+export function resetDemo(store) {
+  const fresh = createStore();
+  store.account = fresh.account;
+  store.day = fresh.day;
+  store.picks = [];
+  store.collection = [];
+  store.games = [...fresh.games, ...store.games.filter(isFeedGame)];
+}
+
 // Separate demo-only route drives a repeatable video; clients cannot choose a winner.
 export function advanceDemo(store, gameId) {
   const game = store.games.find((item) => item.id === gameId);
