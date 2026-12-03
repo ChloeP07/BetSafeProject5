@@ -21,6 +21,32 @@ Game college(League league) => Game.fromJson({
 });
 
 void main() {
+  test('saved college badge details remain available outside the schedule', () {
+    final scheduled = favoriteTeamOptions([
+      college(League.ncaam),
+    ], []).singleWhere((option) => option.team.id == 'ncaam:150');
+    final saved = FavoriteTeam.fromJson(scheduled.team.toJson());
+    expect(saved.abbreviation, 'DUKE');
+    expect(saved.logoUrl, 'https://example.com/duke.png');
+    final offSchedule = favoriteTeamOptions([], [
+      saved,
+    ]).singleWhere((option) => option.team.id == saved.id);
+    expect(offSchedule.code, 'DUKE');
+    expect(offSchedule.logoUrl, 'https://example.com/duke.png');
+    expect(offSchedule.matchesSearch('DUKE'), isTrue);
+    final missingLogo = Game.fromJson({
+      ...nflGameJson(league: 'ncaam'),
+      'home': 'Duke Blue Devils',
+      'homeTeamId': '150',
+    });
+    final returned = favoriteTeamOptions(
+      [missingLogo],
+      [saved],
+    ).singleWhere((option) => option.team.id == saved.id);
+    expect(returned.logoUrl, saved.logoUrl);
+    expect(returned.code, saved.abbreviation);
+  });
+
   test(
     'favorites search tolerates spacing and word order without ignoring words',
     () {
