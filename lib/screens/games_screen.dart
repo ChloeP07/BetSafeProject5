@@ -53,6 +53,7 @@ class _GamesScreenState extends State<GamesScreen> {
   League? league;
   final search = TextEditingController();
   bool showSearch = false;
+  GameFilter statusFilter = GameFilter.all;
   late final Timer clock;
   FavoriteTeamsStore? _favoritesStore;
   List<FavoriteTeam> favorites = const [];
@@ -181,12 +182,15 @@ class _GamesScreenState extends State<GamesScreen> {
               )
               .toList()
             ..sort(compareGames));
-    final shown = listGames
-        .where((game) => matchesTeamSearch(game, search.text))
-        .toList();
+    final matchingSearch = listGames.where(
+      (game) => matchesTeamSearch(game, search.text),
+    );
+    final shown = matchingSearch.where(statusFilter.matches).toList();
     final sections = groupGames(shown);
     final nextGame = nextScheduledGame(
-      realGames.where((game) => matchesTeamSearch(game, search.text)),
+      realGames
+          .where(statusFilter.matches)
+          .where((game) => matchesTeamSearch(game, search.text)),
       activeDay,
       now,
     );
@@ -336,6 +340,29 @@ class _GamesScreenState extends State<GamesScreen> {
                 ),
               ),
               const SizedBox(width: 4),
+              PopupMenuButton<GameFilter>(
+                tooltip: statusFilter == GameFilter.all
+                    ? 'Filter by game status'
+                    : 'Game status: ${statusFilter.label}',
+                icon: Icon(
+                  statusFilter == GameFilter.all
+                      ? Icons.filter_list
+                      : Icons.filter_alt,
+                  color: _ink,
+                ),
+                initialValue: statusFilter,
+                onSelected: (filter) => setState(() => statusFilter = filter),
+                itemBuilder: (_) => [
+                  for (final filter in GameFilter.values)
+                    CheckedPopupMenuItem(
+                      value: filter,
+                      checked: statusFilter == filter,
+                      child: Text(
+                        filter == GameFilter.all ? 'Any status' : filter.label,
+                      ),
+                    ),
+                ],
+              ),
               IconButton(
                 tooltip: showSearch ? 'Close search' : 'Search teams',
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
@@ -571,7 +598,9 @@ class _GamesScreenState extends State<GamesScreen> {
               child: Column(
                 children: [
                   Text(
-                    search.text.trim().isNotEmpty
+                    matchingSearch.isNotEmpty
+                        ? 'No games match this status'
+                        : search.text.trim().isNotEmpty
                         ? isDemo
                               ? 'No demo games match your search'
                               : 'No matching games on $dayName'
@@ -591,6 +620,12 @@ class _GamesScreenState extends State<GamesScreen> {
                       ),
                       onPressed: _manageFavorites,
                       child: const Text('Choose your teams'),
+                    )
+                  else if (matchingSearch.isNotEmpty)
+                    TextButton(
+                      onPressed: () =>
+                          setState(() => statusFilter = GameFilter.all),
+                      child: const Text('Show any status'),
                     )
                   else if (search.text.trim().isNotEmpty)
                     TextButton(

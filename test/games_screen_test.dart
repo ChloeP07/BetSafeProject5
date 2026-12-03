@@ -10,6 +10,43 @@ DateTime tomorrowAt(int hour) {
 }
 
 void main() {
+  testWidgets('game status combines with team search and can be reset', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      stateJson(
+        nfl: nflOk(),
+        games: [
+          nflGameJson(),
+          nflGameJson(id: 'live', away: 'Detroit Lions', status: 'live'),
+          nflGameJson(id: 'final', away: 'Denver Broncos', status: 'final'),
+        ],
+      ),
+    );
+
+    await tester.tap(find.byTooltip('Filter by game status'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Live'));
+    await tester.pumpAndSettle();
+    expect(gameCard(away: 'Detroit Lions'), findsOneWidget);
+    expect(gameCard(away: 'Kansas City Chiefs'), findsNothing);
+    expect(gameCard(away: 'Denver Broncos'), findsNothing);
+
+    await revealTeamSearch(tester);
+    await tester.enterText(find.byType(FTextField), 'Chiefs');
+    await tester.pumpAndSettle();
+    expect(find.text('No games match this status'), findsOneWidget);
+    expect(gameCard(), findsNothing);
+
+    final reset = find.text('Show any status');
+    await tester.ensureVisible(reset);
+    await tester.tap(reset);
+    await tester.pumpAndSettle();
+    expect(gameCard(away: 'Kansas City Chiefs'), findsOneWidget);
+    expect(gameCard(away: 'Detroit Lions'), findsNothing);
+  });
+
   testWidgets(
     'league changes keep the team query and show only matching games',
     (tester) async {
