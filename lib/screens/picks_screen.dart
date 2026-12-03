@@ -205,7 +205,6 @@ class _PickCard extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         FButton(
-          variant: .secondary,
           size: .lg,
           onPress: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
