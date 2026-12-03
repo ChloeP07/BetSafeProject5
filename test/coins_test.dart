@@ -79,4 +79,66 @@ void main() {
     await tester.pumpAndSettle();
     semantics.dispose();
   });
+
+  testWidgets('the coin shower plays once and then finishes', (tester) async {
+    Motion.effects = true;
+    addTearDown(() => Motion.effects = false);
+    await tester.pumpWidget(
+      const ForuiTestApp(
+        home: Scaffold(body: SizedBox(width: 300, height: 400, child: CoinShower())),
+      ),
+    );
+    final paint = find.descendant(
+      of: find.byType(CoinShower),
+      matching: find.byType(CustomPaint),
+    );
+    expect(paint, findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 900));
+    expect(tester.binding.hasScheduledFrame, isTrue);
+    await tester.pumpAndSettle();
+    expect(tester.binding.hasScheduledFrame, isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('with reduced motion the coin shower draws nothing', (
+    tester,
+  ) async {
+    await _show(
+      tester,
+      const SizedBox(width: 300, height: 400, child: CoinShower()),
+    );
+    expect(
+      find.descendant(
+        of: find.byType(CoinShower),
+        matching: find.byType(CustomPaint),
+      ),
+      findsNothing,
+    );
+  });
+
+  testWidgets('the coin shower never blocks taps', (tester) async {
+    Motion.effects = true;
+    addTearDown(() => Motion.effects = false);
+    var taps = 0;
+    await tester.pumpWidget(
+      ForuiTestApp(
+        home: Scaffold(
+          body: Stack(
+            children: [
+              Center(
+                child: TextButton(
+                  onPressed: () => taps++,
+                  child: const Text('Done'),
+                ),
+              ),
+              const Positioned.fill(child: CoinShower()),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Done'));
+    expect(taps, 1);
+    await tester.pumpAndSettle();
+  });
 }
