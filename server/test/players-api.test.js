@@ -66,7 +66,8 @@ test('two players can trade cards end to end', async () => {
     const chloe = await winCard(base, 'chloe');
     const mine = serene.collection[0].id;
     const theirs = chloe.collection[0].id;
-    const chloeAsTrader = serene.traders.find((trader) => trader.id === 'chloe');
+    const latest = await (await call(base, '/api/state', { player: 'serene' })).json();
+    const chloeAsTrader = latest.traders.find((trader) => trader.id === 'chloe');
     assert.equal(chloeAsTrader.cards[0].id, theirs);
 
     const offered = await (await call(base, '/api/trades', {
