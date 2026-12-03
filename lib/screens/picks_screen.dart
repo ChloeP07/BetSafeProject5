@@ -189,15 +189,16 @@ class _PickCard extends StatelessWidget {
                   : pick.status == 'refunded'
                   ? 'Refunded'
                   : 'Pending',
+              // Solid fills with white text, so a result stands out.
               background: pick.status == 'lost'
-                  ? BetSafeColors.loss
-                  : pick.status == 'won'
-                  ? BetSafeColors.mint
-                  : BetSafeColors.soft,
-              color: pick.status == 'lost'
                   ? BetSafeColors.lossInk
                   : pick.status == 'won'
                   ? BetSafeColors.green
+                  : pick.status == 'pending'
+                  ? BetSafeColors.yellow
+                  : BetSafeColors.soft,
+              color: pick.status == 'lost' || pick.status == 'won'
+                  ? Colors.white
                   : BetSafeColors.ink,
             ),
           ],
