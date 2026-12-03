@@ -40,12 +40,22 @@ class _PicksScreenState extends State<PicksScreen> {
     final api = widget.api;
     final state = api.state!;
     final visiblePicks = state.picks.reversed.where(filter.matches);
+    final wins = state.picks.where((pick) => pick.status == 'won').length;
+    final losses = state.picks.where((pick) => pick.status == 'lost').length;
+    final decided = wins + losses;
     final text = Theme.of(context).textTheme;
     return PageBody(
       children: [
         Text(
           'My picks',
           style: text.headlineLarge?.copyWith(fontWeight: FontWeight.w800),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          decided == 0
+              ? 'Win rate: no decided picks yet'
+              : 'Win rate: ${(100 * wins / decided).round()}%',
+          style: text.bodyMedium,
         ),
         const SizedBox(height: 20),
         // The outcome chips double as the filter, so there is no separate
