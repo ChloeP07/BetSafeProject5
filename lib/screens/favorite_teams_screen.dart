@@ -134,7 +134,7 @@ class _FavoriteTeamsScreenState extends State<FavoriteTeamsScreen> {
         else if (error != null)
           Column(
             children: [
-              Text(error!),
+              Semantics(liveRegion: true, child: Text(error!)),
               TextButton(onPressed: _load, child: const Text('Try again')),
             ],
           )
