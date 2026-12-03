@@ -164,7 +164,7 @@ class GameScreen extends StatelessWidget {
                         pick.status == 'refunded'
                             ? '${pick.payout} coins refunded for a tie or canceled game.'
                             : pick.status == 'won'
-                            ? '${pick.payout} coins returned. You earned a team collectible—find it in Collection.'
+                            ? '${pick.payout} coins returned. You earned a team card. Find it in Collection.'
                             : 'Your stake was spent. Only virtual coins were at play.',
                         style: const TextStyle(height: 1.5),
                       ),
