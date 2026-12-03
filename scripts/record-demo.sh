@@ -8,8 +8,9 @@
 set -u
 cd "$(dirname "$0")/.."
 OUT=demo-video
+# Start each recording from an empty folder.
+rm -rf $OUT
 mkdir -p $OUT
-rm -f $OUT/raw.mov $OUT/voice-* $OUT/*.txt $OUT/*.log
 
 # One line per scene in integration_test/demo_walkthrough_test.dart.
 LINES=(
