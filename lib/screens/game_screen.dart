@@ -1,9 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 
+import '../models/card_rarity.dart';
+import '../models/demo_state.dart';
 import '../models/game_time.dart';
 import '../services/betsafe_api.dart';
+import '../services/win_sound.dart';
 import '../theme.dart';
+import '../widgets/card_unbox.dart';
 import '../widgets/coins.dart';
 import '../widgets/motion.dart';
 import '../widgets/shared.dart';
@@ -73,6 +79,8 @@ class GameScreen extends StatelessWidget {
               index: 1,
               child: _WinCelebration(
                 won: finalGame && pick.status == 'won',
+                pick: pick,
+                collection: api.state!.collection,
                 // Solid like My picks, so the result and coins stand out.
                 child: SportsPanel(
                 solid: true,
@@ -244,19 +252,42 @@ class GameScreen extends StatelessWidget {
   );
 }
 
-/// Lays falling coins over [child] when a pick has just been won.
-class _WinCelebration extends StatelessWidget {
-  const _WinCelebration({required this.won, required this.child});
+/// Celebrates a pick that turns into a win while this screen is open: coins
+/// fall over the whole screen, the coin sound plays, and a card pack pops up
+/// to unbox the card it earned. Opening an old win again does not replay it.
+class _WinCelebration extends StatefulWidget {
+  const _WinCelebration({
+    required this.won,
+    required this.pick,
+    required this.collection,
+    required this.child,
+  });
   final bool won;
+  final Pick pick;
+  final List<Collectible> collection;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => won
-      ? Stack(
-          children: [
-            child,
-            const Positioned.fill(child: CoinShower()),
-          ],
-        )
-      : child;
+  State<_WinCelebration> createState() => _WinCelebrationState();
+}
+
+class _WinCelebrationState extends State<_WinCelebration> {
+  @override
+  void didUpdateWidget(_WinCelebration oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.won && !oldWidget.won) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _celebrate());
+    }
+  }
+
+  void _celebrate() {
+    if (!mounted) return;
+    showCoinShower(context);
+    unawaited(WinSound.instance.play());
+    final card = rarestCardFor(widget.collection, widget.pick.id);
+    if (card != null) unawaited(showCardUnbox(context, card));
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
