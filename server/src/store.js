@@ -153,12 +153,13 @@ export function advanceDemo(store, gameId) {
 
 
 // Merge provider records (any league) without dropping previously picked games outside the date window.
-export function syncNfl(store, feed) {
+// [views] are every player whose picks should settle; by default just the store's own.
+export function syncNfl(store, feed, views = [store]) {
   const { games, ...metadata } = feed;
   store.nfl = metadata;
   const incomingIds = new Set(games.map((game) => game.id));
-  store.games = store.games.filter((game) => !isFeedGame(game) ||
-    (!incomingIds.has(game.id) && store.picks.some((pick) => pick.gameId === game.id)));
+  const picked = (id) => views.some((view) => view.picks.some((pick) => pick.gameId === id));
+  store.games = store.games.filter((game) => !isFeedGame(game) || (!incomingIds.has(game.id) && picked(game.id)));
   store.games.push(...games);
   if (feed.stale) return;
   for (const game of games) {
@@ -167,11 +168,13 @@ export function syncNfl(store, feed) {
       (final && game.homeScore === game.awayScore);
     if (!final && !refund) continue;
     const winner = game.homeScore > game.awayScore ? game.home : game.away;
-    for (const pick of store.picks.filter((item) => item.gameId === game.id && item.status === 'pending')) {
-      pick.status = refund ? 'refunded' : pick.team === winner ? 'won' : 'lost';
-      pick.payout = refund ? pick.stake : pick.status === 'won' ? pick.stake * 2 : 0;
-      store.account.coins += pick.payout;
-      if (pick.status === 'won') rewardWin(store, pick, winner);
+    for (const view of views) {
+      for (const pick of view.picks.filter((item) => item.gameId === game.id && item.status === 'pending')) {
+        pick.status = refund ? 'refunded' : pick.team === winner ? 'won' : 'lost';
+        pick.payout = refund ? pick.stake : pick.status === 'won' ? pick.stake * 2 : 0;
+        view.account.coins += pick.payout;
+        if (pick.status === 'won') rewardWin(view, pick, winner);
+      }
     }
   }
 }
