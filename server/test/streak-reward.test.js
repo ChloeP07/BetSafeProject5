@@ -72,7 +72,7 @@ test('a refund between wins keeps the streak going', () => {
   assert.equal(streakCards(store).length, 1);
 });
 
-test('six wins in a row earn a second streak card', () => {
+test('six wins in a row earn a Hot Streak and then a Legendary Perfect Week', () => {
   const store = createStore();
   const fresh = { configured: true, stale: false, fetchedAt: new Date().toISOString() };
   const games = [1, 2, 3, 4, 5, 6].map((n) => ({ id: `feed-${n}`, source: 'espn', league: 'nfl',
@@ -80,5 +80,8 @@ test('six wins in a row earn a second streak card', () => {
   store.picks.push(...games.map((item) => ({ id: `p${item.id}`, gameId: item.id, team: item.home,
     stake: 50, status: 'pending', payout: 0 })));
   syncNfl(store, { ...fresh, games });
-  assert.deepEqual(streakCards(store).map((card) => card.position), ['3 wins in a row', '6 wins in a row']);
+  assert.deepEqual(streakCards(store).map((card) => card.position), ['3 wins in a row']);
+  const [legend] = store.collection.filter((card) => card.name === 'Perfect Week');
+  assert.equal(legend.rarity, 'Legendary');
+  assert.equal(legend.position, '6 wins in a row');
 });

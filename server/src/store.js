@@ -102,6 +102,9 @@ export const BIG_CALL_STAKE = 250;
 /** Wins in a row needed for each bonus streak card. */
 export const STREAK_REWARD_EVERY = 3;
 
+/** Wins in a row for a Legendary Perfect Week card, given instead of a Hot Streak. */
+export const PERFECT_WEEK_STREAK = 6;
+
 // Every winning pick earns a Game Day card for the team that won. Each time the
 // current win streak reaches another multiple of STREAK_REWARD_EVERY, the
 // player also gets a rarer Hot Streak card, like a bonus for staying on a roll.
@@ -111,7 +114,9 @@ function rewardWin(store, pick, team) {
     addCard(store, { team, name: 'Big Call', position: `Won a ${pick.stake}-coin pick`, rarity: 'Epic', pickId: pick.id });
   }
   const { currentStreak } = winStreaks(store.picks);
-  if (currentStreak > 0 && currentStreak % STREAK_REWARD_EVERY === 0) {
+  if (currentStreak > 0 && currentStreak % PERFECT_WEEK_STREAK === 0) {
+    addCard(store, { team, name: 'Perfect Week', position: `${currentStreak} wins in a row`, rarity: 'Legendary', pickId: pick.id });
+  } else if (currentStreak > 0 && currentStreak % STREAK_REWARD_EVERY === 0) {
     addCard(store, { team, name: 'Hot Streak', position: `${currentStreak} wins in a row`, rarity: 'Rare', pickId: pick.id });
   }
 }
