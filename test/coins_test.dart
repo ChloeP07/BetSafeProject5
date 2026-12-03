@@ -141,4 +141,46 @@ void main() {
     expect(taps, 1);
     await tester.pumpAndSettle();
   });
+
+  testWidgets('a full-screen shower clears itself away', (tester) async {
+    Motion.effects = true;
+    addTearDown(() => Motion.effects = false);
+    await tester.pumpWidget(
+      ForuiTestApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showCoinShower(context),
+              child: const Text('Win'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Win'));
+    await tester.pump();
+    expect(find.byType(CoinShower), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.byType(CoinShower), findsNothing);
+  });
+
+  testWidgets('with reduced motion no full-screen shower is added', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ForuiTestApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showCoinShower(context),
+              child: const Text('Win'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Win'));
+    await tester.pump();
+    expect(find.byType(CoinShower), findsNothing);
+  });
 }
