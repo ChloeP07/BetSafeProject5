@@ -123,3 +123,24 @@ export function syncNfl(store, feed) {
     }
   }
 }
+
+// A read-only summary of the player's picks for a stats view. Coins counted
+// here are virtual demo coins only.
+export function summarizePicks(store) {
+  const counts = { pending: 0, won: 0, lost: 0, refunded: 0 };
+  let staked = 0;
+  let returned = 0;
+  for (const pick of store.picks) {
+    counts[pick.status] = (counts[pick.status] ?? 0) + 1;
+    if (pick.status === 'pending') continue;
+    staked += pick.stake;
+    returned += pick.payout;
+  }
+  const decided = counts.won + counts.lost;
+  return {
+    total: store.picks.length,
+    ...counts,
+    winRate: decided === 0 ? null : Math.round((counts.won / decided) * 100),
+    net: returned - staked,
+  };
+}
