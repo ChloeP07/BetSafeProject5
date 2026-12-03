@@ -1,4 +1,5 @@
 import 'package:betsafeproject5/widgets/coins.dart';
+import 'package:betsafeproject5/widgets/motion.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -38,5 +39,44 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('the count-up rises from 0 to the amount', (tester) async {
+    Motion.effects = true;
+    addTearDown(() => Motion.effects = false);
+    await tester.pumpWidget(
+      const ForuiTestApp(
+        home: Scaffold(body: Center(child: CoinCountUp(amount: 200))),
+      ),
+    );
+    expect(find.text('0'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 500));
+    final midway = int.parse(
+      tester.widget<Text>(find.textContaining(RegExp(r'^\d+$'))).data!,
+    );
+    expect(midway, inExclusiveRange(0, 200));
+    await tester.pumpAndSettle();
+    expect(find.text('200'), findsOneWidget);
+  });
+
+  testWidgets('with reduced motion the count-up shows the amount at once', (
+    tester,
+  ) async {
+    await _show(tester, const CoinCountUp(amount: 200));
+    expect(find.text('200'), findsOneWidget);
+  });
+
+  testWidgets('screen readers hear only the final amount', (tester) async {
+    final semantics = tester.ensureSemantics();
+    Motion.effects = true;
+    addTearDown(() => Motion.effects = false);
+    await tester.pumpWidget(
+      const ForuiTestApp(
+        home: Scaffold(body: Center(child: CoinCountUp(amount: 200))),
+      ),
+    );
+    expect(find.bySemanticsLabel('200 coins'), findsOneWidget);
+    await tester.pumpAndSettle();
+    semantics.dispose();
   });
 }
