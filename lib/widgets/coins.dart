@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -266,9 +267,11 @@ class _CoinShowerState extends State<CoinShower>
     super.didChangeDependencies();
     if (!_started && Motion.on(context)) {
       _started = true;
-      _controller.forward().whenComplete(() {
-        if (mounted) widget.onDone?.call();
-      });
+      unawaited(
+        _controller.forward().whenComplete(() {
+          if (mounted) widget.onDone?.call();
+        }),
+      );
     }
   }
 
