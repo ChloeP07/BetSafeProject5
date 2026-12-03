@@ -1,5 +1,5 @@
 import express from 'express';
-import { createStore, snapshot, placePick, advanceDemo, syncNfl } from './store.js';
+import { createStore, snapshot, placePick, advanceDemo, syncNfl, summarizePicks } from './store.js';
 
 export function createApp({ store = createStore(), demoEnabled = true, nflFeed = null } = {}) {
   const app = express();
@@ -12,6 +12,9 @@ export function createApp({ store = createStore(), demoEnabled = true, nflFeed =
   app.get('/api/state', async (_req, res) => {
     await refreshNfl();
     res.json(snapshot(store));
+  });
+  app.get('/api/stats', (_req, res) => {
+    res.json(summarizePicks(store));
   });
   app.post('/api/picks', async (req, res) => {
     // A pick on a real game needs up-to-date data, so the server checks kickoff
