@@ -90,4 +90,15 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('a failed load is announced', (tester) async {
+    await _open(tester, _MemoryStore()..failLoad = true);
+    expect(
+      _withSemantics(
+        'Couldn’t load your favorite teams. Try again.',
+        _isLiveRegion,
+      ),
+      findsOneWidget,
+    );
+  });
 }
