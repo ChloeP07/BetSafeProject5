@@ -44,3 +44,41 @@ test('a loss in the middle means no streak card', () => {
   play(store, 'demo-3', HOME['demo-3']);
   assert.equal(streakCards(store).length, 0);
 });
+
+test('live feed wins count toward a streak card too', () => {
+  const store = createStore();
+  const fresh = { configured: true, stale: false, fetchedAt: new Date().toISOString() };
+  const games = [1, 2, 3].map((n) => ({
+    id: `feed-${n}`, source: 'espn', league: 'nfl', status: 'final',
+    home: `Home ${n}`, away: `Away ${n}`, homeScore: 21, awayScore: 7,
+  }));
+  store.picks.push(...games.map((game) => ({ id: `p${game.id}`, gameId: game.id, team: game.home,
+    stake: 50, status: 'pending', payout: 0 })));
+  syncNfl(store, { ...fresh, games });
+  assert.equal(store.collection.filter((card) => card.name === 'Game Day').length, 3);
+  assert.equal(streakCards(store).length, 1);
+});
+
+test('a refund between wins keeps the streak going', () => {
+  const store = createStore();
+  const fresh = { configured: true, stale: false, fetchedAt: new Date().toISOString() };
+  const game = (n, homeScore, awayScore, status = 'final') => ({ id: `feed-${n}`, source: 'espn',
+    league: 'nfl', status, home: `Home ${n}`, away: `Away ${n}`, homeScore, awayScore });
+  const games = [game(1, 21, 7), game(2, null, null, 'canceled'), game(3, 14, 3), game(4, 10, 0)];
+  store.picks.push(...games.map((item) => ({ id: `p${item.id}`, gameId: item.id, team: item.home,
+    stake: 50, status: 'pending', payout: 0 })));
+  syncNfl(store, { ...fresh, games });
+  assert.equal(store.picks[1].status, 'refunded');
+  assert.equal(streakCards(store).length, 1);
+});
+
+test('six wins in a row earn a second streak card', () => {
+  const store = createStore();
+  const fresh = { configured: true, stale: false, fetchedAt: new Date().toISOString() };
+  const games = [1, 2, 3, 4, 5, 6].map((n) => ({ id: `feed-${n}`, source: 'espn', league: 'nfl',
+    status: 'final', home: `Home ${n}`, away: `Away ${n}`, homeScore: 3, awayScore: 0 }));
+  store.picks.push(...games.map((item) => ({ id: `p${item.id}`, gameId: item.id, team: item.home,
+    stake: 50, status: 'pending', payout: 0 })));
+  syncNfl(store, { ...fresh, games });
+  assert.deepEqual(streakCards(store).map((card) => card.position), ['3 wins in a row', '6 wins in a row']);
+});
