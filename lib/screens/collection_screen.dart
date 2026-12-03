@@ -109,12 +109,11 @@ class _CollectionScreenState extends State<CollectionScreen> {
           ),
       ];
     }
-    final count = stacks.fold(0, (total, stack) => total + stack.copies);
     return [
       Semantics(
         header: true,
         child: Text(
-          '${rarity.label} · $count',
+          '${rarity.label} cards',
           style: Theme.of(
             context,
           ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
