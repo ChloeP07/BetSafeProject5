@@ -152,6 +152,7 @@ class _FavoriteTeamsScreenState extends State<FavoriteTeamsScreen> {
           const SizedBox(height: 12),
           TextField(
             controller: search,
+            textInputAction: TextInputAction.search,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               labelText: 'Search teams',
