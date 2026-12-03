@@ -1,4 +1,5 @@
 import 'package:betsafeproject5/models/card_rarity.dart';
+import 'package:betsafeproject5/models/demo_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -34,5 +35,24 @@ void main() {
     expect(CardRarity.rare.howToEarn, 'Win 3 picks in a row.');
     expect(CardRarity.epic.howToEarn, 'Win a 250-coin pick.');
     expect(CardRarity.legendary.howToEarn, 'Win 6 picks in a row.');
+  });
+
+  Collectible card(String name, String rarity, String pickId) =>
+      Collectible(team: 'Chicago Bears', name: name, rarity: rarity, pickId: pickId);
+
+  test('finds the rarest card a pick earned', () {
+    final collection = [
+      card('Game Day', 'Starter', 'p1'),
+      card('Hot Streak', 'Rare', 'p1'),
+      card('Big Call', 'Epic', 'p2'),
+    ];
+    expect(rarestCardFor(collection, 'p1')?.name, 'Hot Streak');
+    expect(rarestCardFor(collection, 'p2')?.name, 'Big Call');
+  });
+
+  test('a pick with no cards, or no id, has nothing to show', () {
+    final collection = [card('Game Day', 'Starter', 'p1')];
+    expect(rarestCardFor(collection, 'p9'), isNull);
+    expect(rarestCardFor(collection, ''), isNull);
   });
 }
