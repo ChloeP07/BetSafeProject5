@@ -1,6 +1,7 @@
 import 'package:betsafeproject5/models/favorite_team.dart';
 import 'package:betsafeproject5/screens/favorite_teams_screen.dart';
 import 'package:betsafeproject5/services/favorite_teams_store.dart';
+import 'package:betsafeproject5/widgets/sports_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -53,5 +54,16 @@ void main() {
     final header = (SemanticsProperties p) => p.header ?? false;
     expect(_withSemantics('Your teams', header), findsOneWidget);
     expect(_withSemantics('NFL', header), findsWidgets);
+  });
+
+  testWidgets('team badges are hidden from screen readers', (tester) async {
+    await _open(tester);
+    expect(
+      find.ancestor(
+        of: find.byType(TeamBadge).first,
+        matching: find.byType(ExcludeSemantics),
+      ),
+      findsWidgets,
+    );
   });
 }
