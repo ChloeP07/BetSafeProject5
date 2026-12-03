@@ -48,6 +48,8 @@ Finder _withSemantics(String text, bool Function(SemanticsProperties) flag) =>
 
 bool _isHeader(SemanticsProperties p) => p.header ?? false;
 
+bool _isLiveRegion(SemanticsProperties p) => p.liveRegion ?? false;
+
 void main() {
   testWidgets('page and league titles are announced as headings', (
     tester,
@@ -75,6 +77,16 @@ void main() {
         (widget) =>
             widget is Semantics && widget.properties.label == 'Filter by league',
       ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('an empty search result is announced', (tester) async {
+    await _open(tester);
+    await tester.enterText(find.byType(TextField), 'zzz no team');
+    await tester.pumpAndSettle();
+    expect(
+      _withSemantics('No teams match your search.', _isLiveRegion),
       findsOneWidget,
     );
   });
