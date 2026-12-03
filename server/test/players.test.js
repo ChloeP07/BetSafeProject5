@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createStore, placePick, advanceDemo, resetDemo, snapshot } from '../src/store.js';
+import { createStore, placePick, advanceDemo, resetDemo, snapshot, syncNfl } from '../src/store.js';
 import { signIn, playerView, allViews, playerIdFor } from '../src/players.js';
 
 test('signing in creates a player with their own coins', () => {
@@ -92,4 +92,32 @@ test('every view lists the demo player first', () => {
   assert.equal(views.length, 2);
   assert.equal(views[0], store);
   assert.equal(playerIdFor('Big Ben'), 'big-ben');
+});
+
+test('a live result settles every player who picked it', () => {
+  const store = createStore();
+  signIn(store, 'Serene');
+  const game = { id: 'feed-1', source: 'espn', league: 'nfl', status: 'final',
+    home: 'Home', away: 'Away', homeScore: 10, awayScore: 3 };
+  const pick = (id, team) => ({ id, gameId: 'feed-1', team, stake: 50, status: 'pending', payout: 0 });
+  store.picks.push(pick('d1', 'Away'));
+  playerView(store, 'serene').picks.push(pick('s1', 'Home'));
+  syncNfl(store, { configured: true, stale: false, fetchedAt: new Date().toISOString(), games: [game] },
+    allViews(store));
+  assert.equal(store.picks[0].status, 'lost');
+  const serene = playerView(store, 'serene');
+  assert.equal(serene.picks[0].status, 'won');
+  assert.equal(serene.account.coins, 1100);
+  assert.equal(serene.collection[0].name, 'Game Day');
+});
+
+test("a game another player picked is kept after it leaves the feed", () => {
+  const store = createStore();
+  signIn(store, 'Serene');
+  const fresh = { configured: true, stale: false, fetchedAt: new Date().toISOString() };
+  const game = { id: 'feed-9', source: 'espn', status: 'scheduled', home: 'H', away: 'A' };
+  syncNfl(store, { ...fresh, games: [game] }, allViews(store));
+  playerView(store, 'serene').picks.push({ id: 's9', gameId: 'feed-9', team: 'H', stake: 50, status: 'pending', payout: 0 });
+  syncNfl(store, { ...fresh, games: [] }, allViews(store));
+  assert.ok(store.games.some((item) => item.id === 'feed-9'));
 });
