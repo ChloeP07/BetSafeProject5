@@ -5,13 +5,14 @@ import '../models/demo_state.dart';
 import '../services/betsafe_api.dart';
 import '../theme.dart';
 import '../widgets/coins.dart';
+import '../widgets/count_chip.dart';
 import '../widgets/motion.dart';
 import '../widgets/shared.dart';
 import '../widgets/sports_ui.dart';
 import 'game_screen.dart';
 
 enum _PickFilter {
-  all('All picks'),
+  all('All'),
   pending('Pending'),
   won('Won'),
   lost('Lost'),
@@ -42,64 +43,25 @@ class _PicksScreenState extends State<PicksScreen> {
     final text = Theme.of(context).textTheme;
     return PageBody(
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                'My picks',
-                style: text.headlineLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-            if (state.picks.isNotEmpty)
-              PopupMenuButton<_PickFilter>(
-                tooltip: filter == _PickFilter.all
-                    ? 'Filter picks by outcome'
-                    : 'Pick outcome: ${filter.label}',
-                icon: Icon(
-                  filter == _PickFilter.all
-                      ? Icons.filter_list
-                      : Icons.filter_alt,
-                ),
-                initialValue: filter,
-                onSelected: (value) => setState(() => filter = value),
-                itemBuilder: (_) => [
-                  for (final option in _PickFilter.values)
-                    CheckedPopupMenuItem(
-                      value: option,
-                      checked: filter == option,
-                      child: Text(option.label),
-                    ),
-                ],
-              ),
-          ],
+        Text(
+          'My picks',
+          style: text.headlineLarge?.copyWith(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 20),
+        // The outcome chips double as the filter, so there is no separate
+        // filter menu.
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
-            StatusPill(
-              '${state.picks.where((p) => p.status == 'pending').length} pending',
-              background: BetSafeColors.yellow,
-              color: BetSafeColors.onAccent,
-            ),
-            StatusPill(
-              '${state.picks.where((p) => p.status == 'won').length} won',
-              background: BetSafeColors.soft,
-              color: BetSafeColors.ink,
-            ),
-            StatusPill(
-              '${state.picks.where((p) => p.status == 'lost').length} lost',
-              background: BetSafeColors.loss,
-              color: BetSafeColors.lossInk,
-            ),
-            StatusPill(
-              '${state.picks.where((p) => p.status == 'refunded').length} refunded',
-              background: BetSafeColors.soft,
-              color: BetSafeColors.ink,
-            ),
+            for (final option in _PickFilter.values)
+              CountChip(
+                name: option.label,
+                count: state.picks.where(option.matches).length,
+                noun: 'pick',
+                selected: filter == option,
+                onSelected: () => setState(() => filter = option),
+              ),
           ],
         ),
         if (state.picks.isEmpty)
