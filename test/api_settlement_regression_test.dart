@@ -15,7 +15,9 @@ BetSafeApi makeApi(Future<http.Response> Function(http.Request) handler) {
 
 void main() {
   test('refresh loads server wallet', () async {
-    final api = makeApi((_) async => http.Response(jsonEncode(stateJson(coins: 1250)), 200));
+    final api = makeApi(
+      (_) async => http.Response(jsonEncode(stateJson(coins: 1250)), 200),
+    );
     expect(await api.refresh(), isTrue);
     expect(api.state?.coins, 1250);
   });
@@ -33,14 +35,20 @@ void main() {
     final api = makeApi((request) async {
       expect(request.method, 'POST');
       expect(request.url.path, '/api/picks');
-      expect(jsonDecode(request.body), {'gameId': 'demo-1', 'team': 'Buffalo Bills', 'stake': 50});
+      expect(jsonDecode(request.body), {
+        'gameId': 'demo-1',
+        'team': 'Buffalo Bills',
+        'stake': 50,
+      });
       return http.Response(jsonEncode(stateJson()), 200);
     });
     expect(await api.placePick('demo-1', 'Buffalo Bills', 50), isTrue);
   });
 
   test('server rejection preserves message', () async {
-    final api = makeApi((_) async => http.Response(jsonEncode({'error': 'Pick rejected'}), 400));
+    final api = makeApi(
+      (_) async => http.Response(jsonEncode({'error': 'Pick rejected'}), 400),
+    );
     expect(await api.refresh(), isFalse);
     expect(api.error, 'Pick rejected');
   });
@@ -48,7 +56,7 @@ void main() {
   test('missing server error uses fallback', () async {
     final api = makeApi((_) async => http.Response('{}', 500));
     expect(await api.refresh(), isFalse);
-    expect(api.error, 'Request failed. Please try again.');
+    expect(api.error, ApiMessages.serverProblem(500));
   });
 
   test('invalid JSON releases busy state', () async {
@@ -62,12 +70,16 @@ void main() {
     final api = makeApi((_) async => throw http.ClientException('offline'));
     expect(await api.refresh(), isFalse);
     expect(api.busy, isFalse);
-    expect(api.error, contains('Cannot reach'));
+    expect(api.error, ApiMessages.offline);
   });
 
   test('failed refresh preserves last balance', () async {
     var fail = false;
-    final api = makeApi((_) async => fail ? http.Response('{}', 500) : http.Response(jsonEncode(stateJson(coins: 900)), 200));
+    final api = makeApi(
+      (_) async => fail
+          ? http.Response('{}', 500)
+          : http.Response(jsonEncode(stateJson(coins: 900)), 200),
+    );
     expect(await api.refresh(), isTrue);
     fail = true;
     expect(await api.refresh(), isFalse);
@@ -76,7 +88,11 @@ void main() {
 
   test('successful retry clears error', () async {
     var fail = true;
-    final api = makeApi((_) async => fail ? http.Response('{}', 500) : http.Response(jsonEncode(stateJson()), 200));
+    final api = makeApi(
+      (_) async => fail
+          ? http.Response('{}', 500)
+          : http.Response(jsonEncode(stateJson()), 200),
+    );
     expect(await api.refresh(), isFalse);
     fail = false;
     expect(await api.refresh(), isTrue);
@@ -87,11 +103,15 @@ void main() {
     final api = makeApi((request) async {
       expect(request.method, 'POST');
       expect(request.url.path, '/api/demo/games/demo-1/advance');
-      return http.Response(jsonEncode(stateJson(coins: 1100, picks: [pickJson(status: 'won', payout: 200)])), 200);
+      return http.Response(
+        jsonEncode(
+          stateJson(coins: 1100, picks: [pickJson(status: 'won', payout: 200)]),
+        ),
+        200,
+      );
     });
     expect(await api.advance('demo-1'), isTrue);
     expect(api.state?.coins, 1100);
     expect(api.state?.picks.single.status, 'won');
   });
-
 }

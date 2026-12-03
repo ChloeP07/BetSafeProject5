@@ -8,9 +8,9 @@ import '../services/betsafe_api.dart';
 import '../widgets/game_skeleton.dart';
 import '../widgets/glass.dart';
 import '../widgets/shared.dart';
+import 'collection_screen.dart';
 import 'games_screen.dart';
 import 'picks_screen.dart';
-import 'collection_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, this.api});
@@ -25,15 +25,21 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Timer? refreshTimer;
   void startRefreshTimer() {
     refreshTimer?.cancel();
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    if (lifecycle != null && lifecycle != AppLifecycleState.resumed) return;
     refreshTimer = Timer.periodic(const Duration(seconds: 60), (_) {
-      if (api.state?.nfl.configured ?? false) api.refresh();
+      // Recover from an offline launch even before a first state is available.
+      if (api.state == null || api.state!.nfl.configured) {
+        unawaited(api.refresh());
+      }
     });
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      api.refresh();
+      // Not awaited on purpose: the screen updates when the reply arrives.
+      unawaited(api.refresh());
       startRefreshTimer();
     } else {
       refreshTimer?.cancel();
@@ -44,7 +50,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     api = widget.api ?? BetSafeApi();
-    api.refresh();
+    unawaited(api.refresh());
     WidgetsBinding.instance.addObserver(this);
     startRefreshTimer();
   }

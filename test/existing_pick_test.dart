@@ -19,7 +19,7 @@ void main() {
     final json = stateJson();
     final api = await pumpPick(tester, json);
     expect(find.byType(PickScreen), findsOneWidget);
-    json['picks'] = [pickJson(gameId: 'demo-1', team: 'Kansas City Chiefs')];
+    json['picks'] = [pickJson(team: 'Kansas City Chiefs')];
     await api.refresh();
     await tester.pumpAndSettle();
     expect(find.byType(PickScreen), findsNothing);
@@ -32,13 +32,13 @@ void main() {
   ) async {
     final json = stateJson();
     final api = await pumpPick(tester, json);
-    json['picks'] = [pickJson(gameId: 'demo-1')];
+    json['picks'] = [pickJson()];
     await api.refresh();
     await tester.pumpAndSettle();
     await goBack(tester);
     expect(find.byType(GameScreen), findsNothing);
     expect(find.byType(PickScreen), findsNothing);
-    expect(find.text('More this week'), findsOneWidget);
+    expect(find.text('All games'), findsOneWidget);
   });
 
   testWidgets('locking in opens the game view exactly once', (tester) async {
@@ -64,7 +64,7 @@ void main() {
     expect(find.text('Your pick: Buffalo Bills'), findsOneWidget);
     // One Back reaches the list. A second game view would still be in the way.
     await goBack(tester);
-    expect(find.text('More this week'), findsOneWidget);
+    expect(find.text('All games'), findsOneWidget);
     expect(find.byType(GameScreen), findsNothing);
   });
 

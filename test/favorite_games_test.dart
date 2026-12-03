@@ -1,0 +1,174 @@
+import 'dart:convert';
+
+import 'package:betsafeproject5/models/favorite_team.dart';
+import 'package:betsafeproject5/screens/games_screen.dart';
+import 'package:betsafeproject5/services/betsafe_api.dart';
+import 'package:betsafeproject5/services/favorite_teams_store.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+import 'support/fixtures.dart';
+
+class FilterStore implements FavoriteTeamsStore {
+  List<FavoriteTeam> teams = [];
+  bool fail = false;
+  @override
+  Future<List<FavoriteTeam>> load() async {
+    if (fail) throw StateError('Unavailable');
+    return List.of(teams);
+  }
+
+  @override
+  Future<List<FavoriteTeam>> add(FavoriteTeam team) async =>
+      teams = [...teams, team];
+  @override
+  Future<List<FavoriteTeam>> remove(FavoriteTeam team) async =>
+      teams = teams.where((t) => t != team).toList();
+}
+
+Future<void> setup(WidgetTester tester, FilterStore store) async {
+  final api = BetSafeApi(
+    client: MockClient(
+      (_) async => http.Response(
+        jsonEncode(
+          stateJson(
+            games: [
+              demoGameJson(),
+              demoGameJson(
+                id: 'demo-2',
+                away: 'Dallas Cowboys',
+                home: 'Philadelphia Eagles',
+              ),
+            ],
+          ),
+        ),
+        200,
+      ),
+    ),
+  );
+  addTearDown(api.dispose);
+  addTearDown(() => tester.pumpWidget(const SizedBox.shrink()));
+  await api.refresh();
+  await tester.pumpWidget(
+    ForuiTestApp(
+      home: Scaffold(
+        body: GamesScreen(api: api, favoritesStore: store),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('favorite filter matches either side and can restore all games', (
+    tester,
+  ) async {
+    final store = FilterStore()
+      ..teams = [
+        FavoriteTeam(league: 'nfl', teamId: 'buf', name: 'Buffalo Bills'),
+      ];
+    await setup(tester, store);
+    await tester.tap(find.text('My teams'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 game'), findsOneWidget);
+    expect(find.text('Bills'), findsOneWidget);
+    expect(find.text('Cowboys'), findsNothing);
+    await tester.tap(find.text('All games'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 games'), findsOneWidget);
+  });
+  testWidgets('empty favorites explain how to get back to all games', (
+    tester,
+  ) async {
+    await setup(tester, FilterStore());
+    await tester.tap(find.text('My teams'));
+    await tester.pumpAndSettle();
+    expect(find.text('No saved teams yet'), findsOneWidget);
+    await tester.ensureVisible(find.text('All games'));
+    await tester.tap(find.text('All games'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 games'), findsOneWidget);
+  });
+  testWidgets('storage failures leave the full game list available for retry', (
+    tester,
+  ) async {
+    final store = FilterStore()..fail = true;
+    await setup(tester, store);
+    await tester.tap(find.text('My teams'));
+    await tester.pumpAndSettle();
+    expect(find.text('Couldn’t load favorites. Try again.'), findsOneWidget);
+    expect(find.text('2 games'), findsOneWidget);
+    expect(
+      tester
+          .widget<SegmentedButton<bool>>(find.byType(SegmentedButton<bool>))
+          .selected,
+      {false},
+    );
+    store.fail = false;
+    await tester.tap(find.text('My teams'));
+    await tester.pumpAndSettle();
+    expect(find.text('No saved teams yet'), findsOneWidget);
+  });
+  testWidgets('removing a team updates the active filter when returning', (
+    tester,
+  ) async {
+    final store = FilterStore()
+      ..teams = [
+        FavoriteTeam(league: 'nfl', teamId: 'buf', name: 'Buffalo Bills'),
+      ];
+    await setup(tester, store);
+    await tester.tap(find.text('My teams'));
+    await tester.pumpAndSettle();
+    await openFavorites(tester);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Buffalo');
+    await tester.pumpAndSettle();
+    final remove = find.byTooltip('Remove Buffalo Bills from favorites');
+    await tester.ensureVisible(remove);
+    await tester.tap(remove);
+    await tester.pumpAndSettle();
+    Navigator.of(tester.element(find.text('Your teams'))).pop();
+    await tester.pumpAndSettle();
+    expect(store.teams, isEmpty);
+    expect(find.text('No saved teams yet'), findsOneWidget);
+  });
+
+  testWidgets(
+    'failed reload preserves the active filter and permits recovery',
+    (tester) async {
+      final store = FilterStore()
+        ..teams = [
+          FavoriteTeam(league: 'nfl', teamId: 'buf', name: 'Buffalo Bills'),
+        ];
+      await setup(tester, store);
+      await tester.tap(find.text('My teams'));
+      await tester.pumpAndSettle();
+      await openFavorites(tester);
+      await tester.pumpAndSettle();
+      store.fail = true;
+      Navigator.of(tester.element(find.text('Your teams'))).pop();
+      await tester.pumpAndSettle();
+      expect(find.text('Couldn’t load favorites. Try again.'), findsOneWidget);
+      expect(find.text('Bills'), findsOneWidget);
+      expect(find.text('Cowboys'), findsNothing);
+      expect(
+        tester
+            .widget<SegmentedButton<bool>>(find.byType(SegmentedButton<bool>))
+            .selected,
+        {true},
+      );
+      store.fail = false;
+      store.teams = [];
+      await openFavorites(tester);
+      await tester.pumpAndSettle();
+      Navigator.of(tester.element(find.text('Your teams'))).pop();
+      await tester.pumpAndSettle();
+      expect(find.text('No saved teams yet'), findsOneWidget);
+      await tester.tap(find.text('All games'));
+      await tester.pumpAndSettle();
+      expect(find.text('2 games'), findsOneWidget);
+    },
+  );
+}

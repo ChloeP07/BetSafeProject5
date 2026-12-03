@@ -21,16 +21,29 @@ Map<String, dynamic> nflGameJson({
   DateTime? kickoff,
   int? awayScore,
   int? homeScore,
+  String? league,
+  String? clock,
 }) => {
   'id': id,
   'source': 'balldontlie',
+  'league': ?league,
+  'clock': ?clock,
   'away': away,
   'home': home,
   'status': status,
   'label': 'NFL · $status',
-  'kickoff': (kickoff ?? DateTime.now().add(const Duration(days: 2)))
-      .toUtc()
-      .toIso8601String(),
+  'kickoff':
+      (kickoff ??
+              DateTime(
+                DateTime.now().year,
+                DateTime.now().month,
+                DateTime.now().day,
+                23,
+                59,
+                59,
+              ))
+          .toUtc()
+          .toIso8601String(),
   'awayScore': awayScore,
   'homeScore': homeScore,
 };
@@ -43,8 +56,10 @@ Map<String, dynamic> demoGameJson({
   String status = 'scheduled',
   int awayScore = 0,
   int homeScore = 0,
+  String? league,
 }) => {
   'id': id,
+  'league': ?league,
   'away': away,
   'home': home,
   'status': status,
@@ -212,3 +227,31 @@ String searchText(WidgetTester tester) =>
 Finder clearSearchButton() => find.byWidgetPredicate(
   (widget) => widget is Icon && widget.semanticLabel == 'Clear',
 );
+
+/// The simplified league selector replaces the former horizontal chips.
+Future<void> selectLeague(WidgetTester tester, String label) async {
+  await tester.tap(find.byType(DropdownButtonFormField<String>));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(label).last);
+  await tester.pumpAndSettle();
+}
+
+Future<void> revealTeamSearch(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Search teams'));
+  await tester.pumpAndSettle();
+}
+
+Future<void> openFavorites(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Profile menu'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Favorite teams'));
+  await tester.pumpAndSettle();
+}
+
+Future<void> expectDailyRemaining(WidgetTester tester, int coins) async {
+  await tester.tap(find.byTooltip('Profile menu'));
+  await tester.pumpAndSettle();
+  expect(find.text('$coins coins left to stake today'), findsOneWidget);
+  await tester.tapAt(Offset.zero);
+  await tester.pumpAndSettle();
+}

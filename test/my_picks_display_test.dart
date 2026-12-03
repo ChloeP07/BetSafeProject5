@@ -10,12 +10,39 @@ Future<void> pumpPicks(WidgetTester tester, List<String> statuses) async {
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
   final json = stateJson(
-    games: [for (final (i, status) in statuses.indexed) demoGameJson(id: 'demo-$i', status: status == 'pending' ? 'scheduled' : 'final', awayScore: 14, homeScore: status == 'refunded' ? 14 : status == 'lost' ? 7 : 21)],
-    picks: [for (final (i, status) in statuses.indexed) pickJson(gameId: 'demo-$i', status: status, payout: status == 'won' ? 200 : status == 'refunded' ? 100 : 0)],
+    games: [
+      for (final (i, status) in statuses.indexed)
+        demoGameJson(
+          id: 'demo-$i',
+          status: status == 'pending' ? 'scheduled' : 'final',
+          awayScore: 14,
+          homeScore: status == 'refunded'
+              ? 14
+              : status == 'lost'
+              ? 7
+              : 21,
+        ),
+    ],
+    picks: [
+      for (final (i, status) in statuses.indexed)
+        pickJson(
+          gameId: 'demo-$i',
+          status: status,
+          payout: status == 'won'
+              ? 200
+              : status == 'refunded'
+              ? 100
+              : 0,
+        ),
+    ],
   );
   final api = apiWith(json)..state = demoState(json);
   addTearDown(api.dispose);
-  await tester.pumpWidget(ForuiTestApp(home: Scaffold(body: PicksScreen(api: api))));
+  await tester.pumpWidget(
+    ForuiTestApp(
+      home: Scaffold(body: PicksScreen(api: api)),
+    ),
+  );
   await tester.pumpAndSettle();
 }
 
@@ -68,11 +95,12 @@ void main() {
     expect(find.text('No picks yet'), findsNothing);
   });
 
-  testWidgets('mixed results count pending and wins separately', (tester) async {
+  testWidgets('mixed results count pending and wins separately', (
+    tester,
+  ) async {
     await pumpPicks(tester, ['pending', 'won', 'lost', 'refunded']);
     expect(find.text('1 pending'), findsOneWidget);
     expect(find.text('1 won'), findsOneWidget);
     expect(find.text('View pick'), findsNWidgets(4));
   });
-
 }

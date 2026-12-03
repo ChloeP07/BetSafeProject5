@@ -22,20 +22,44 @@ Snapshot:
 }
 ```
 
-A pick has `id`, `gameId`, `team`, `stake`, `status` (`pending`, `won`, `lost`) and `payout`. Payout is total coins returned, including stake. A collectible has `id`, `team`, `name`, `position`, `rarity`, `pickId`.
+A pick has `id`, `gameId`, `team`, `stake`, `status` (`pending`, `won`, `lost`, `refunded`) and `payout`. Payout is total coins returned, including stake. A collectible has `id`, `team`, `name`, `position`, `rarity`, `pickId`.
 
 Pick validation: existing scheduled game, matching team, integer stake 50/100/250, one pick per game, enough balance, at most 500 coins staked per UTC day. Stake is debited immediately. Server-owned demo payout is 2× on wins; no client-supplied multiplier or payout is accepted. Home team wins fixtures; each final is settled once. Demo controls can be disabled using `DEMO_CONTROLS=false`.
 
 Errors: JSON `{ "error": "Readable message" }`. 400 invalid input, 404 missing route/game, 409 duplicate/closed operation, 500 unexpected failure. Flutter displays server messages and allows recovery. GET state is the refresh operation.
 
-## Real NFL provider handoff
+## Live sports integration
 
-Real schedules/scores are connected when BALLDONTLIE_API_KEY is configured. Start with the BALLDONTLIE free NFL Games endpoint; see NFL_DATA.md for current provider research and ownership. TheSportsDB live scores require a paid tier. Free API availability does not imply free live scores: check the provider's current documentation, quotas and terms before choosing. Keep provider keys in `server/.env`; never embed private keys in Flutter. Normalize provider records into the agreed game model, add actual kickoff timestamps and close picks at kickoff on the server. Preserve stable IDs and separate real games from demo fixtures. A tie/cancellation should refund the stake under an agreed server rule. Never route real games through demo advancement.
+`SCORES_PROVIDER=espn` (default) uses the current ESPN scoreboard integration. Supported league IDs are `nfl`, `nba`, `nhl`, `mlb`, `ncaaf` (FBS football), `ncaam`, and `ncaaw` (Division I basketball). The alternative `balldontlie` provider is NFL-only and requires `BALLDONTLIE_API_KEY` in `server/.env`. `off` disables real feeds. Do not put private provider keys in Flutter.
 
-Provider documentation: https://www.thesportsdb.com/documentation
+GET `/api/state` returns mode `mixed` when a feed is configured. The legacy `nfl` metadata property now covers all configured leagues: `{configured, source, leagues?, fetchedAt, stale, error, refreshSeconds}`. This name is retained for compatibility.
 
-## NFL integration fields
+### Game fields
 
-GET `/api/state` can return mode `mixed` and an `nfl` object: `{configured, source, fetchedAt, stale, error, refreshSeconds}`. `games` contains the demo fixtures and real games. Real games use IDs `bdl-<id>`, `source: "balldontlie"`, an ISO `kickoff`, nullable integer scores and lifecycle statuses scheduled/live/final/postponed/canceled/delayed/suspended/abandoned/unknown. Fixtures without a source field are simulations. Use source to separate them; never infer source from team names.
+- `id`: stable provider-qualified game ID: `espn-<league>-<eventId>`, `bdl-<id>`, or a demo fixture ID.
+- `source`: `espn` or `balldontlie` for connected games. Fixtures omit it; Flutter maps omission to `simulation`. In Flutter, only `source == simulation` identifies a demo.
+- `league`: one of the IDs above; older NFL records without it default to NFL in Flutter.
+- `home`, `away`, `homeAbbreviation`, `awayAbbreviation`: team display names and codes.
+- `homeTeamId`, `awayTeamId`: provider team IDs when supplied; league qualification is required. Existing NFL favorites retain abbreviation-based IDs for compatibility.
+- `homeLogoUrl`, `awayLogoUrl`: optional logo URLs; the UI falls back when missing or unavailable.
+- `homeColor`, `awayColor`, `homeAltColor`, `awayAltColor`: optional hex team colors from the multisport feed.
+- `kickoff`: ISO timestamp for real games. The UI converts it to local time; picks close at kickoff on the server.
+- `homeScore`, `awayScore`: nullable nonnegative integer scores. Missing scores are not zero.
+- `status`: scheduled/live/final/postponed/canceled/delayed/suspended/abandoned/unknown.
+- `clock`: optional provider display text for live multisport games, including quarters, halves, overtime, or baseball innings.
+- `statusDetail`: optional BALLDONTLIE status description. Flutter extracts recognizable NFL timing when present; missing timing falls back to an in-progress label.
+- `label`: display context, including explicit simulation labels for demos.
 
-Real picks use the existing POST `/api/picks`. The server refreshes the shared cache before validation, requires a fresh result and a future kickoff, and settles final games/refunds in the same in-memory account. Pick status can also be `refunded`, with payout equal to the original stake. Real games are rejected by the demo advance route. Refreshes return cached data during provider failures with `nfl.stale=true` and a readable sanitized error. No fake scores are substituted.
+Clocks are provider snapshots, not locally decremented countdowns. Final games do not display leftover live timing. Team logos, source details, and display text never determine pick validation or payouts.
+
+### Refresh and settlement
+
+Real picks use POST `/api/picks`. The server refreshes its shared cache before validating a real pick, requires fresh scores and a future kickoff, and applies once-only final settlement or tie/cancellation refunds in the shared in-memory account. Pick status may also be `refunded`, with payout equal to the original stake. Real games are rejected by the demo-advance route.
+
+Feed refreshes reuse per-day caches; recent/live days refresh about once a minute and farther schedule days about every 15 minutes. Failures retain available cached records and set `nfl.stale`/`nfl.error`. Client request failures likewise retain the last successfully loaded state. No fake real scores are substituted.
+
+### Local favorites
+
+Favorites are not API/account records. `FavoriteTeamsStore` saves them through device preferences under `betsafe.favorite_teams.v1`. Identity is `league:teamId`; display-name changes do not create duplicates. They survive an app restart on that installation but do not sync to other phones. Removing a favorite does not cancel a pick or alter coins.
+
+See [Current handoff](CURRENT_HANDOFF.md) for current UI navigation, startup, verification, and known limits.

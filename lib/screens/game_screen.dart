@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 
+import '../models/game_time.dart';
 import '../services/betsafe_api.dart';
 import '../theme.dart';
 import '../widgets/motion.dart';
@@ -17,20 +18,36 @@ class GameScreen extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: api,
     builder: (context, _) {
-      final game = api.state?.gameById(gameId);
+      final state = api.state;
+      final game = state?.gameById(gameId);
       if (game == null) {
         return DetailPage(
           title: 'Game details',
           children: [
-            const Text('Game details unavailable.'),
+            const EmptyMessage(
+              title: 'Game unavailable',
+              message: 'This game is no longer in the current schedule. Your saved picks are still in My picks.',
+              icon: Icons.event_busy_outlined,
+            ),
+            if (api.error != null)
+              ServerError(
+                message: api.error!,
+                onRetry: api.busy ? null : api.refresh,
+              ),
             FButton(
-              onPress: api.busy ? null : () => api.refresh(),
-              child: const ButtonLabel('Refresh scores'),
+              onPress: api.busy ? null : api.refresh,
+              child: ButtonLabel(
+                api.busy ? 'Checking scores…' : 'Refresh scores',
+              ),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Back to games'),
             ),
           ],
         );
       }
-      final pick = api.state!.pickFor(gameId);
+      final pick = state!.pickFor(gameId);
       final text = Theme.of(context).textTheme;
       final feedNotice = api.state!.nfl.description;
 
@@ -49,7 +66,9 @@ class GameScreen extends StatelessWidget {
               game.homeScore != null &&
               game.awayScore != null &&
               game.homeScore != game.awayScore)
-            Text('Winner: ${game.homeScore! > game.awayScore! ? game.home : game.away}'),
+            Text(
+              'Winner: ${game.homeScore! > game.awayScore! ? game.home : game.away}',
+            ),
           if (game.status == 'final' &&
               (game.homeScore == null || game.awayScore == null))
             const Text('Final score unavailable'),
@@ -117,9 +136,17 @@ class GameScreen extends StatelessWidget {
                       style: const TextStyle(color: BetSafeColors.muted),
                     ),
 
-                    if (finalGame && pick.status == 'pending')
-                      const Text('Awaiting settlement'),
-                    if (pick.status != 'pending') ...[
+                    if (finalGame && pick.status == 'pending') ...[
+                      const SizedBox(height: 24),
+                      const Text(
+                        'Result pending',
+                        style: TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'The game has ended. Your coins will update when your pick is settled.',
+                      ),
+                    ] else if (finalGame) ...[
                       const SizedBox(height: 24),
                       Text(
                         pick.status == 'refunded'
@@ -151,7 +178,7 @@ class GameScreen extends StatelessWidget {
           if (api.error != null)
             ServerError(
               message: api.error!,
-              onRetry: api.busy ? null : () => api.refresh(),
+              onRetry: api.busy ? null : api.refresh,
             ),
 
           const SizedBox(height: 24),
@@ -173,6 +200,13 @@ class GameScreen extends StatelessWidget {
           ],
 
           if (!game.isSimulation) ...[
+            if (api.state!.nfl.fetchedAt case final fetchedAt?) ...[
+              Text(
+                updatedAgo(fetchedAt).replaceFirst('Updated', 'Last checked'),
+                style: text.bodySmall?.copyWith(color: BetSafeColors.muted),
+              ),
+              const SizedBox(height: 12),
+            ],
             if (feedNotice != null) ...[
               Text(feedNotice, style: text.bodySmall),
               const SizedBox(height: 12),
@@ -180,8 +214,10 @@ class GameScreen extends StatelessWidget {
             FButton(
               variant: .outline,
               size: .lg,
-              onPress: api.busy ? null : () => api.refresh(),
-              child: const ButtonLabel('Refresh scores'),
+              onPress: api.busy ? null : api.refresh,
+              child: ButtonLabel(
+                api.busy ? 'Checking scores…' : 'Refresh scores',
+              ),
             ),
             const SizedBox(height: 16),
           ],
@@ -189,7 +225,7 @@ class GameScreen extends StatelessWidget {
           if (finalGame && pick?.status == 'pending' && game.isSimulation)
             FButton(
               variant: .outline,
-              onPress: api.busy ? null : () => api.refresh(),
+              onPress: api.busy ? null : api.refresh,
               child: const ButtonLabel('Refresh settlement'),
             ),
           if (finalGame)

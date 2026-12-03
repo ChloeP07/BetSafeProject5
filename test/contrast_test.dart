@@ -120,18 +120,18 @@ void main() {
     expectReadable(tester, limitUsed, BetSafeColors.glass);
   });
 
-  testWidgets('the stale NFL notice is readable', (tester) async {
+  testWidgets('the stale live scores notice is readable', (tester) async {
     await pumpPick(
       tester,
       stateJson(nfl: {...nflOk(), 'stale': true}, games: [nflGameJson()]),
     );
     expectReadable(
       tester,
-      'The NFL data may be out of date, so NFL picks are paused until a '
-      'refresh works.',
+      'The live scores may be out of date, so picks on real games are paused '
+      'until a refresh works.',
       BetSafeColors.glass,
     );
-    expectReadable(tester, 'Refresh NFL data', BetSafeColors.glass);
+    expectReadable(tester, 'Refresh live scores', BetSafeColors.glass);
   });
 
   testWidgets('the confirmation sheet is readable', (tester) async {

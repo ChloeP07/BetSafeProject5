@@ -128,7 +128,7 @@ class GlassPanel extends StatelessWidget {
     }
     // A solid panel with a bright edge instead of see-through glass.
     if (MediaQuery.highContrastOf(context)) {
-      return Container(
+      return DecoratedBox(
         decoration: BoxDecoration(
           color: dark ? BetSafeColors.ink : BetSafeColors.paper,
           borderRadius: borderRadius,
@@ -230,7 +230,7 @@ class _TabButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? BetSafeColors.onAccent : Colors.white;
+    final color = selected ? BetSafeColors.yellow : Colors.white;
     final still = !Motion.on(context);
     Widget badge = _CountBadge(count: tab.badge);
     if (!still) {
@@ -259,7 +259,7 @@ class _TabButton extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 52),
           padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 4),
           decoration: BoxDecoration(
-            color: selected ? BetSafeColors.yellow : Colors.transparent,
+            color: Colors.transparent,
             borderRadius: BorderRadius.circular(16),
           ),
           // No alignment here: it would stretch the tab to the full height.

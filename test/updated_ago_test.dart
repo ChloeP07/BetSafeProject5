@@ -19,6 +19,14 @@ void main() {
     test('a phone clock behind the server reads as just now', () {
       expect(ago(const Duration(minutes: -3)), 'Updated just now');
     });
+
+    test('old cached data uses days at the full-day boundary', () {
+      expect(ago(const Duration(hours: 23, minutes: 59)), 'Updated 23 hr ago');
+      expect(ago(const Duration(hours: 24)), 'Updated 1 day ago');
+      expect(ago(const Duration(hours: 47, minutes: 59)), 'Updated 1 day ago');
+      expect(ago(const Duration(hours: 48)), 'Updated 2 days ago');
+      expect(ago(const Duration(days: 14)), 'Updated 14 days ago');
+    });
   });
 
   group('NFL list', () {
@@ -51,6 +59,24 @@ void main() {
         ),
       );
       expect(find.text('Updated 12 min ago'), findsOneWidget);
+    });
+
+    testWidgets('old cache remains visible with a stale feed warning', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        stateJson(
+          nfl: {...fetched(const Duration(days: 2)), 'stale': true},
+          games: [nflGameJson()],
+        ),
+      );
+      expect(find.text('Updated 2 days ago'), findsOneWidget);
+      expect(
+        find.text('Scores may be out of date. Try refreshing.'),
+        findsOneWidget,
+      );
+      expect(gameCard(), findsOneWidget);
     });
 
     testWidgets('stays away when nothing has been fetched', (tester) async {

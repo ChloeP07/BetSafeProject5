@@ -52,7 +52,6 @@ abstract final class BetSafeColors {
 ThemeData betSafeTheme() {
   final scheme = ColorScheme.fromSeed(
     seedColor: BetSafeColors.copper,
-    brightness: Brightness.light,
     primary: BetSafeColors.yellow,
     onPrimary: BetSafeColors.onAccent,
     secondary: BetSafeColors.sand,

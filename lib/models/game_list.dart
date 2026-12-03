@@ -53,10 +53,11 @@ String gameSummary(Iterable<Game> games, Iterable<Pick> picks) {
 
 /// The status filter chips above the list.
 enum GameFilter {
-  all('All'),
-  open('Open'),
+  all('Any status'),
+  open('Open for picks'),
   live('Live'),
-  finished('Final');
+  waiting('Waiting for update'),
+  finished('Finished');
 
   const GameFilter(this.label);
   final String label;
@@ -65,21 +66,24 @@ enum GameFilter {
     GameFilter.all => true,
     GameFilter.open => game.tone == GameTone.open,
     GameFilter.live => game.tone == GameTone.live,
+    GameFilter.waiting => game.tone == GameTone.waiting,
     GameFilter.finished => game.tone == GameTone.finished,
   };
 }
 
-/// True when either team's name or abbreviation contains [query]. A blank
-/// query matches every game.
+/// Match all entered words against one team's name or codes, in any order.
+/// Blank queries match every game.
 bool matchesTeamSearch(Game game, String query) {
   final needle = query.trim().toLowerCase();
   if (needle.isEmpty) return true;
+  final words = needle.split(RegExp(r'\s+'));
   return [
-    game.away,
-    game.home,
-    teamCode(game.away),
-    teamCode(game.home),
-  ].any((value) => value.toLowerCase().contains(needle));
+    [game.away, game.awayAbbreviation, teamCode(game.away)],
+    [game.home, game.homeAbbreviation, teamCode(game.home)],
+  ].any((team) {
+    final terms = team.map((value) => value.toLowerCase()).toList();
+    return words.every((word) => terms.any((term) => term.contains(word)));
+  });
 }
 
 class GameSection {

@@ -6,8 +6,8 @@ import 'package:http/http.dart' as http;
 import 'support/fixtures.dart';
 
 const warning =
-    'The NFL data may be out of date, so NFL picks are paused until a refresh '
-    'works.';
+    'The live scores may be out of date, so picks on real games are paused '
+    'until a refresh works.';
 
 Map<String, dynamic> staleNfl() => {...nflOk(), 'stale': true};
 
@@ -20,11 +20,11 @@ Future<void> chooseBills(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('stale NFL data warns and blocks the pick', (tester) async {
+  testWidgets('stale live scores warn and block the pick', (tester) async {
     await pumpPick(tester, stateJson(nfl: staleNfl(), games: [nflGameJson()]));
     await chooseBills(tester);
     expect(find.text(warning), findsOneWidget);
-    expect(find.text('Refresh the NFL data to continue.'), findsOneWidget);
+    expect(find.text('Refresh the live scores to continue.'), findsOneWidget);
     expect(lockIn(tester).onPress, isNull);
   });
 
@@ -50,16 +50,18 @@ void main() {
     await chooseBills(tester);
     json['nfl'] = nflOk();
     final before = requests.length;
-    await tester.tap(find.text('Refresh NFL data'));
+    await tester.tap(find.text('Refresh live scores'));
     await tester.pumpAndSettle();
     expect(requests.length, before + 1);
     expect(find.text(warning), findsNothing);
     expect(lockIn(tester).onPress, isNotNull);
   });
 
-  testWidgets('demo games are not held up by stale NFL data', (tester) async {
+  testWidgets('demo games are not held up by stale live scores', (
+    tester,
+  ) async {
     await pumpApp(tester, stateJson(nfl: staleNfl()));
-    await tester.tap(find.text('Demo'));
+    await selectLeague(tester, 'Demo games');
     await tester.pumpAndSettle();
     await openGame(tester);
     await tester.pumpAndSettle();

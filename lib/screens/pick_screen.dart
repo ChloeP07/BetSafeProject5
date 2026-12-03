@@ -82,7 +82,7 @@ class _PickScreenState extends State<PickScreen> {
   /// Selects a team. A second tap on the chosen team clears the choice.
   void _choose(String option) {
     final selecting = team != option;
-    if (selecting) HapticFeedback.selectionClick();
+    if (selecting) unawaited(HapticFeedback.selectionClick());
     _clearSubmissionError();
     setState(() => team = selecting ? option : null);
   }
@@ -128,7 +128,7 @@ class _PickScreenState extends State<PickScreen> {
         // At the bottom, so it never covers the header's back button.
         alignment: FToastAlignment.bottomCenter,
         // project05's success check draws itself in.
-        icon: const GlassLottie('success', size: 24),
+        icon: const GlassLottie('success'),
         title: Text(pickLockedMessage(chosen, stake)),
       );
       _showGame();
@@ -149,21 +149,9 @@ class _PickScreenState extends State<PickScreen> {
       final state = api.state!;
       final game = state.gameById(widget.gameId);
       if (game == null) {
-        return DetailPage(
+        return const GameGonePage(
           title: 'Make your pick',
-          children: [
-            const EmptyMessage(
-              title: 'This game is no longer available',
-              message: 'It has dropped off the schedule, so there is nothing to pick here.',
-              icon: Icons.event_busy,
-            ),
-            FButton(
-              variant: .outline,
-              size: .lg,
-              onPress: () => Navigator.of(context).pop(),
-              child: const ButtonLabel('Back to games'),
-            ),
-          ],
+          message: 'It has dropped off the schedule, so there is nothing to pick here.',
         );
       }
       final text = Theme.of(context).textTheme;
@@ -399,7 +387,7 @@ class _PickScreenState extends State<PickScreen> {
           if (api.error != null)
             ServerError(
               message: friendlyPickError(api.error!),
-              onRetry: api.busy ? null : () => api.refresh(),
+              onRetry: api.busy ? null : api.refresh,
             ),
           const SizedBox(height: 24),
           // A light sweeps the button when it becomes ready to tap.
@@ -428,19 +416,19 @@ class _PickScreenState extends State<PickScreen> {
 class _SavingLabel extends StatelessWidget {
   const _SavingLabel();
   @override
-  Widget build(BuildContext context) => Flexible(
+  Widget build(BuildContext context) => const Flexible(
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const FCircularProgress(semanticsLabel: 'Saving'),
-        const SizedBox(width: 12),
-        const Flexible(child: Text('Saving pick…')),
+        FCircularProgress(semanticsLabel: 'Saving'),
+        SizedBox(width: 12),
+        Flexible(child: Text('Saving pick…')),
       ],
     ),
   );
 }
 
-/// Says that NFL picks wait for fresh data, and offers a refresh.
+/// Says that picks on real games wait for fresh data, and offers a refresh.
 class _StaleDataNotice extends StatelessWidget {
   const _StaleDataNotice({required this.onRefresh});
   final VoidCallback? onRefresh;
@@ -451,7 +439,7 @@ class _StaleDataNotice extends StatelessWidget {
       const FAlert(
         icon: Icon(Icons.cloud_off),
         title: Text(
-          'The NFL data may be out of date, so NFL picks are paused '
+          'The live scores may be out of date, so picks on real games are paused '
           'until a refresh works.',
         ),
       ),
@@ -460,7 +448,7 @@ class _StaleDataNotice extends StatelessWidget {
         variant: .outline,
         size: .lg,
         onPress: onRefresh,
-        child: const ButtonLabel('Refresh NFL data'),
+        child: const ButtonLabel('Refresh live scores'),
       ),
     ],
   );

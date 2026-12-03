@@ -16,10 +16,7 @@ Map<String, dynamic> busyState() => stateJson(
   coins: 120,
   dailyStaked: 400,
   games: [
-    nflGameJson(
-      id: 'bdl-1',
-      kickoff: DateTime.now().add(const Duration(hours: 3)),
-    ),
+    nflGameJson(kickoff: DateTime.now().add(const Duration(hours: 3))),
     nflGameJson(
       id: 'bdl-2',
       away: 'Jacksonville Jaguars',
@@ -96,17 +93,16 @@ Future<void> tapVisible(
 void main() {
   testWidgets('Games fits at 2× text with 48-pixel targets', (tester) async {
     await pumpLargeText(tester);
-    final finished = find.textContaining('Show 1 game');
-    await tapVisible(tester, finished, find.byType(Scrollable).first);
-    await tester.pumpAndSettle();
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, 10000));
-    await tester.pumpAndSettle();
     await checkWholePage(tester, find.byType(Scrollable).first);
   });
 
   testWidgets('Pick fits at 2× text with 48-pixel targets', (tester) async {
     await pumpLargeText(tester);
-    await tapVisible(tester, gameCard().first, find.byType(Scrollable).first);
+    await tapVisible(
+      tester,
+      gameCard(away: 'Kansas City Chiefs', home: 'Buffalo Bills'),
+      find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     final page = find.byType(Scrollable).last;
     await tapVisible(
@@ -122,7 +118,11 @@ void main() {
 
   testWidgets('the confirmation sheet fits at 2× text', (tester) async {
     await pumpLargeText(tester);
-    await tapVisible(tester, gameCard().first, find.byType(Scrollable).first);
+    await tapVisible(
+      tester,
+      gameCard(away: 'Kansas City Chiefs', home: 'Buffalo Bills'),
+      find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     final page = find.byType(Scrollable).last;
     await tapVisible(

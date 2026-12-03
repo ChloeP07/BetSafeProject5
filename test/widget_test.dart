@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:betsafeproject5/main.dart';
 import 'package:betsafeproject5/models/demo_state.dart';
-import 'package:betsafeproject5/widgets/sports_ui.dart';
 import 'package:betsafeproject5/services/betsafe_api.dart';
+import 'package:betsafeproject5/widgets/sports_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
@@ -23,8 +23,8 @@ Map<String, dynamic> fixture() => {
       'awayScore': 0,
     },
   ],
-  'picks': [],
-  'collection': [],
+  'picks': <Map<String, dynamic>>[],
+  'collection': <Map<String, dynamic>>[],
 };
 
 void main() {
@@ -135,11 +135,11 @@ void main() {
     await tester.pumpWidget(BetSafeApp(api: api));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.text('More this week'),
+      find.text('All games'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('More this week'), findsOneWidget);
+    expect(find.text('All games'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
   testWidgets(

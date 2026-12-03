@@ -10,7 +10,9 @@ void main() {
   });
 
   test('winning pick preserves payout', () {
-    final state = demoState(stateJson(picks: [pickJson(status: 'won', payout: 200)]));
+    final state = demoState(
+      stateJson(picks: [pickJson(status: 'won', payout: 200)]),
+    );
     expect(state.picks.single.status, 'won');
     expect(state.picks.single.payout, 200);
   });
@@ -22,13 +24,22 @@ void main() {
   });
 
   test('refunded pick preserves returned stake', () {
-    final state = demoState(stateJson(picks: [pickJson(status: 'refunded', payout: 100)]));
+    final state = demoState(
+      stateJson(picks: [pickJson(status: 'refunded', payout: 100)]),
+    );
     expect(state.picks.single.status, 'refunded');
     expect(state.picks.single.payout, state.picks.single.stake);
   });
 
   test('pick lookup distinguishes games', () {
-    final state = demoState(stateJson(picks: [pickJson(gameId: 'demo-1'), pickJson(gameId: 'demo-2', team: 'Kansas City Chiefs')]));
+    final state = demoState(
+      stateJson(
+        picks: [
+          pickJson(),
+          pickJson(gameId: 'demo-2', team: 'Kansas City Chiefs'),
+        ],
+      ),
+    );
     expect(state.pickFor('demo-2')?.team, 'Kansas City Chiefs');
   });
 
@@ -44,7 +55,9 @@ void main() {
   });
 
   test('wallet reads settled server balance', () {
-    final state = demoState(stateJson(coins: 1100, picks: [pickJson(status: 'won', payout: 200)]));
+    final state = demoState(
+      stateJson(coins: 1100, picks: [pickJson(status: 'won', payout: 200)]),
+    );
     expect(state.coins, 1100);
   });
 
@@ -55,11 +68,12 @@ void main() {
 
   test('collection reads reward metadata', () {
     final json = stateJson();
-    json['collection'] = [{'team': 'Buffalo Bills', 'name': 'Bills reward', 'rarity': 'rare'}];
+    json['collection'] = [
+      {'team': 'Buffalo Bills', 'name': 'Bills reward', 'rarity': 'rare'},
+    ];
     final reward = demoState(json).collection.single;
     expect(reward.team, 'Buffalo Bills');
     expect(reward.name, 'Bills reward');
     expect(reward.rarity, 'rare');
   });
-
 }

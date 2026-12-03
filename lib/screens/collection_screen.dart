@@ -14,8 +14,8 @@ class CollectionScreen extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final state = api.state;
     if (state == null) {
-      return PageBody(
-        children: const [
+      return const PageBody(
+        children: [
           EmptyMessage(
             title: 'Collection unavailable',
             message: 'Return to this screen after your account loads.',
@@ -33,9 +33,13 @@ class CollectionScreen extends StatelessWidget {
         const SizedBox(height: 8),
         Text('${state.collection.length} cards earned'),
         if (state.collection.isNotEmpty)
-          Text('${state.collection.map((card) => card.team).toSet().length} unique teams'),
+          Text(
+            '${state.collection.map((card) => card.team).toSet().length} unique teams',
+          ),
         if (state.collection.isNotEmpty)
-          Text('${state.collection.map((card) => card.rarity).toSet().length} rarity types'),
+          Text(
+            '${state.collection.map((card) => card.rarity).toSet().length} rarity types',
+          ),
         const SizedBox(height: 24),
         if (state.collection.isEmpty)
           const EmptyMessage(

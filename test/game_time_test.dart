@@ -20,14 +20,14 @@ void main() {
         'Tomorrow · 12:05 AM',
       );
       expect(
-        friendlyKickoff(DateTime(2030, 1, 9, 12, 0), now: now),
+        friendlyKickoff(DateTime(2030, 1, 9, 12), now: now),
         'Yesterday · 12:00 PM',
       );
     });
 
     test('uses weekday and date further out', () {
       expect(
-        friendlyKickoff(DateTime(2030, 1, 13, 13, 0), now: now),
+        friendlyKickoff(DateTime(2030, 1, 13, 13), now: now),
         'Sun 1/13 · 1:00 PM',
       );
     });
@@ -35,8 +35,8 @@ void main() {
     test('rolls over a month end correctly', () {
       expect(
         friendlyKickoff(
-          DateTime(2030, 2, 1, 8, 0),
-          now: DateTime(2030, 1, 31, 23, 0),
+          DateTime(2030, 2, 1, 8),
+          now: DateTime(2030, 1, 31, 23),
         ),
         'Tomorrow · 8:00 AM',
       );

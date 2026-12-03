@@ -63,3 +63,11 @@ test('past kickoff or stale provider state rejects real picks', () => {
   assert.throws(() => placePick(store, { gameId: game.id, team: game.home, stake: 100 }));
   assert.equal(store.account.coins, 1000);
 });
+
+test('provider timing detail survives normalization without changing lifecycle', () => {
+  const live = normalizeGame({ ...raw, status_state: 'in_progress', status: '8:42 - 2nd' });
+  assert.equal(live.status, 'live');
+  assert.equal(live.statusDetail, '8:42 - 2nd');
+  assert.equal(normalizeGame(raw).statusDetail, null);
+  assert.equal(normalizeGame({ ...raw, status: { invalid: true } }).statusDetail, null);
+});

@@ -94,7 +94,7 @@ void main() {
       await tester.tap(find.text('Back to games'));
       await tester.pumpAndSettle();
       expect(find.byType(PickScreen), findsNothing);
-      expect(find.text('More this week'), findsOneWidget);
+      expect(find.text('All games'), findsOneWidget);
     });
 
     testWidgets('an open game shows no notice', (tester) async {

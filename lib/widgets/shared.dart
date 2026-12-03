@@ -6,14 +6,16 @@ import 'glass.dart';
 import 'motion.dart';
 
 class PageBody extends StatelessWidget {
-  const PageBody({super.key, required this.children});
+  const PageBody({super.key, required this.children, this.physics});
   final List<Widget> children;
+  final ScrollPhysics? physics;
   @override
   Widget build(BuildContext context) => Align(
     alignment: Alignment.topCenter,
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 640),
       child: ListView(
+        physics: physics,
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
         children: children,
       ),
@@ -127,5 +129,30 @@ class ServerError extends StatelessWidget {
         ),
       ],
     ),
+  );
+}
+
+/// A pushed page for a game that is no longer in the server's data, for
+/// example after the NFL feed's date window moved past it. It says so and
+/// offers a way back, instead of failing to draw the page.
+class GameGonePage extends StatelessWidget {
+  const GameGonePage({super.key, required this.title, required this.message});
+  final String title, message;
+  @override
+  Widget build(BuildContext context) => DetailPage(
+    title: title,
+    children: [
+      EmptyMessage(
+        title: 'This game is no longer available',
+        message: message,
+        icon: Icons.event_busy,
+      ),
+      FButton(
+        variant: .outline,
+        size: .lg,
+        onPress: () => Navigator.of(context).pop(),
+        child: const ButtonLabel('Back to games'),
+      ),
+    ],
   );
 }

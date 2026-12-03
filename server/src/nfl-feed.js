@@ -14,6 +14,7 @@ export function normalizeGame(raw) {
     id: `bdl-${raw.id}`, source: 'balldontlie', home: raw.home_team.full_name, away: raw.visitor_team.full_name,
     homeAbbreviation: raw.home_team.abbreviation ?? '', awayAbbreviation: raw.visitor_team.abbreviation ?? '',
     status, kickoff: new Date(kickoff).toISOString(),
+    statusDetail: typeof raw.status === 'string' ? raw.status.trim().slice(0, 120) : null,
     label: status === 'scheduled' ? 'NFL · scheduled' : `NFL · ${status}`,
     homeScore: score(raw.home_team_score), awayScore: score(raw.visitor_team_score),
   };
