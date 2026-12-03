@@ -50,10 +50,10 @@ void main() {
       }
     }
 
-    Future<void> tap(Finder finder, {int pause = 700}) async {
+    Future<void> tap(Finder finder, {int pause = 500}) async {
       await waitFor(finder);
       await tester.ensureVisible(finder.first);
-      await wait(250);
+      await wait(150);
       await tester.tap(finder.first);
       await wait(pause);
     }
@@ -61,9 +61,9 @@ void main() {
     Future<void> type(String text) async {
       for (var i = 1; i <= text.length; i++) {
         await tester.enterText(find.byType(TextField), text.substring(0, i));
-        await wait(140);
+        await wait(100);
       }
-      await wait(400);
+      await wait(250);
     }
 
     var scene = 0;
@@ -104,7 +104,7 @@ void main() {
 
     // 1. Sign in with a name.
     beginScene();
-    await wait(1200);
+    await wait(600);
     await type('Serene');
     await tap(find.text('Start playing'));
     await waitFor(find.byTooltip('Profile menu'));
@@ -112,24 +112,24 @@ void main() {
 
     // 2. The Games screen.
     beginScene();
-    await wait(1500);
-    await tap(find.byTooltip('Profile menu'), pause: 1400);
+    await wait(1000);
+    await tap(find.byTooltip('Profile menu'), pause: 900);
     await finishScene();
 
     // 3. Make a pick on a demo game.
     beginScene();
-    await tap(find.widgetWithText(ListTile, 'Demo games'), pause: 1200);
-    await tap(gameCard('Kansas City Chiefs', 'Buffalo Bills'), pause: 1200);
-    await tap(find.widgetWithText(TeamOptionCard, 'Buffalo Bills'), pause: 1000);
-    await tap(find.text('100 coins'), pause: 900);
-    await tap(find.text('Lock in pick'), pause: 1200);
-    await tap(find.text('Confirm pick'), pause: 1000);
+    await tap(find.widgetWithText(ListTile, 'Demo games'), pause: 700);
+    await tap(gameCard('Kansas City Chiefs', 'Buffalo Bills'), pause: 800);
+    await tap(find.widgetWithText(TeamOptionCard, 'Buffalo Bills'), pause: 700);
+    await tap(find.text('100 coins'), pause: 600);
+    await tap(find.text('Lock in pick'), pause: 800);
+    await tap(find.text('Confirm pick'), pause: 700);
     await waitFor(find.text('Start simulation'));
     await finishScene();
 
     // 4. The simulation plays out.
     beginScene();
-    await tap(find.text('Start simulation'), pause: 1500);
+    await tap(find.text('Start simulation'), pause: 900);
     await waitFor(find.text('Finish simulation'));
     await finishScene();
 
@@ -141,9 +141,9 @@ void main() {
 
     // 6. Three taps open the pack.
     beginScene();
-    await wait(600);
+    await wait(300);
     for (var i = 0; i < 3; i++) {
-      await tap(find.text('BetSafe'), pause: 800);
+      await tap(find.text('BetSafe'), pause: 550);
     }
     await waitFor(find.text('Nice!'));
     await finishScene();
@@ -151,20 +151,20 @@ void main() {
 
     // 7. The card is in the Collection.
     beginScene();
-    await tap(find.text('Done'), pause: 800);
-    await tap(find.text('Collection'), pause: 1200);
+    await tap(find.text('Done'), pause: 500);
+    await tap(find.text('Collection'), pause: 900);
     await waitFor(find.byType(CollectibleCard));
     await finishScene();
 
     // 8. Offer a trade to Chloe.
     beginScene();
-    await tap(find.widgetWithText(FilledButton, 'Trade'), pause: 1000);
-    await tap(find.widgetWithText(ChoiceChip, 'Chloe'), pause: 900);
-    await tap(pickableCards.first, pause: 800);
+    await tap(find.widgetWithText(FilledButton, 'Trade'), pause: 700);
+    await tap(find.widgetWithText(ChoiceChip, 'Chloe'), pause: 600);
+    await tap(pickableCards.first, pause: 500);
     await waitFor(pickableCards.at(1));
     await tester.ensureVisible(pickableCards.last);
-    await tap(pickableCards.last, pause: 800);
-    await tap(find.text('Send offer'), pause: 1500);
+    await tap(pickableCards.last, pause: 500);
+    await tap(find.text('Send offer'), pause: 1000);
     await finishScene();
 
     // Switch to Chloe, who has the offer waiting.
@@ -183,10 +183,10 @@ void main() {
 
     // 9. Chloe accepts, and the cards change hands.
     beginScene();
-    await wait(1500);
-    await tap(find.text('Accept'), pause: 1500);
+    await wait(700);
+    await tap(find.text('Accept'), pause: 1100);
     back();
-    await wait(1000);
+    await wait(700);
     await finishScene();
 
     // 10. Closing shot.
