@@ -173,29 +173,65 @@ class _RarityFilter extends StatelessWidget {
     int count(CardRarity rarity) => collection
         .where((card) => CardRarity.from(card.rarity) == rarity)
         .length;
-    Widget chip(String label, {required bool selected, CardRarity? rarity}) =>
-        ChoiceChip(
-          label: Text(label),
-          selected: selected,
-          onSelected: (_) => onSelected(rarity),
-          showCheckmark: false,
-          selectedColor: BetSafeColors.yellow,
-          backgroundColor: BetSafeColors.soft,
-          side: BorderSide.none,
-          labelStyle: const TextStyle(
-            color: BetSafeColors.ink,
-            fontWeight: FontWeight.w700,
+    // The count sits in its own badge beside the name, so "Rare 1" reads
+    // as a label and a number rather than one run of text.
+    Widget chip(
+      String name,
+      int total, {
+      required bool selected,
+      CardRarity? rarity,
+    }) => ChoiceChip(
+      label: Semantics(
+        label: '$name, $total ${total == 1 ? 'card' : 'cards'}',
+        child: ExcludeSemantics(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(name),
+              const SizedBox(width: 8),
+              Container(
+                key: ValueKey('count-$name'),
+                constraints: const BoxConstraints(minWidth: 24),
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                decoration: BoxDecoration(
+                  color: selected ? BetSafeColors.ink : Colors.white,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  '$total',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    color: selected ? Colors.white : BetSafeColors.ink,
+                  ),
+                ),
+              ),
+            ],
           ),
-          materialTapTargetSize: MaterialTapTargetSize.padded,
-        );
+        ),
+      ),
+      selected: selected,
+      onSelected: (_) => onSelected(rarity),
+      showCheckmark: false,
+      selectedColor: BetSafeColors.yellow,
+      backgroundColor: BetSafeColors.soft,
+      side: BorderSide.none,
+      labelStyle: const TextStyle(
+        color: BetSafeColors.ink,
+        fontWeight: FontWeight.w700,
+      ),
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+    );
     return Wrap(
       spacing: 8,
       runSpacing: 8,
       children: [
-        chip('All · ${collection.length}', selected: shown == null),
+        chip('All', collection.length, selected: shown == null),
         for (final rarity in CardRarity.values.reversed)
           chip(
-            '${rarity.label} · ${count(rarity)}',
+            rarity.label,
+            count(rarity),
             selected: shown == rarity,
             rarity: rarity,
           ),
