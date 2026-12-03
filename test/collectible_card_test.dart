@@ -48,12 +48,12 @@ void main() {
 
   testWidgets('marks duplicates as tradeable', (tester) async {
     await _show(tester, const CollectibleCard(card: _streak, copies: 3));
-    expect(find.text('×3 · tradeable'), findsOneWidget);
+    expect(find.text('Tradeable ×3'), findsOneWidget);
   });
 
   testWidgets('a single card has no tradeable tag', (tester) async {
     await _show(tester, const CollectibleCard(card: _streak));
-    expect(find.textContaining('tradeable'), findsNothing);
+    expect(find.textContaining(RegExp('tradeable', caseSensitive: false)), findsNothing);
   });
 
   testWidgets('an older card without a number or note still draws', (

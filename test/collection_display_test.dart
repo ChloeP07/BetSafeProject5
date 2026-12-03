@@ -124,7 +124,7 @@ void main() {
     ]);
     expect(find.text('3 cards earned'), findsOneWidget);
     expect(find.byType(CollectibleCard), findsNWidgets(2));
-    expect(find.text('×2 · tradeable'), findsOneWidget);
+    expect(find.text('Tradeable ×2'), findsOneWidget);
   });
 
   test('stacks list the newest card first', () {
