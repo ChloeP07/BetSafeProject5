@@ -141,3 +141,144 @@ class CoinCountUp extends StatelessWidget {
     );
   }
 }
+
+/// Gold coins that fall once across the area it covers, to celebrate a win.
+/// Purely decorative: it ignores taps, is hidden from screen readers, and
+/// draws nothing when the phone asks for reduced motion.
+class CoinShower extends StatefulWidget {
+  const CoinShower({
+    super.key,
+    this.coins = 18,
+    this.duration = const Duration(milliseconds: 1800),
+  });
+
+  final int coins;
+  final Duration duration;
+
+  @override
+  State<CoinShower> createState() => _CoinShowerState();
+}
+
+class _CoinShowerState extends State<CoinShower>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: widget.duration,
+  );
+  late final List<_FallingCoin> _drops = [
+    // A fixed pattern rather than random numbers, so every win looks the
+    // same and tests stay repeatable.
+    for (var i = 0; i < widget.coins; i++)
+      _FallingCoin(
+        x: ((i * 37) % 100) / 100,
+        delay: ((i * 53) % 40) / 100,
+        size: 14 + (i * 7) % 12,
+        spin: i.isEven ? 1 : -1,
+      ),
+  ];
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_started && Motion.on(context)) {
+      _started = true;
+      _controller.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!Motion.on(context)) return const SizedBox.shrink();
+    return IgnorePointer(
+      child: ExcludeSemantics(
+        child: CustomPaint(
+          painter: _CoinShowerPainter(_controller, _drops),
+          size: Size.infinite,
+        ),
+      ),
+    );
+  }
+}
+
+class _FallingCoin {
+  const _FallingCoin({
+    required this.x,
+    required this.delay,
+    required this.size,
+    required this.spin,
+  });
+
+  /// Across the width, from 0 to 1.
+  final double x;
+
+  /// When it starts falling, as a share of the whole shower.
+  final double delay;
+  final double size;
+  final int spin;
+}
+
+class _CoinShowerPainter extends CustomPainter {
+  _CoinShowerPainter(this.progress, this.drops) : super(repaint: progress);
+  final Animation<double> progress;
+  final List<_FallingCoin> drops;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (final drop in drops) {
+      final t = ((progress.value - drop.delay) / (1 - drop.delay)).clamp(
+        0.0,
+        1.0,
+      );
+      if (t == 0 || t == 1) continue;
+      final fall = Curves.easeIn.transform(t);
+      final center = Offset(
+        drop.x * size.width,
+        -drop.size + fall * (size.height + drop.size * 2),
+      );
+      // Fade out over the last part of the fall.
+      final alpha = t < .8 ? 1.0 : (1 - t) / .2;
+      // Squashing the width makes the coin look like it is turning.
+      final turn = (0.35 + 0.65 * ((t * 6 * drop.spin) % 1 - .5).abs() * 2)
+          .clamp(.2, 1.0);
+      canvas
+        ..save()
+        ..translate(center.dx, center.dy)
+        ..scale(turn, 1);
+      final radius = drop.size / 2;
+      canvas
+        ..drawCircle(
+          Offset.zero,
+          radius,
+          Paint()..color = BetSafeColors.yellow.withValues(alpha: alpha),
+        )
+        ..drawCircle(
+          Offset.zero,
+          radius,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = radius * .18
+            ..color = const Color(0xFFB9772F).withValues(alpha: alpha),
+        )
+        ..drawCircle(
+          Offset.zero,
+          radius * .5,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = radius * .12
+            ..color = const Color(0xFFFFF1B8).withValues(alpha: alpha * .8),
+        )
+        ..restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CoinShowerPainter oldDelegate) =>
+      oldDelegate.drops != drops;
+}
