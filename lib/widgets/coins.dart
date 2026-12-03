@@ -227,8 +227,8 @@ class CoinCountUp extends StatelessWidget {
 class CoinShower extends StatefulWidget {
   const CoinShower({
     super.key,
-    this.coins = 18,
-    this.duration = const Duration(milliseconds: 1800),
+    this.coins = 36,
+    this.duration = const Duration(milliseconds: 2600),
   });
 
   final int coins;
@@ -250,8 +250,8 @@ class _CoinShowerState extends State<CoinShower>
     for (var i = 0; i < widget.coins; i++)
       _FallingCoin(
         x: ((i * 37) % 100) / 100,
-        delay: ((i * 53) % 40) / 100,
-        size: 14 + (i * 7) % 12,
+        delay: ((i * 53) % 45) / 100,
+        size: (24 + (i * 7) % 24).toDouble(),
         spin: i.isEven ? 1 : -1,
       ),
   ];
@@ -330,30 +330,8 @@ class _CoinShowerPainter extends CustomPainter {
         ..save()
         ..translate(center.dx, center.dy)
         ..scale(turn, 1);
-      final radius = drop.size / 2;
-      canvas
-        ..drawCircle(
-          Offset.zero,
-          radius,
-          Paint()..color = BetSafeColors.yellow.withValues(alpha: alpha),
-        )
-        ..drawCircle(
-          Offset.zero,
-          radius,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = radius * .18
-            ..color = const Color(0xFFB9772F).withValues(alpha: alpha),
-        )
-        ..drawCircle(
-          Offset.zero,
-          radius * .5,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = radius * .12
-            ..color = const Color(0xFFFFF1B8).withValues(alpha: alpha * .8),
-        )
-        ..restore();
+      paintCoin(canvas, Offset.zero, drop.size / 2, opacity: alpha);
+      canvas.restore();
     }
   }
 
