@@ -119,4 +119,15 @@ void main() {
     addTearDown(api.dispose);
     expect(await api.refresh(), isTrue);
   });
+
+  test('authenticated requests accept JSON', () async {
+    final (api, requests) = _api(stateJson(), playerId: 'chloe');
+    addTearDown(api.dispose);
+    await api.refresh();
+    await api.placePick('demo-1', 'Buffalo Bills', 50);
+    for (final request in requests) {
+      expect(request.headers['Accept'], 'application/json');
+      expect(request.headers['X-Player-Id'], 'chloe');
+    }
+  });
 }
