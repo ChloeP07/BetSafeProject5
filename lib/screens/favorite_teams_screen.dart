@@ -171,15 +171,21 @@ class _FavoriteTeamsScreenState extends State<FavoriteTeamsScreen> {
             spacing: 12,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              DropdownButton<League>(
-                value: selectedLeague,
-                hint: const Text('All leagues'),
-                onChanged: (value) => setState(() => selectedLeague = value),
-                items: [
-                  const DropdownMenuItem(child: Text('All leagues')),
-                  for (final league in League.values)
-                    DropdownMenuItem(value: league, child: Text(league.label)),
-                ],
+              Semantics(
+                label: 'Filter by league',
+                child: DropdownButton<League>(
+                  value: selectedLeague,
+                  hint: const Text('All leagues'),
+                  onChanged: (value) => setState(() => selectedLeague = value),
+                  items: [
+                    const DropdownMenuItem(child: Text('All leagues')),
+                    for (final league in League.values)
+                      DropdownMenuItem(
+                        value: league,
+                        child: Text(league.label),
+                      ),
+                  ],
+                ),
               ),
               FilterChip(
                 label: const Text('Saved only'),
