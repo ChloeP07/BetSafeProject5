@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'demo_state.dart';
+
 /// The four card rarities, from most to least common. Each one has its own
 /// frame so a card's rarity shows at a glance.
 enum CardRarity {
@@ -82,4 +84,20 @@ enum CardRarity {
     return values.where((rarity) => rarity.name == key).firstOrNull ??
         starter;
   }
+}
+
+/// The rarest card the pick with [pickId] earned, or null when it earned
+/// none (or the server sent no ids). A win can earn several cards at once,
+/// such as Game Day and Hot Streak; the rarest is the one to show off.
+Collectible? rarestCardFor(List<Collectible> collection, String pickId) {
+  if (pickId.isEmpty) return null;
+  Collectible? best;
+  for (final card in collection.where((card) => card.pickId == pickId)) {
+    if (best == null ||
+        CardRarity.from(card.rarity).index >
+            CardRarity.from(best.rarity).index) {
+      best = card;
+    }
+  }
+  return best;
 }
