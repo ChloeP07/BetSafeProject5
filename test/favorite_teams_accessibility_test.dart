@@ -67,4 +67,15 @@ void main() {
       findsWidgets,
     );
   });
+
+  testWidgets('league filter has a spoken label', (tester) async {
+    await _open(tester);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Semantics && widget.properties.label == 'Filter by league',
+      ),
+      findsOneWidget,
+    );
+  });
 }
