@@ -7,7 +7,7 @@ const finish = (store, gameId) => { advanceDemo(store, gameId); advanceDemo(stor
 test('summary is empty before any picks', () => {
   assert.deepEqual(summarizePicks(createStore()), {
     total: 0, pending: 0, won: 0, lost: 0, refunded: 0, winRate: null, net: 0,
-    currentStreak: 0, bestStreak: 0,
+    currentStreak: 0, bestStreak: 0, winsToNextStreakCard: 3,
   });
 });
 
@@ -59,4 +59,12 @@ test('refunds and pending picks do not break a streak', () => {
   const { currentStreak, bestStreak } = summarizePicks(store);
   assert.equal(currentStreak, 2);
   assert.equal(bestStreak, 2);
+});
+
+test('summary counts down the wins needed for the next streak card', () => {
+  const store = createStore();
+  store.picks.push(settled('won'), settled('won'));
+  assert.equal(summarizePicks(store).winsToNextStreakCard, 1);
+  store.picks.push(settled('won'));
+  assert.equal(summarizePicks(store).winsToNextStreakCard, 3);
 });
