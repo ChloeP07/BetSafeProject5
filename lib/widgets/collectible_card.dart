@@ -140,27 +140,37 @@ class CollectibleCard extends StatelessWidget {
                             style: heavy(14, look.color),
                           ),
                         ),
-                        const Spacer(),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            if (number != null)
-                              _Tag(
-                                number,
-                                scale: s,
-                                color: const Color(0x8C140C08),
-                                ink: Colors.white,
-                              ),
-                            if (copies > 1) ...[
-                              SizedBox(height: 4 * s),
-                              _Tag(
-                                '×$copies · tradeable',
-                                scale: s,
-                                color: const Color(0xFFF7C948),
-                                ink: const Color(0xFF302016),
-                              ),
+                        SizedBox(width: 8 * s),
+                        // Shrinks the tags rather than running past the
+                        // card's edge on a narrow card or at large text.
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              if (number != null)
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: _Tag(
+                                    number,
+                                    scale: s,
+                                    color: const Color(0x8C140C08),
+                                    ink: Colors.white,
+                                  ),
+                                ),
+                              if (copies > 1) ...[
+                                SizedBox(height: 4 * s),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: _Tag(
+                                    '×$copies · tradeable',
+                                    scale: s,
+                                    color: const Color(0xFFF7C948),
+                                    ink: const Color(0xFF302016),
+                                  ),
+                                ),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
                       ],
                     ),
