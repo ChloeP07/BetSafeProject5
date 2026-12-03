@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { fail } from './errors.js';
 
 // A demo game, one per sport, so the full pick flow can be tried at any time.
 // Team colors are plain facts used for the app's own badges.
@@ -38,7 +39,7 @@ export function createStore() {
 }
 
 function requireCondition(condition, message, status = 400) {
-  if (!condition) throw Object.assign(new Error(message), { status });
+  if (!condition) fail(message, status);
 }
 
 export function snapshot(store) {

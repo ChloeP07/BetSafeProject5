@@ -1,11 +1,8 @@
+import { fail } from './errors.js';
 import { createStore, isFeedGame } from './store.js';
 
 /** The player everyone shares when they have not signed in with a name. */
 export const DEMO_PLAYER = 'demo';
-
-function fail(message, status = 400) {
-  throw Object.assign(new Error(message), { status });
-}
 
 /** A player's id from their name: lower case, spaces as dashes. */
 export const playerIdFor = (name) => name.trim().toLowerCase().replace(/\s+/g, '-');

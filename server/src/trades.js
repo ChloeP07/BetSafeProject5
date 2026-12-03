@@ -1,9 +1,6 @@
 import { randomUUID } from 'node:crypto';
+import { fail } from './errors.js';
 import { DEMO_PLAYER, playerView } from './players.js';
-
-function fail(message, status = 400) {
-  throw Object.assign(new Error(message), { status });
-}
 
 const ownedCard = (view, cardId) => view.collection.find((card) => card.id === cardId);
 
