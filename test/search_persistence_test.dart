@@ -52,4 +52,31 @@ void main() {
     expect(_searchText(tester), 'LSU');
     expect(find.text('No demo games match your search'), findsOneWidget);
   });
+
+  testWidgets('leaving the Games tab and coming back keeps the team search', (
+    tester,
+  ) async {
+    await _searchLsu(tester);
+    await tester.tap(find.text('My picks'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Games'));
+    await tester.pumpAndSettle();
+    expect(find.byType(FTextField), findsOneWidget);
+    expect(_searchText(tester), 'LSU');
+    expect(gameCard(), findsOneWidget);
+    expect(find.text('Duke Blue Devils'), findsNothing);
+  });
+
+  testWidgets('clearing the search shows every team again', (tester) async {
+    await _searchLsu(tester);
+    expect(gameCard(), findsOneWidget);
+    await tester.tap(find.byTooltip('Close search'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('My picks'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Games'));
+    await tester.pumpAndSettle();
+    expect(find.byType(FTextField), findsNothing);
+    expect(gameCard(), findsNWidgets(2));
+  });
 }
