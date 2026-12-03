@@ -68,6 +68,43 @@ Future<void> setup(WidgetTester tester, FilterStore store) async {
 }
 
 void main() {
+  for (final fails in [false, true]) {
+    testWidgets(
+      'leaving Games during favorite filtering is safe with failure=$fails',
+      (tester) async {
+        final gate = Completer<void>();
+        final store = FilterStore()
+          ..loadGate = gate
+          ..fail = fails
+          ..teams = [
+            FavoriteTeam(league: 'nfl', teamId: 'buf', name: 'Buffalo Bills'),
+          ];
+        await setup(tester, store);
+        await tester.tap(find.text('My teams'));
+        await tester.pump();
+        expect(find.byType(LinearProgressIndicator), findsOneWidget);
+        await tester.pumpWidget(const SizedBox.shrink());
+        gate.complete();
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.text('Couldn’t load favorites. Try again.'), findsNothing);
+        expect(store.teams.single.id, 'nfl:buf');
+        expect(store.loadCalls, 1);
+        store.fail = false;
+        await setup(tester, store);
+        expect(find.text('2 games'), findsOneWidget);
+        await tester.tap(find.text('My teams'));
+        await tester.pumpAndSettle();
+        expect(find.text('1 game'), findsOneWidget);
+        expect(find.text('Bills'), findsOneWidget);
+        expect(find.text('Cowboys'), findsNothing);
+        expect(store.loadCalls, 2);
+        expect(find.byType(LinearProgressIndicator), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
   testWidgets(
     'team search and favorites remain independent when clearing filters',
     (tester) async {
