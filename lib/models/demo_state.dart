@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'game_time.dart';
 import 'leagues.dart';
 import 'team_looks.dart';
+import 'trading.dart';
 
 class Game {
   const Game({
@@ -165,6 +166,13 @@ class DemoState {
           .toList(),
       collection = (json['collection'] as List<dynamic>)
           .map((item) => Collectible.fromJson(item as Map<String, dynamic>))
+          .toList(),
+      playerId = json['playerId'] as String? ?? 'demo',
+      traders = (json['traders'] as List<dynamic>? ?? [])
+          .map((item) => Trader.fromJson(item as Map<String, dynamic>))
+          .toList(),
+      trades = (json['trades'] as List<dynamic>? ?? [])
+          .map((item) => TradeOffer.fromJson(item as Map<String, dynamic>))
           .toList() {
     // Lets a badge be drawn from a team's name alone.
     games.forEach(TeamLooks.remember);
@@ -175,6 +183,16 @@ class DemoState {
   final List<Game> games;
   final List<Pick> picks;
   final List<Collectible> collection;
+
+  /// Who this state belongs to; "demo" for the shared demo player.
+  final String playerId;
+
+  /// The other players, with the cards they could trade.
+  final List<Trader> traders;
+
+  /// Open trade offers this player made or was sent.
+  final List<TradeOffer> trades;
+
   Game? gameById(String id) {
     for (final game in games) {
       if (game.id == id) return game;
