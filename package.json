@@ -13,6 +13,7 @@
     "server": "npm --prefix server start",
     "server:dev": "npm --prefix server run dev",
     "android": "node scripts/android.mjs",
-    "test:server": "npm --prefix server test"
+    "test:server": "npm --prefix server test",
+    "test:app": "flutter test"
   }
 }
