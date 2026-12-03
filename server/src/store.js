@@ -83,6 +83,12 @@ export function resetDemo(store) {
   store.games = [...fresh.games, ...store.games.filter(isFeedGame)];
 }
 
+// Adds how many more wins in a row the player needs for the next streak card.
+function streakProgress(picks) {
+  const streaks = winStreaks(picks);
+  return { ...streaks, winsToNextStreakCard: STREAK_REWARD_EVERY - (streaks.currentStreak % STREAK_REWARD_EVERY) };
+}
+
 /** Wins in a row needed for each bonus streak card. */
 export const STREAK_REWARD_EVERY = 3;
 
@@ -167,7 +173,7 @@ export function summarizePicks(store) {
     ...counts,
     winRate: decided === 0 ? null : Math.round((counts.won / decided) * 100),
     net: returned - staked,
-    ...winStreaks(store.picks),
+    ...streakProgress(store.picks),
   };
 }
 
