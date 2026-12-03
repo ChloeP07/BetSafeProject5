@@ -72,6 +72,38 @@ export function placePick(store, { gameId, team, stake } = {}) {
   return pick;
 }
 
+// Starts the demo over for another run-through. Live feed games and the feed
+// status stay, but every pick, collectible and coin goes back to the start.
+export function resetDemo(store) {
+  const fresh = createStore();
+  store.account = fresh.account;
+  store.day = fresh.day;
+  store.picks = [];
+  store.collection = [];
+  store.games = [...fresh.games, ...store.games.filter(isFeedGame)];
+}
+
+// Adds how many more wins in a row the player needs for the next streak card.
+function streakProgress(picks) {
+  const streaks = winStreaks(picks);
+  return { ...streaks, winsToNextStreakCard: STREAK_REWARD_EVERY - (streaks.currentStreak % STREAK_REWARD_EVERY) };
+}
+
+/** Wins in a row needed for each bonus streak card. */
+export const STREAK_REWARD_EVERY = 3;
+
+// Every winning pick earns a Game Day card for the team that won. Each time the
+// current win streak reaches another multiple of STREAK_REWARD_EVERY, the
+// player also gets a rarer Hot Streak card, like a bonus for staying on a roll.
+function rewardWin(store, pick, team) {
+  store.collection.push({ id: randomUUID(), team, name: 'Game Day', position: 'Team collectible', rarity: 'Starter', pickId: pick.id });
+  const { currentStreak } = winStreaks(store.picks);
+  if (currentStreak > 0 && currentStreak % STREAK_REWARD_EVERY === 0) {
+    store.collection.push({ id: randomUUID(), team, name: 'Hot Streak', position: `${currentStreak} wins in a row`,
+      rarity: 'Rare', pickId: pick.id });
+  }
+}
+
 // Separate demo-only route drives a repeatable video; clients cannot choose a winner.
 export function advanceDemo(store, gameId) {
   const game = store.games.find((item) => item.id === gameId);
@@ -93,7 +125,7 @@ export function advanceDemo(store, gameId) {
       // Flat demo multiplier, not sportsbook odds. Return includes the original stake.
       pick.payout = pick.stake * 2;
       store.account.coins += pick.payout;
-      store.collection.push({ id: randomUUID(), team: game.home, name: 'Game Day', position: 'Team collectible', rarity: 'Starter', pickId: pick.id });
+      rewardWin(store, pick, game.home);
     }
   }
 }
@@ -118,8 +150,41 @@ export function syncNfl(store, feed) {
       pick.status = refund ? 'refunded' : pick.team === winner ? 'won' : 'lost';
       pick.payout = refund ? pick.stake : pick.status === 'won' ? pick.stake * 2 : 0;
       store.account.coins += pick.payout;
-      if (pick.status === 'won') store.collection.push({ id: randomUUID(), team: winner,
-        name: 'Game Day', position: 'Team collectible', rarity: 'Starter', pickId: pick.id });
+      if (pick.status === 'won') rewardWin(store, pick, winner);
     }
   }
+}
+
+// A read-only summary of the player's picks for a stats view. Coins counted
+// here are virtual demo coins only.
+export function summarizePicks(store) {
+  const counts = { pending: 0, won: 0, lost: 0, refunded: 0 };
+  let staked = 0;
+  let returned = 0;
+  for (const pick of store.picks) {
+    counts[pick.status] = (counts[pick.status] ?? 0) + 1;
+    if (pick.status === 'pending') continue;
+    staked += pick.stake;
+    returned += pick.payout;
+  }
+  const decided = counts.won + counts.lost;
+  return {
+    total: store.picks.length,
+    ...counts,
+    winRate: decided === 0 ? null : Math.round((counts.won / decided) * 100),
+    net: returned - staked,
+    ...streakProgress(store.picks),
+  };
+}
+
+// Streaks follow the order picks were made; refunds and pending picks neither
+// extend nor break a streak.
+function winStreaks(picks) {
+  let current = 0;
+  let best = 0;
+  for (const pick of picks) {
+    if (pick.status === 'won') best = Math.max(best, ++current);
+    else if (pick.status === 'lost') current = 0;
+  }
+  return { currentStreak: current, bestStreak: best };
 }

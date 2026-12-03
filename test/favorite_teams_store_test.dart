@@ -54,6 +54,67 @@ void main() {
     store = FavoriteTeamsStore(preferences: preferences);
   });
 
+  test('updating a name preserves badge details and fresh fields replace only themselves', () async {
+    await store.add(
+      FavoriteTeam(
+        league: 'ncaam',
+        teamId: '150',
+        name: 'Duke',
+        abbreviation: 'DUKE',
+        logoUrl: 'https://example.com/duke.png',
+      ),
+    );
+    await store.add(
+      FavoriteTeam(league: 'ncaam', teamId: '150', name: 'Duke Blue Devils'),
+    );
+    final renamed = (await FavoriteTeamsStore(
+      preferences: preferences,
+    ).load()).single;
+    expect(renamed.name, 'Duke Blue Devils');
+    expect(renamed.abbreviation, 'DUKE');
+    expect(renamed.logoUrl, 'https://example.com/duke.png');
+    await store.add(
+      FavoriteTeam(
+        league: 'ncaam',
+        teamId: '150',
+        name: renamed.name,
+        abbreviation: 'DUK',
+      ),
+    );
+    final newCode = (await store.load()).single;
+    expect(newCode.abbreviation, 'DUK');
+    expect(newCode.logoUrl, renamed.logoUrl);
+    await store.add(
+      FavoriteTeam(
+        league: 'ncaam',
+        teamId: '150',
+        name: renamed.name,
+        logoUrl: 'https://example.com/new-duke.png',
+      ),
+    );
+    final newLogo = (await store.load()).single;
+    expect(newLogo.abbreviation, 'DUK');
+    expect(newLogo.logoUrl, 'https://example.com/new-duke.png');
+    expect(newLogo.id, 'ncaam:150');
+  });
+
+  test('saved badge metadata survives reopening local preferences', () async {
+    final team = FavoriteTeam(
+      league: 'ncaam',
+      teamId: '150',
+      name: 'Duke Blue Devils',
+      abbreviation: 'DUKE',
+      logoUrl: 'https://example.com/duke.png',
+    );
+    await store.add(team);
+    final restored = (await FavoriteTeamsStore(
+      preferences: preferences,
+    ).load()).single;
+    expect(restored.abbreviation, 'DUKE');
+    expect(restored.logoUrl, 'https://example.com/duke.png');
+    expect(restored.id, 'ncaam:150');
+  });
+
   test('missing preferences give an empty immutable list', () async {
     final teams = await store.load();
     expect(teams, isEmpty);

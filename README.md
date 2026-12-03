@@ -10,6 +10,13 @@ Games → select a team and stake → submit to the Node server → start/finish
 
 See [Current handoff](docs/CURRENT_HANDOFF.md) for the latest navigation, startup commands, verified behavior, demo steps, and remaining release checks.
 
+### Streak cards and stats
+
+Every three wins in a row earns a bonus **Hot Streak** card (Rare) on top of the usual Game Day card. Refunds and pending picks don't break a streak; a loss does.
+
+- `GET /api/stats` returns pick counts (pending, won, lost, refunded), win rate, net virtual coins, current and best win streak, and `winsToNextStreakCard`.
+- `POST /api/demo/reset` starts the demo over (coins, picks, collection, demo games) without restarting the server. Live feed games stay. Like the other demo routes, it is off when `DEMO_CONTROLS=false`.
+
 ## Requirements
 
 - Flutter 3.47.1 / Dart 3.13.1 (matches the generated project)
@@ -89,10 +96,12 @@ Each teammate clones the repository, follows the startup steps, then works in a 
 Run from the repository root (no root npm dependencies are needed):
 
 ```sh
-npm run setup   # Flutter packages + server dependencies
-npm run server  # Start local Node server
-npm run check   # Flutter analysis/tests + server tests
-npm run devices # List Flutter devices
+npm run setup       # Flutter packages + server dependencies
+npm run server      # Start local Node server
+npm run check       # Flutter analysis/tests + server tests
+npm run test:app    # Flutter tests only
+npm run test:server # Server tests only
+npm run devices     # List Flutter devices
 ```
 
 Branch ownership and teammate onboarding: [docs/BRANCHES.md](docs/BRANCHES.md). Free NFL API research and handoff: [docs/NFL_DATA.md](docs/NFL_DATA.md).

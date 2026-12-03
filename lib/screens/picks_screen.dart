@@ -9,18 +9,70 @@ import '../widgets/shared.dart';
 import '../widgets/sports_ui.dart';
 import 'game_screen.dart';
 
-class PicksScreen extends StatelessWidget {
+enum _PickFilter {
+  all('All picks'),
+  pending('Pending'),
+  won('Won'),
+  lost('Lost'),
+  refunded('Refunded');
+
+  const _PickFilter(this.label);
+  final String label;
+
+  bool matches(Pick pick) => this == all || pick.status == name;
+}
+
+class PicksScreen extends StatefulWidget {
   const PicksScreen({super.key, required this.api});
   final BetSafeApi api;
+
+  @override
+  State<PicksScreen> createState() => _PicksScreenState();
+}
+
+class _PicksScreenState extends State<PicksScreen> {
+  _PickFilter filter = _PickFilter.all;
+
   @override
   Widget build(BuildContext context) {
+    final api = widget.api;
     final state = api.state!;
+    final visiblePicks = state.picks.reversed.where(filter.matches);
     final text = Theme.of(context).textTheme;
     return PageBody(
       children: [
-        Text(
-          'My picks',
-          style: text.headlineLarge?.copyWith(fontWeight: FontWeight.w800),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'My picks',
+                style: text.headlineLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            if (state.picks.isNotEmpty)
+              PopupMenuButton<_PickFilter>(
+                tooltip: filter == _PickFilter.all
+                    ? 'Filter picks by outcome'
+                    : 'Pick outcome: ${filter.label}',
+                icon: Icon(
+                  filter == _PickFilter.all
+                      ? Icons.filter_list
+                      : Icons.filter_alt,
+                ),
+                initialValue: filter,
+                onSelected: (value) => setState(() => filter = value),
+                itemBuilder: (_) => [
+                  for (final option in _PickFilter.values)
+                    CheckedPopupMenuItem(
+                      value: option,
+                      checked: filter == option,
+                      child: Text(option.label),
+                    ),
+                ],
+              ),
+          ],
         ),
         const SizedBox(height: 20),
         Wrap(
@@ -54,9 +106,20 @@ class PicksScreen extends StatelessWidget {
             title: 'No picks yet',
             message: 'Open Games and choose a team to make your first pick.',
             icon: Icons.bookmark_border,
+          )
+        else if (visiblePicks.isEmpty) ...[
+          const EmptyMessage(
+            title: 'No picks match this outcome',
+            message: 'Show all picks to return to your pick history.',
+            icon: Icons.filter_list,
           ),
+          TextButton(
+            onPressed: () => setState(() => filter = _PickFilter.all),
+            child: const Text('Show all picks'),
+          ),
+        ],
         const SizedBox(height: 20),
-        for (final (index, pick) in state.picks.reversed.indexed) ...[
+        for (final (index, pick) in visiblePicks.indexed) ...[
           Enter(
             key: ValueKey('pick-${pick.gameId}'),
             index: index,

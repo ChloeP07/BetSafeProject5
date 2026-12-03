@@ -113,7 +113,13 @@ class _FavoriteTeamsScreenState extends State<FavoriteTeamsScreen> {
     return DetailPage(
       title: 'Favorite teams',
       children: [
-        Text('Your teams', style: Theme.of(context).textTheme.headlineSmall),
+        Semantics(
+          header: true,
+          child: Text(
+            'Your teams',
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+        ),
         const SizedBox(height: 8),
         const Text(
           'Tap a star to save a team. Lists include recent and upcoming games.',
@@ -128,7 +134,7 @@ class _FavoriteTeamsScreenState extends State<FavoriteTeamsScreen> {
         else if (error != null)
           Column(
             children: [
-              Text(error!),
+              Semantics(liveRegion: true, child: Text(error!)),
               TextButton(onPressed: _load, child: const Text('Try again')),
             ],
           )
@@ -146,6 +152,7 @@ class _FavoriteTeamsScreenState extends State<FavoriteTeamsScreen> {
           const SizedBox(height: 12),
           TextField(
             controller: search,
+            textInputAction: TextInputAction.search,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               labelText: 'Search teams',
@@ -165,15 +172,21 @@ class _FavoriteTeamsScreenState extends State<FavoriteTeamsScreen> {
             spacing: 12,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              DropdownButton<League>(
-                value: selectedLeague,
-                hint: const Text('All leagues'),
-                onChanged: (value) => setState(() => selectedLeague = value),
-                items: [
-                  const DropdownMenuItem(child: Text('All leagues')),
-                  for (final league in League.values)
-                    DropdownMenuItem(value: league, child: Text(league.label)),
-                ],
+              Semantics(
+                label: 'Filter by league',
+                child: DropdownButton<League>(
+                  value: selectedLeague,
+                  hint: const Text('All leagues'),
+                  onChanged: (value) => setState(() => selectedLeague = value),
+                  items: [
+                    const DropdownMenuItem(child: Text('All leagues')),
+                    for (final league in League.values)
+                      DropdownMenuItem(
+                        value: league,
+                        child: Text(league.label),
+                      ),
+                  ],
+                ),
               ),
               FilterChip(
                 label: const Text('Saved only'),
@@ -185,7 +198,7 @@ class _FavoriteTeamsScreenState extends State<FavoriteTeamsScreen> {
           ),
           const SizedBox(height: 12),
           if (teams.isEmpty) ...[
-            Text(emptyMessage),
+            Semantics(liveRegion: true, child: Text(emptyMessage)),
             TextButton(
               onPressed: _clearFilters,
               child: const Text('Show all teams'),
@@ -195,9 +208,12 @@ class _FavoriteTeamsScreenState extends State<FavoriteTeamsScreen> {
             if (teams.any((option) => option.league == league)) ...[
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Text(
-                  league.label,
-                  style: Theme.of(context).textTheme.titleLarge,
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    league.label,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
                 ),
               ),
               for (final option in teams.where(
@@ -214,12 +230,16 @@ class _FavoriteTeamsScreenState extends State<FavoriteTeamsScreen> {
                       ),
                       child: Row(
                         children: [
-                          TeamBadge(
-                            team: team.name,
-                            size: 44,
-                            league: league,
-                            code: option.code,
-                            logoUrl: option.logoUrl,
+                          // The name beside it says the same thing, so the
+                          // badge's letters are not read out a second time.
+                          ExcludeSemantics(
+                            child: TeamBadge(
+                              team: team.name,
+                              size: 44,
+                              league: league,
+                              code: option.code,
+                              logoUrl: option.logoUrl,
+                            ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(child: Text(team.name)),

@@ -17,10 +17,18 @@ class FavoriteTeamsStore {
   Future<List<FavoriteTeam>> load() => _inOrder(_read);
 
   /// Adding an existing ID updates its display name instead of duplicating it.
+  /// Missing badge details keep the last known values for that same identity.
   Future<List<FavoriteTeam>> add(FavoriteTeam team) => _inOrder(() async {
     final teams = await _read();
     final byId = {for (final existing in teams) existing.id: existing};
-    byId[team.id] = team;
+    final previous = byId[team.id];
+    byId[team.id] = FavoriteTeam(
+      league: team.league,
+      teamId: team.teamId,
+      name: team.name,
+      abbreviation: team.abbreviation ?? previous?.abbreviation,
+      logoUrl: team.logoUrl ?? previous?.logoUrl,
+    );
     return _write(byId.values.toList());
   });
 

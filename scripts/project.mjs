@@ -13,12 +13,12 @@ const workflows = {
     ['npm', ['--prefix', 'server', 'test']],
   ],
 };
-const steps = workflows[process.argv[2]];
-if (!steps) {
+const workflow = process.argv[2];
+if (!Object.hasOwn(workflows, workflow)) {
   console.error('Use npm run setup or npm run check from the repository root.');
   process.exit(1);
 }
-for (const [command, args] of steps) {
+for (const [command, args] of workflows[workflow]) {
   console.log(`\n> ${command} ${args.join(' ')}`);
   const result = spawnSync(command, args, {
     cwd: root, stdio: 'inherit', shell: process.platform === 'win32',

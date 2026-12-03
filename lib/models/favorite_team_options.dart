@@ -20,6 +20,27 @@ class FavoriteTeamOption {
   }
 }
 
+FavoriteTeamOption _optionWithDetails(
+  FavoriteTeam team,
+  League league, {
+  String? code,
+  String? logoUrl,
+}) {
+  final enriched = FavoriteTeam(
+    league: team.league,
+    teamId: team.teamId,
+    name: team.name,
+    abbreviation: code ?? team.abbreviation,
+    logoUrl: logoUrl ?? team.logoUrl,
+  );
+  return FavoriteTeamOption(
+    enriched,
+    league,
+    code: enriched.abbreviation,
+    logoUrl: enriched.logoUrl,
+  );
+}
+
 /// Saved teams remain manageable even after leaving the schedule window.
 /// NFL keeps its existing abbreviation IDs so earlier favorites still match.
 List<FavoriteTeamOption> favoriteTeamOptions(
@@ -33,7 +54,7 @@ List<FavoriteTeamOption> favoriteTeamOptions(
       teamId: entry.value,
       name: entry.key,
     );
-    options[team.id] = FavoriteTeamOption(team, League.nfl, code: entry.value);
+    options[team.id] = _optionWithDetails(team, League.nfl, code: entry.value);
   }
   for (final game in games) {
     for (final home in [false, true]) {
@@ -42,7 +63,7 @@ List<FavoriteTeamOption> favoriteTeamOptions(
       final code = home ? game.homeAbbreviation : game.awayAbbreviation;
       final logoUrl = home ? game.homeLogoUrl : game.awayLogoUrl;
       final previous = options[team.id];
-      options[team.id] = FavoriteTeamOption(
+      options[team.id] = _optionWithDetails(
         team,
         game.league,
         code: code.isEmpty ? previous?.code : code,
@@ -53,9 +74,12 @@ List<FavoriteTeamOption> favoriteTeamOptions(
     }
   }
   for (final team in saved) {
-    options.putIfAbsent(
-      team.id,
-      () => FavoriteTeamOption(team, League.from(team.league)),
+    final current = options[team.id];
+    options[team.id] = _optionWithDetails(
+      current?.team ?? team,
+      current?.league ?? League.from(team.league),
+      code: current?.code ?? team.abbreviation,
+      logoUrl: current?.logoUrl ?? team.logoUrl,
     );
   }
   return options.values.toList()..sort((a, b) {

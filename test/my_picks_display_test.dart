@@ -47,6 +47,39 @@ Future<void> pumpPicks(WidgetTester tester, List<String> statuses) async {
 }
 
 void main() {
+  testWidgets('pick outcomes filter history and an empty filter can be reset', (
+    tester,
+  ) async {
+    await pumpPicks(tester, ['pending', 'won']);
+
+    Future<void> selectOutcome(String tooltip, String label) async {
+      await tester.tap(find.byTooltip(tooltip));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byWidgetPredicate(
+          (widget) => switch (widget) {
+            CheckedPopupMenuItem<Object?>(child: Text(:final data)) =>
+              data == label,
+            _ => false,
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await selectOutcome('Filter picks by outcome', 'Won');
+    expect(find.text('View pick'), findsOneWidget);
+    expect(find.text('200 coins returned'), findsOneWidget);
+    expect(find.text('Awaiting final result'), findsNothing);
+
+    await selectOutcome('Pick outcome: Won', 'Refunded');
+    expect(find.text('No picks match this outcome'), findsOneWidget);
+    expect(find.text('View pick'), findsNothing);
+    await tester.tap(find.text('Show all picks'));
+    await tester.pumpAndSettle();
+    expect(find.text('View pick'), findsNWidgets(2));
+  });
+
   testWidgets('empty picks shows guidance', (tester) async {
     await pumpPicks(tester, []);
     expect(find.text('No picks yet'), findsOneWidget);
