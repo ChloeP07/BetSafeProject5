@@ -9,6 +9,7 @@ import '../widgets/count_chip.dart';
 import '../widgets/motion.dart';
 import '../widgets/shared.dart';
 import '../widgets/sports_ui.dart';
+import 'trade_screen.dart';
 
 class CollectionScreen extends StatefulWidget {
   const CollectionScreen({super.key, required this.api});
@@ -39,9 +40,21 @@ class _CollectionScreenState extends State<CollectionScreen> {
     }
     return PageBody(
       children: [
-        Text(
-          'Collection',
-          style: text.headlineLarge?.copyWith(fontWeight: FontWeight.w800),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Collection',
+                style: text.headlineLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            _TradeButton(
+              api: widget.api,
+              waiting: state.trades.where((trade) => trade.incoming).length,
+            ),
+          ],
         ),
         const SizedBox(height: 20),
         // Summary pills in the same style as My picks.
@@ -125,6 +138,40 @@ class _CollectionScreenState extends State<CollectionScreen> {
       const SizedBox(height: 28),
     ];
   }
+}
+
+/// Opens the trade screen. A count shows how many offers are waiting for
+/// this player to answer.
+class _TradeButton extends StatelessWidget {
+  const _TradeButton({required this.api, required this.waiting});
+  final BetSafeApi api;
+  final int waiting;
+
+  @override
+  Widget build(BuildContext context) => Badge.count(
+    count: waiting,
+    isLabelVisible: waiting > 0,
+    backgroundColor: BetSafeColors.yellow,
+    textColor: BetSafeColors.ink,
+    child: FilledButton.icon(
+      style: FilledButton.styleFrom(
+        backgroundColor: BetSafeColors.ink,
+        foregroundColor: Colors.white,
+        minimumSize: const Size(48, 48),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+      onPressed: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => TradeScreen(api: api)),
+      ),
+      icon: const Icon(Icons.swap_horiz),
+      label: Semantics(
+        label: waiting == 0
+            ? 'Trade'
+            : 'Trade, $waiting ${waiting == 1 ? 'offer' : 'offers'} waiting',
+        child: const ExcludeSemantics(child: Text('Trade')),
+      ),
+    ),
+  );
 }
 
 /// Cards two to a row, each up to the full mockup size.
