@@ -77,6 +77,8 @@ bool matchesTeamSearch(Game game, String query) {
   return [
     game.away,
     game.home,
+    game.awayAbbreviation,
+    game.homeAbbreviation,
     teamCode(game.away),
     teamCode(game.home),
   ].any((value) => value.toLowerCase().contains(needle));
