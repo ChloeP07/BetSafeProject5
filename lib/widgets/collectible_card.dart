@@ -162,7 +162,7 @@ class CollectibleCard extends StatelessWidget {
                                 FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: _Tag(
-                                    '×$copies · tradeable',
+                                    'Tradeable ×$copies',
                                     scale: s,
                                     color: const Color(0xFFF7C948),
                                     ink: const Color(0xFF302016),
