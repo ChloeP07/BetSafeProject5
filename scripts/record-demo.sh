@@ -66,7 +66,9 @@ xcrun simctl status_bar "$DEVICE" override --time "9:41" --batteryState charged 
 sleep 5
 RECORDER=
 for attempt in {1..8}; do
-  xcrun simctl io "$DEVICE" recordVideo --codec=h264 --force $OUT/raw.mov 2> $OUT/record.log &
+  # After four tries, fall back to the simulator's default video format.
+  if (( attempt <= 4 )); then codec=(--codec=h264); else codec=(); fi
+  xcrun simctl io "$DEVICE" recordVideo $codec --force $OUT/raw.mov 2> $OUT/record.log &
   RECORDER=$!
   for _ in {1..30}; do
     grep -q "Recording started" $OUT/record.log 2>/dev/null && break 2
