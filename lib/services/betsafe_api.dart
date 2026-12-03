@@ -41,13 +41,20 @@ abstract final class ApiMessages {
       'The BetSafe server had a problem (error $status). Try again in a moment.';
 }
 
+/// How a player answers a trade offer.
+enum TradeAnswer { accept, decline, cancel }
+
 // The server is the source of truth. Screens never calculate or award balances.
 class BetSafeApi extends ChangeNotifier {
-  BetSafeApi({http.Client? client, String? baseUrl})
+  BetSafeApi({http.Client? client, String? baseUrl, this.playerId})
     : _client = client ?? http.Client(),
       baseUrl = baseUrl ?? defaultApiUrl;
   final http.Client _client;
   final String baseUrl;
+
+  /// The signed-in player, sent with every request. Null plays as the shared
+  /// demo player.
+  String? playerId;
   DemoState? state;
   bool busy = false;
   String? error;
@@ -64,6 +71,34 @@ class BetSafeApi extends ChangeNotifier {
   Future<bool> advance(String gameId) => _request(
     'POST',
     '/api/demo/games/${Uri.encodeComponent(gameId)}/advance',
+  );
+
+  /// Signs in by name, creating the player the first time. On success every
+  /// later request is made as that player.
+  Future<bool> signIn(String name) async {
+    final previous = playerId;
+    playerId = null;
+    final ok = await _request('POST', '/api/players', {'name': name});
+    playerId = ok ? state!.playerId : previous;
+    return ok;
+  }
+
+  /// Offers one of this player's cards for one of [toPlayerId]'s.
+  Future<bool> offerTrade({
+    required String toPlayerId,
+    required String offerCardId,
+    required String wantCardId,
+  }) => _request('POST', '/api/trades', {
+    'toPlayerId': toPlayerId,
+    'offerCardId': offerCardId,
+    'wantCardId': wantCardId,
+  });
+
+  /// Answers a trade offer: accept or decline one sent to this player, or
+  /// cancel one they made.
+  Future<bool> answerTrade(String tradeId, TradeAnswer answer) => _request(
+    'POST',
+    '/api/trades/${Uri.encodeComponent(tradeId)}/${answer.name}',
   );
 
   /// Clears a shown error, for example once the player has changed the
@@ -90,12 +125,13 @@ class BetSafeApi extends ChangeNotifier {
     // server is unreachable when it answered with something else.
     try {
       final uri = Uri.parse('$baseUrl$path');
+      final player = {'X-Player-Id': ?playerId};
       final response =
           await (method == 'GET'
-                  ? _client.get(uri)
+                  ? _client.get(uri, headers: player)
                   : _client.post(
                       uri,
-                      headers: {'Content-Type': 'application/json'},
+                      headers: {'Content-Type': 'application/json', ...player},
                       body: jsonEncode(body ?? {}),
                     ))
               .timeout(const Duration(seconds: 10));
