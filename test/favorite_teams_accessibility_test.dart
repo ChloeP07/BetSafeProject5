@@ -46,14 +46,15 @@ Finder _withSemantics(String text, bool Function(SemanticsProperties) flag) =>
       ),
     );
 
+bool _isHeader(SemanticsProperties p) => p.header ?? false;
+
 void main() {
   testWidgets('page and league titles are announced as headings', (
     tester,
   ) async {
     await _open(tester);
-    final header = (SemanticsProperties p) => p.header ?? false;
-    expect(_withSemantics('Your teams', header), findsOneWidget);
-    expect(_withSemantics('NFL', header), findsWidgets);
+    expect(_withSemantics('Your teams', _isHeader), findsOneWidget);
+    expect(_withSemantics('NFL', _isHeader), findsWidgets);
   });
 
   testWidgets('team badges are hidden from screen readers', (tester) async {
