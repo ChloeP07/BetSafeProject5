@@ -37,9 +37,18 @@ TextStyle _type(double size, double weight, [Color color = _ink]) => TextStyle(
 );
 
 class GamesScreen extends StatefulWidget {
-  const GamesScreen({super.key, required this.api, this.favoritesStore});
+  const GamesScreen({
+    super.key,
+    required this.api,
+    this.favoritesStore,
+    this.searchController,
+  });
   final BetSafeApi api;
   final FavoriteTeamsStore? favoritesStore;
+
+  /// Holds the team search. Pass one from a parent that outlives this screen
+  /// to keep the search when the player leaves the Games tab and comes back.
+  final TextEditingController? searchController;
 
   @override
   State<GamesScreen> createState() => _GamesScreenState();
@@ -51,8 +60,12 @@ class _GamesScreenState extends State<GamesScreen> {
 
   /// The sport shown, or null for every sport.
   League? league;
-  final search = TextEditingController();
-  bool showSearch = false;
+  late final TextEditingController search =
+      widget.searchController ?? TextEditingController();
+
+  /// A search kept from an earlier visit opens with the field showing, so
+  /// the player can see why the list is filtered.
+  late bool showSearch = search.text.isNotEmpty;
   GameFilter statusFilter = GameFilter.all;
   late final Timer clock;
   FavoriteTeamsStore? _favoritesStore;
@@ -117,7 +130,7 @@ class _GamesScreenState extends State<GamesScreen> {
   @override
   void dispose() {
     clock.cancel();
-    search.dispose();
+    if (widget.searchController == null) search.dispose();
     super.dispose();
   }
 
