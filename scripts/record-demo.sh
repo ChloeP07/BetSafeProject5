@@ -61,10 +61,28 @@ fi
 open -a Simulator
 xcrun simctl status_bar "$DEVICE" override --time "9:41" --batteryState charged --batteryLevel 100 2>/dev/null
 
-# Record the screen while the walkthrough runs.
-xcrun simctl io "$DEVICE" recordVideo --codec=h264 --force $OUT/raw.mov 2> $OUT/record.log &
-RECORDER=$!
-until grep -q "Recording started" $OUT/record.log 2>/dev/null; do sleep 0.1; done
+# Record the screen while the walkthrough runs. The recorder fails while the
+# simulator window is still appearing, so give it time and a few tries.
+sleep 5
+RECORDER=
+for attempt in {1..8}; do
+  xcrun simctl io "$DEVICE" recordVideo --codec=h264 --force $OUT/raw.mov 2> $OUT/record.log &
+  RECORDER=$!
+  for _ in {1..30}; do
+    grep -q "Recording started" $OUT/record.log 2>/dev/null && break 2
+    kill -0 $RECORDER 2>/dev/null || break
+    sleep 0.2
+  done
+  kill -INT $RECORDER 2>/dev/null
+  echo "Recorder not ready yet (try $attempt of 8)..."
+  sleep 3
+done
+if ! grep -q "Recording started" $OUT/record.log 2>/dev/null; then
+  echo "The simulator would not record:"
+  cat $OUT/record.log
+  kill $SERVER 2>/dev/null
+  exit 1
+fi
 python3 -c 'import time; print(int(time.time() * 1000))' > $OUT/record-start.txt
 flutter test integration_test/demo_walkthrough_test.dart -d "$DEVICE" \
   --dart-define=DEMO_HOLDS=${(j:,:)HOLDS} 2>&1 | tee $OUT/test.log
