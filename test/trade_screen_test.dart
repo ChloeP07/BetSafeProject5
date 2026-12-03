@@ -165,6 +165,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     final semantics = tester.ensureSemantics();
+    await tester.pump();
     expect(find.bySemanticsLabel('Trade, 1 offer waiting'), findsOneWidget);
     semantics.dispose();
     await tester.tap(find.text('Trade'));
