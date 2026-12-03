@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createStore, placePick, advanceDemo, resetDemo } from '../src/store.js';
+import { createStore, placePick, advanceDemo, resetDemo, syncNfl } from '../src/store.js';
 
 function winDemo(store, gameId, team, stake = 50) {
   placePick(store, { gameId, team, stake });
@@ -45,4 +45,15 @@ test('losing a 250-coin pick earns nothing', () => {
   const store = createStore();
   winDemo(store, 'demo-1', 'Kansas City Chiefs', 250);
   assert.equal(store.collection.length, 0);
+});
+
+test('nine wins in a row: Hot Streak at 3 and 9, Perfect Week at 6', () => {
+  const store = createStore();
+  const games = Array.from({ length: 9 }, (_, i) => ({ id: `feed-${i}`, source: 'espn', league: 'nfl',
+    status: 'final', home: `Home ${i}`, away: `Away ${i}`, homeScore: 7, awayScore: 0 }));
+  store.picks.push(...games.map((game) => ({ id: `p${game.id}`, gameId: game.id, team: game.home,
+    stake: 50, status: 'pending', payout: 0 })));
+  syncNfl(store, { configured: true, stale: false, fetchedAt: new Date().toISOString(), games });
+  assert.deepEqual(named(store, 'Hot Streak').map((card) => card.position), ['3 wins in a row', '9 wins in a row']);
+  assert.deepEqual(named(store, 'Perfect Week').map((card) => card.team), ['Home 5']);
 });
