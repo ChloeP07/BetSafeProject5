@@ -182,4 +182,24 @@ void main() {
     expect(pill.background, BetSafeColors.yellow);
     expect(pill.color, BetSafeColors.ink);
   });
+
+  testWidgets('a win shows the coins gained on top of the stake', (
+    tester,
+  ) async {
+    await pumpPicks(tester, ['won']);
+    expect(coinStat('Staked', 100), findsOneWidget);
+    expect(coinStat('Returned', 200), findsOneWidget);
+    expect(find.text('+100'), findsOneWidget);
+  });
+
+  testWidgets('a pending pick shows what it could return', (tester) async {
+    await pumpPicks(tester, ['pending']);
+    expect(coinStat('If it wins', 200), findsOneWidget);
+    expect(find.textContaining('+'), findsNothing);
+  });
+
+  testWidgets('a loss shows nothing returned', (tester) async {
+    await pumpPicks(tester, ['lost']);
+    expect(coinStat('Returned', 0), findsOneWidget);
+  });
 }
