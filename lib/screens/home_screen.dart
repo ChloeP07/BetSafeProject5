@@ -22,6 +22,10 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   late final BetSafeApi api;
   int destination = 0;
+
+  /// Lives here rather than on the Games screen, which is rebuilt on each
+  /// visit, so a team search survives a trip to My picks or Collection.
+  final gamesSearch = TextEditingController();
   Timer? refreshTimer;
   void startRefreshTimer() {
     refreshTimer?.cancel();
@@ -59,6 +63,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     refreshTimer?.cancel();
+    gamesSearch.dispose();
     if (widget.api == null) api.dispose();
     super.dispose();
   }
@@ -95,7 +100,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     ],
                   ))
           : switch (destination) {
-              0 => GamesScreen(api: api),
+              0 => GamesScreen(api: api, searchController: gamesSearch),
               1 => PicksScreen(api: api),
               _ => CollectionScreen(api: api),
             };
