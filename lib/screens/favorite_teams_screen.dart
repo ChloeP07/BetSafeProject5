@@ -175,6 +175,7 @@ class _FavoriteTeamsScreenState extends State<FavoriteTeamsScreen> {
               Semantics(
                 label: 'Filter by league',
                 child: DropdownButton<League>(
+                  isExpanded: true,
                   value: selectedLeague,
                   hint: const Text('All leagues'),
                   onChanged: (value) => setState(() => selectedLeague = value),
@@ -183,7 +184,7 @@ class _FavoriteTeamsScreenState extends State<FavoriteTeamsScreen> {
                     for (final league in League.values)
                       DropdownMenuItem(
                         value: league,
-                        child: Text(league.label),
+                        child: Text(league.label, overflow: TextOverflow.ellipsis),
                       ),
                   ],
                 ),

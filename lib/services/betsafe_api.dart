@@ -76,6 +76,7 @@ class BetSafeApi extends ChangeNotifier {
   /// Signs in by name, creating the player the first time. On success every
   /// later request is made as that player.
   Future<bool> signIn(String name) async {
+    if (busy || _disposed) return false;
     final previous = playerId;
     playerId = null;
     final ok = await _request('POST', '/api/players', {'name': name});
@@ -124,8 +125,12 @@ class BetSafeApi extends ChangeNotifier {
     // Each kind of failure gets its own message, so the player is not told the
     // server is unreachable when it answered with something else.
     try {
-      final uri = Uri.parse('$baseUrl$path');
-      final player = {'X-Player-Id': ?playerId};
+      final root = baseUrl.replaceFirst(RegExp(r'/+$'), '');
+      final uri = Uri.parse('$root$path');
+      final player = {
+        'Accept': 'application/json',
+        'X-Player-Id': ?playerId,
+      };
       final response =
           await (method == 'GET'
                   ? _client.get(uri, headers: player)
@@ -137,9 +142,9 @@ class BetSafeApi extends ChangeNotifier {
               .timeout(const Duration(seconds: 10));
       if (_disposed) return false;
       final data = _jsonObject(response.body);
-      if (response.statusCode >= 400) {
+      if (response.statusCode < 200 || response.statusCode >= 300) {
         error = switch (data?['error']) {
-          final String message => message,
+          final String message when message.trim().isNotEmpty => message,
           _ when response.statusCode >= 500 => ApiMessages.serverProblem(
             response.statusCode,
           ),

@@ -129,13 +129,13 @@ void main() {
   testWidgets('with no other players it says how trading starts', (
     tester,
   ) async {
-    await _open(tester, _state()..['traders'] = []);
+    await _open(tester, _state()..['traders'] = <Map<String, dynamic>>[]);
     expect(find.text('No one to trade with yet'), findsOneWidget);
     expect(find.text('Send offer'), findsNothing);
   });
 
   testWidgets('with no cards it says to win one first', (tester) async {
-    await _open(tester, _state()..['collection'] = []);
+    await _open(tester, _state()..['collection'] = <Map<String, dynamic>>[]);
     expect(find.text('No cards to trade yet'), findsOneWidget);
   });
 

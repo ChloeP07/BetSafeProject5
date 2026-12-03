@@ -6,8 +6,6 @@
 // the voiceover. Each scene prints "DEMO_SCENE <n> <epoch ms>" so the
 // narration can be lined up with the recording, and lasts at least as long
 // as its line in DEMO_HOLDS (comma-separated milliseconds).
-import 'dart:async';
-
 import 'package:betsafeproject5/main.dart';
 import 'package:betsafeproject5/services/player_store.dart';
 import 'package:betsafeproject5/widgets/collectible_card.dart';
@@ -135,7 +133,7 @@ void main() {
 
     // 5. The win: coins fall, the payout counts up, a card pack arrives.
     beginScene();
-    await tap(find.text('Finish simulation'), pause: 500);
+    await tap(find.text('Finish simulation'));
     await waitFor(find.text('You won a card pack!'));
     await finishScene();
 
@@ -151,7 +149,7 @@ void main() {
 
     // 7. The card is in the Collection.
     beginScene();
-    await tap(find.text('Done'), pause: 500);
+    await tap(find.text('Done'));
     await tap(find.text('Collection'), pause: 900);
     await waitFor(find.byType(CollectibleCard));
     await finishScene();
@@ -160,10 +158,10 @@ void main() {
     beginScene();
     await tap(find.widgetWithText(FilledButton, 'Trade'), pause: 700);
     await tap(find.widgetWithText(ChoiceChip, 'Chloe'), pause: 600);
-    await tap(pickableCards.first, pause: 500);
+    await tap(pickableCards.first);
     await waitFor(pickableCards.at(1));
     await tester.ensureVisible(pickableCards.last);
-    await tap(pickableCards.last, pause: 500);
+    await tap(pickableCards.last);
     await tap(find.text('Send offer'), pause: 1000);
     await finishScene();
 

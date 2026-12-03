@@ -89,4 +89,60 @@ void main() {
       '/api/trades/t3/cancel',
     ]);
   });
+
+  test('refused sign-in preserves an existing player', () async {
+    final (api, _) = _api({'error': 'Invalid name'},
+        playerId: 'chloe', status: 400);
+    addTearDown(api.dispose);
+    expect(await api.signIn('!'), isFalse);
+    expect(api.playerId, 'chloe');
+  });
+
+  test('busy sign-in leaves the current player unchanged', () async {
+    final (api, requests) = _api(stateJson(), playerId: 'chloe');
+    addTearDown(api.dispose);
+    final refresh = api.refresh();
+    expect(await api.signIn('Serene'), isFalse);
+    expect(api.playerId, 'chloe');
+    await refresh;
+    expect(requests, hasLength(1));
+  });
+
+  test('base URL trailing slashes do not duplicate path separators', () async {
+    final api = BetSafeApi(
+      baseUrl: 'http://localhost:3000///',
+      client: MockClient((request) async {
+        expect(request.url.path, '/api/state');
+        return http.Response(jsonEncode(stateJson()), 200);
+      }),
+    );
+    addTearDown(api.dispose);
+    expect(await api.refresh(), isTrue);
+  });
+
+  test('authenticated requests accept JSON', () async {
+    final (api, requests) = _api(stateJson(), playerId: 'chloe');
+    addTearDown(api.dispose);
+    await api.refresh();
+    await api.placePick('demo-1', 'Buffalo Bills', 50);
+    for (final request in requests) {
+      expect(request.headers['Accept'], 'application/json');
+      expect(request.headers['X-Player-Id'], 'chloe');
+    }
+  });
+
+  test('redirect response cannot replace account state', () async {
+    final (api, _) = _api(stateJson(), status: 302);
+    addTearDown(api.dispose);
+    expect(await api.refresh(), isFalse);
+    expect(api.state, isNull);
+    expect(api.error, ApiMessages.requestFailed);
+  });
+
+  test('blank error uses the request failure message', () async {
+    final (api, _) = _api({'error': '  '}, status: 400);
+    addTearDown(api.dispose);
+    expect(await api.refresh(), isFalse);
+    expect(api.error, ApiMessages.requestFailed);
+  });
 }
