@@ -143,7 +143,7 @@ class BetSafeApi extends ChangeNotifier {
       final data = _jsonObject(response.body);
       if (response.statusCode < 200 || response.statusCode >= 300) {
         error = switch (data?['error']) {
-          final String message => message,
+          final String message when message.trim().isNotEmpty => message,
           _ when response.statusCode >= 500 => ApiMessages.serverProblem(
             response.statusCode,
           ),
