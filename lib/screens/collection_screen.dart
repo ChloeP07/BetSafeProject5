@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../models/demo_state.dart';
 import '../services/betsafe_api.dart';
-import '../theme.dart';
+import '../widgets/collectible_card.dart';
 import '../widgets/motion.dart';
 import '../widgets/shared.dart';
-import '../widgets/sports_ui.dart';
 
 class CollectionScreen extends StatelessWidget {
   const CollectionScreen({super.key, required this.api});
@@ -50,46 +50,49 @@ class CollectionScreen extends StatelessWidget {
         if (state.collection.isNotEmpty)
           const Text('Most recently added first'),
         const SizedBox(height: 20),
-        for (final (index, card) in state.collection.reversed.indexed) ...[
-          Enter(
-            index: index,
-            child: SportsPanel(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        if (state.collection.isNotEmpty)
+          LayoutBuilder(
+            builder: (context, constraints) {
+              const gap = 16.0;
+              final width = ((constraints.maxWidth - gap) / 2)
+                  .clamp(120.0, 232.0)
+                  .toDouble();
+              final stacks = cardStacks(state.collection);
+              return Wrap(
+                spacing: gap,
+                runSpacing: gap,
                 children: [
-                  TeamBadge(team: card.team, size: 56),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          card.team,
-                          style: text.titleLarge?.copyWith(
-                            color: BetSafeColors.ink,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          card.name.trim().isEmpty ? 'Team reward' : card.name,
-                          style: text.titleMedium,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          card.rarity,
-                          semanticsLabel: 'Rarity: ${card.rarity}',
-                          style: const TextStyle(color: BetSafeColors.muted),
-                        ),
-                      ],
+                  for (final (index, stack) in stacks.indexed)
+                    Enter(
+                      index: index,
+                      child: CollectibleCard(
+                        card: stack.card,
+                        copies: stack.copies,
+                        width: width,
+                      ),
                     ),
-                  ),
                 ],
-              ),
-            ),
+              );
+            },
           ),
-          const SizedBox(height: 16),
-        ],
       ],
     );
   }
+}
+
+/// One card on screen with how many copies the player holds, newest first.
+typedef CardStack = ({Collectible card, int copies});
+
+/// Groups identical cards (same team, name and rarity) so duplicates show as
+/// one card with a count. Each stack shows its newest copy.
+List<CardStack> cardStacks(List<Collectible> collection) {
+  final stacks = <String, CardStack>{};
+  for (final card in collection.reversed) {
+    final key = '${card.team}|${card.name}|${card.rarity}';
+    final seen = stacks[key];
+    stacks[key] = seen == null
+        ? (card: card, copies: 1)
+        : (card: seen.card, copies: seen.copies + 1);
+  }
+  return stacks.values.toList();
 }
