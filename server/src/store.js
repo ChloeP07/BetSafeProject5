@@ -83,6 +83,11 @@ export function resetDemo(store) {
   store.games = [...fresh.games, ...store.games.filter(isFeedGame)];
 }
 
+// Every winning pick earns a Game Day card for the team that won.
+function rewardWin(store, pick, team) {
+  store.collection.push({ id: randomUUID(), team, name: 'Game Day', position: 'Team collectible', rarity: 'Starter', pickId: pick.id });
+}
+
 // Separate demo-only route drives a repeatable video; clients cannot choose a winner.
 export function advanceDemo(store, gameId) {
   const game = store.games.find((item) => item.id === gameId);
@@ -104,7 +109,7 @@ export function advanceDemo(store, gameId) {
       // Flat demo multiplier, not sportsbook odds. Return includes the original stake.
       pick.payout = pick.stake * 2;
       store.account.coins += pick.payout;
-      store.collection.push({ id: randomUUID(), team: game.home, name: 'Game Day', position: 'Team collectible', rarity: 'Starter', pickId: pick.id });
+      rewardWin(store, pick, game.home);
     }
   }
 }
@@ -129,8 +134,7 @@ export function syncNfl(store, feed) {
       pick.status = refund ? 'refunded' : pick.team === winner ? 'won' : 'lost';
       pick.payout = refund ? pick.stake : pick.status === 'won' ? pick.stake * 2 : 0;
       store.account.coins += pick.payout;
-      if (pick.status === 'won') store.collection.push({ id: randomUUID(), team: winner,
-        name: 'Game Day', position: 'Team collectible', rarity: 'Starter', pickId: pick.id });
+      if (pick.status === 'won') rewardWin(store, pick, winner);
     }
   }
 }
