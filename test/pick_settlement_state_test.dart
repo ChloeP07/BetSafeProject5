@@ -76,4 +76,30 @@ void main() {
     expect(reward.name, 'Bills reward');
     expect(reward.rarity, 'rare');
   });
+
+  test('collection reads the card number and how it was earned', () {
+    final json = stateJson();
+    json['collection'] = [
+      {
+        'team': 'Chicago Bears',
+        'name': 'Hot Streak',
+        'rarity': 'Rare',
+        'serial': 17,
+        'position': '3 wins in a row',
+      },
+    ];
+    final card = demoState(json).collection.single;
+    expect(card.serial, 17);
+    expect(card.position, '3 wins in a row');
+  });
+
+  test('older cards without a number still load', () {
+    final json = stateJson();
+    json['collection'] = [
+      {'team': 'Buffalo Bills', 'name': 'Game Day', 'rarity': 'Starter'},
+    ];
+    final card = demoState(json).collection.single;
+    expect(card.serial, isNull);
+    expect(card.position, isEmpty);
+  });
 }
