@@ -3,6 +3,7 @@ import 'package:betsafeproject5/screens/favorite_teams_screen.dart';
 import 'package:betsafeproject5/services/favorite_teams_store.dart';
 import 'package:betsafeproject5/widgets/sports_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/fixtures.dart';
