@@ -126,7 +126,10 @@ class BetSafeApi extends ChangeNotifier {
     // server is unreachable when it answered with something else.
     try {
       final root = baseUrl.replaceFirst(RegExp(r'/+
-      final player = {'X-Player-Id': ?playerId};
+      final player = {
+        'Accept': 'application/json',
+        'X-Player-Id': ?playerId,
+      };
       final response =
           await (method == 'GET'
                   ? _client.get(uri, headers: player)
