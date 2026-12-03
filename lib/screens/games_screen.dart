@@ -121,11 +121,11 @@ class _GamesScreenState extends State<GamesScreen> {
     super.dispose();
   }
 
-  /// Keep team searches while browsing dates; reset when switching to Demo.
+  /// Switches between days and Demo games. A team search stays until the
+  /// player clears it, so searching LSU keeps showing only LSU.
   void _showList({DateTime? day, required bool isDemo}) => setState(() {
     demo = isDemo;
     if (day != null) selectedDay = day;
-    if (day == null) search.clear();
   });
 
   /// Change the league without discarding the player's team search.
