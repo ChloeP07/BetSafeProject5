@@ -1,0 +1,57 @@
+import 'package:betsafeproject5/models/favorite_team.dart';
+import 'package:betsafeproject5/screens/favorite_teams_screen.dart';
+import 'package:betsafeproject5/services/favorite_teams_store.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'support/fixtures.dart';
+
+class _MemoryStore implements FavoriteTeamsStore {
+  List<FavoriteTeam> teams = [];
+  bool failLoad = false;
+
+  @override
+  Future<List<FavoriteTeam>> load() async {
+    if (failLoad) throw StateError('Unavailable');
+    return List.of(teams);
+  }
+
+  @override
+  Future<List<FavoriteTeam>> add(FavoriteTeam team) async {
+    teams = [...teams.where((item) => item != team), team];
+    return List.of(teams);
+  }
+
+  @override
+  Future<List<FavoriteTeam>> remove(FavoriteTeam team) async {
+    teams = teams.where((item) => item != team).toList();
+    return List.of(teams);
+  }
+}
+
+Future<void> _open(WidgetTester tester, [_MemoryStore? store]) async {
+  await tester.pumpWidget(
+    ForuiTestApp(home: FavoriteTeamsScreen(store: store ?? _MemoryStore())),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// Finds [text] inside a Semantics widget with the given flag turned on.
+Finder _withSemantics(String text, bool Function(SemanticsProperties) flag) =>
+    find.ancestor(
+      of: find.text(text),
+      matching: find.byWidgetPredicate(
+        (widget) => widget is Semantics && flag(widget.properties),
+      ),
+    );
+
+void main() {
+  testWidgets('page and league titles are announced as headings', (
+    tester,
+  ) async {
+    await _open(tester);
+    final header = (SemanticsProperties p) => p.header ?? false;
+    expect(_withSemantics('Your teams', header), findsOneWidget);
+    expect(_withSemantics('NFL', header), findsWidgets);
+  });
+}
