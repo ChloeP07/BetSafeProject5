@@ -22,3 +22,27 @@ test('card numbers start over after a demo reset', () => {
   winDemo(store, 'demo-1', 'Buffalo Bills');
   assert.equal(store.collection[0].serial, 1);
 });
+
+const named = (store, name) => store.collection.filter((card) => card.name === name);
+
+test('winning a 250-coin pick adds an Epic Big Call card', () => {
+  const store = createStore();
+  winDemo(store, 'demo-1', 'Buffalo Bills', 250);
+  const [card] = named(store, 'Big Call');
+  assert.equal(card.rarity, 'Epic');
+  assert.equal(card.team, 'Buffalo Bills');
+  assert.equal(card.position, 'Won a 250-coin pick');
+  assert.equal(named(store, 'Game Day').length, 1);
+});
+
+test('smaller winning picks do not earn a Big Call card', () => {
+  const store = createStore();
+  winDemo(store, 'demo-1', 'Buffalo Bills', 100);
+  assert.equal(named(store, 'Big Call').length, 0);
+});
+
+test('losing a 250-coin pick earns nothing', () => {
+  const store = createStore();
+  winDemo(store, 'demo-1', 'Kansas City Chiefs', 250);
+  assert.equal(store.collection.length, 0);
+});
