@@ -1,42 +1,121 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
 import 'motion.dart';
 
-/// A small gold coin drawn in code. Decorative: the amount beside it is what
-/// screen readers hear.
+/// A gold coin drawn in code: a shaded rim with ridges, a raised face and a
+/// star in the middle. Decorative: the amount beside it is what screen
+/// readers hear.
 class CoinIcon extends StatelessWidget {
   const CoinIcon({super.key, this.size = 20});
   final double size;
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-    child: Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFFFE58A), BetSafeColors.yellow, BetSafeColors.copper],
-        ),
-        border: Border.all(color: const Color(0xFFB9772F), width: size * .06),
-      ),
-      alignment: Alignment.center,
-      child: Container(
-        width: size * .56,
-        height: size * .56,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: const Color(0x99FFF1B8),
-            width: size * .07,
-          ),
-        ),
-      ),
-    ),
+    child: CustomPaint(size: Size.square(size), painter: const _CoinPainter()),
   );
+}
+
+class _CoinPainter extends CustomPainter {
+  const _CoinPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) => paintCoin(
+    canvas,
+    size.center(Offset.zero),
+    size.shortestSide / 2,
+  );
+
+  @override
+  bool shouldRepaint(_CoinPainter oldDelegate) => false;
+}
+
+/// Draws one coin centered on [center]. Shared by [CoinIcon] and the falling
+/// coins, so both look the same. [opacity] fades it.
+void paintCoin(
+  Canvas canvas,
+  Offset center,
+  double radius, {
+  double opacity = 1,
+}) {
+  Color fade(Color color) =>
+      color.withValues(alpha: color.a * opacity.clamp(0.0, 1.0));
+  final rect = Rect.fromCircle(center: center, radius: radius);
+  // Rim: darker gold, lit from the top left.
+  canvas.drawCircle(
+    center,
+    radius,
+    Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          fade(const Color(0xFFFFE9A3)),
+          fade(const Color(0xFFD9A23A)),
+          fade(const Color(0xFF9C5F1E)),
+        ],
+      ).createShader(rect),
+  );
+  // Ridges around the edge, like a real coin.
+  final ridge = Paint()
+    ..color = fade(const Color(0x668A4F16))
+    ..strokeWidth = radius * .05;
+  for (var i = 0; i < 24; i++) {
+    final angle = i * pi * 2 / 24;
+    final direction = Offset(cos(angle), sin(angle));
+    canvas.drawLine(
+      center + direction * radius * .86,
+      center + direction * radius * .97,
+      ridge,
+    );
+  }
+  // Raised face with a soft highlight.
+  final face = radius * .78;
+  canvas
+    ..drawCircle(
+      center,
+      face,
+      Paint()
+        ..shader = RadialGradient(
+          center: const Alignment(-.35, -.4),
+          radius: .95,
+          colors: [
+            fade(const Color(0xFFFFF4C2)),
+            fade(BetSafeColors.yellow),
+            fade(const Color(0xFFC98A2B)),
+          ],
+          stops: const [0, .55, 1],
+        ).createShader(Rect.fromCircle(center: center, radius: face)),
+    )
+    ..drawCircle(
+      center,
+      face,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = radius * .06
+        ..color = fade(const Color(0xFFA8691F)),
+    );
+  // A five-point star stamped in the middle.
+  final star = Path();
+  for (var i = 0; i < 10; i++) {
+    final r = i.isEven ? face * .55 : face * .23;
+    final angle = -pi / 2 + i * pi / 5;
+    final point = center + Offset(cos(angle), sin(angle)) * r;
+    if (i == 0) {
+      star.moveTo(point.dx, point.dy);
+    } else {
+      star.lineTo(point.dx, point.dy);
+    }
+  }
+  star.close();
+  canvas
+    ..drawPath(
+      star.shift(Offset(radius * .04, radius * .05)),
+      Paint()..color = fade(const Color(0x66804A12)),
+    )
+    ..drawPath(star, Paint()..color = fade(const Color(0xFFFFE58A)));
 }
 
 /// A labeled coin figure, such as "Staked" over a coin and "50".
