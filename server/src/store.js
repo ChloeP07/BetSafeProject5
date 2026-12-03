@@ -79,7 +79,8 @@ export function placePick(store, { gameId, team, stake } = {}) {
 // status stay, but every pick, collectible and coin goes back to the start.
 export function resetDemo(store) {
   const fresh = createStore();
-  store.account = fresh.account;
+  // Coins and limits start over, but the player keeps their name.
+  store.account = { ...fresh.account, id: store.account.id, name: store.account.name };
   store.day = fresh.day;
   store.picks = [];
   store.collection = [];
