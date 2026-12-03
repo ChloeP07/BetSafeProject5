@@ -1,5 +1,6 @@
 import 'package:betsafeproject5/screens/picks_screen.dart';
 import 'package:betsafeproject5/theme.dart';
+import 'package:betsafeproject5/widgets/coins.dart';
 import 'package:betsafeproject5/widgets/glass.dart';
 import 'package:betsafeproject5/widgets/sports_ui.dart';
 import 'package:flutter/material.dart';
@@ -49,6 +50,11 @@ Future<void> pumpPicks(WidgetTester tester, List<String> statuses) async {
   await tester.pumpAndSettle();
 }
 
+/// The coin figure with this label and amount on a pick card.
+Finder coinStat(String label, int amount) => find.byWidgetPredicate(
+  (widget) => widget is CoinStat && widget.label == label && widget.amount == amount,
+);
+
 void main() {
   testWidgets('pick outcomes filter history and an empty filter can be reset', (
     tester,
@@ -72,8 +78,8 @@ void main() {
 
     await selectOutcome('Filter picks by outcome', 'Won');
     expect(find.text('View pick'), findsOneWidget);
-    expect(find.text('200 coins returned'), findsOneWidget);
-    expect(find.text('Awaiting final result'), findsNothing);
+    expect(coinStat('Returned', 200), findsOneWidget);
+    expect(coinStat('If it wins', 200), findsNothing);
 
     await selectOutcome('Pick outcome: Won', 'Refunded');
     expect(find.text('No picks match this outcome'), findsOneWidget);
@@ -122,7 +128,7 @@ void main() {
 
   testWidgets('pick shows staked coins', (tester) async {
     await pumpPicks(tester, ['pending']);
-    expect(find.text('100 coins staked'), findsOneWidget);
+    expect(coinStat('Staked', 100), findsOneWidget);
   });
 
   testWidgets('existing pick offers details', (tester) async {
