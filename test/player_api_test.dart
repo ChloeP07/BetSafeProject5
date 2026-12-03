@@ -107,4 +107,16 @@ void main() {
     await refresh;
     expect(requests, hasLength(1));
   });
+
+  test('base URL trailing slashes do not duplicate path separators', () async {
+    final api = BetSafeApi(
+      baseUrl: 'http://localhost:3000///',
+      client: MockClient((request) async {
+        expect(request.url.path, '/api/state');
+        return http.Response(jsonEncode(stateJson()), 200);
+      }),
+    );
+    addTearDown(api.dispose);
+    expect(await api.refresh(), isTrue);
+  });
 }
