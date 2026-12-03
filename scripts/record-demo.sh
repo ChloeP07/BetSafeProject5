@@ -61,35 +61,64 @@ fi
 open -a Simulator
 xcrun simctl status_bar "$DEVICE" override --time "9:41" --batteryState charged --batteryLevel 100 2>/dev/null
 
-# Record the screen while the walkthrough runs. The recorder fails while the
-# simulator window is still appearing, so give it time and a few tries.
+# Record the screen while the walkthrough runs. The simulator's own recorder
+# is tried first; it fails while the window is still appearing, and on some
+# Macs it never starts, so macOS screen recording of the window is the
+# fallback (Terminal needs permission to record the screen).
 sleep 5
-RECORDER=
-for attempt in {1..8}; do
-  # After four tries, fall back to the simulator's default video format.
-  if (( attempt <= 4 )); then codec=(--codec=h264); else codec=(); fi
-  xcrun simctl io "$DEVICE" recordVideo $codec --force $OUT/raw.mov 2> $OUT/record.log &
+MODE=screen
+for attempt in {1..4}; do
+  xcrun simctl io "$DEVICE" recordVideo --codec=h264 --force $OUT/raw.mov 2> $OUT/record.log &
   RECORDER=$!
   for _ in {1..30}; do
-    grep -q "Recording started" $OUT/record.log 2>/dev/null && break 2
+    if grep -q "Recording started" $OUT/record.log 2>/dev/null; then MODE=simulator; break 2; fi
     kill -0 $RECORDER 2>/dev/null || break
     sleep 0.2
   done
   kill -INT $RECORDER 2>/dev/null
-  echo "Recorder not ready yet (try $attempt of 8)..."
-  sleep 3
+  sleep 2
 done
-if ! grep -q "Recording started" $OUT/record.log 2>/dev/null; then
-  echo "The simulator would not record:"
-  cat $OUT/record.log
-  kill $SERVER 2>/dev/null
-  exit 1
+echo "Recording with: $MODE" | tee $OUT/mode.txt
+if [[ $MODE == simulator ]]; then
+  python3 -c 'import time; print(int(time.time() * 1000))' > $OUT/record-start.txt
 fi
-python3 -c 'import time; print(int(time.time() * 1000))' > $OUT/record-start.txt
+
 flutter test integration_test/demo_walkthrough_test.dart -d "$DEVICE" \
-  --dart-define=DEMO_HOLDS=${(j:,:)HOLDS} 2>&1 | tee $OUT/test.log
+  --dart-define=DEMO_HOLDS=${(j:,:)HOLDS} > $OUT/test.log 2>&1 &
+WALKTHROUGH=$!
+echo "Building and running the walkthrough (the app plays itself; hands off)..."
+
+if [[ $MODE == screen ]]; then
+  until grep -q "DEMO_START" $OUT/test.log 2>/dev/null; do
+    kill -0 $WALKTHROUGH 2>/dev/null || break
+    sleep 0.2
+  done
+  open -a Simulator
+  # Where the Simulator window is, and the screen size, in points.
+  swift - > $OUT/sim-window.txt 2>/dev/null <<'SWIFT'
+import CoreGraphics
+let screen = CGDisplayBounds(CGMainDisplayID())
+print("screen", Int(screen.width), Int(screen.height))
+let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
+for window in windows where (window["kCGWindowOwnerName"] as? String) == "Simulator"
+    && (window["kCGWindowLayer"] as? Int) == 0 {
+  let b = window["kCGWindowBounds"] as? [String: Any] ?? [:]
+  print("window", b["X"] ?? 0, b["Y"] ?? 0, b["Width"] ?? 0, b["Height"] ?? 0)
+  break
+}
+SWIFT
+  TOTAL=$(python3 -c "print(int(sum([${(j:,:)HOLDS}]) / 1000) + 75)")
+  python3 -c 'import time; print(int(time.time() * 1000))' > $OUT/record-start.txt
+  screencapture -v -V $TOTAL -x $OUT/raw.mov &
+  RECORDER=$!
+fi
+
+wait $WALKTHROUGH
+grep -E "DEMO_|All tests passed|Some tests failed|Timed out|EXCEPTION" $OUT/test.log
 sleep 1
-kill -INT $RECORDER
+if [[ $MODE == simulator ]]; then
+  kill -INT $RECORDER
+fi
 wait $RECORDER 2>/dev/null
 xcrun simctl status_bar "$DEVICE" clear 2>/dev/null
 kill $SERVER 2>/dev/null
