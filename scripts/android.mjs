@@ -36,6 +36,21 @@ if (!device) {
   process.exit(1);
 }
 
+const emulator = device.emulator === true;
+const requestedApiUrl = process.env.API_BASE_URL?.trim();
+if (!emulator && !requestedApiUrl) {
+  console.error('For a physical phone, set API_BASE_URL to your Mac/PC LAN server address and HOST=0.0.0.0 in server/.env.');
+  process.exit(1);
+}
+
+if (!emulator) {
+  const apiUrl = URL.parse(requestedApiUrl);
+  if (!apiUrl || !['http:', 'https:'].includes(apiUrl.protocol) || !apiUrl.hostname) {
+    console.error('Set API_BASE_URL to an absolute HTTP or HTTPS address.');
+    process.exit(1);
+  }
+}
+
 const envPath = `${serverRoot}.env`;
 const localConfig = existsSync(envPath) ? parseEnv(readFileSync(envPath, 'utf8')) : {};
 const port = process.env.PORT ?? localConfig.PORT ?? '3000';
@@ -81,18 +96,11 @@ if (await health()) {
   }
 }
 if (!stopping) {
-  // Android emulator uses 10.0.2.2 to reach the host. For phones, use the documented LAN address.
-  const emulator = device.emulator === true;
-  const args = ['run', '-d', device.id];
-  if (emulator) args.push(`--dart-define=API_BASE_URL=http://10.0.2.2:${port}`);
-  else if (!process.env.API_BASE_URL) {
-    console.error('For a physical phone, set API_BASE_URL to your Mac/PC LAN server address and HOST=0.0.0.0 in server/.env.');
-    stop(1);
-  } else args.push(`--dart-define=API_BASE_URL=${process.env.API_BASE_URL}`);
-  if (!stopping) {
-    console.log(`Launching BetSafe on ${device.name}. Press q to stop Flutter.`);
-    flutter = spawn('flutter', args, { cwd: root, stdio: 'inherit', shell: windows });
-    flutter.on('error', () => { console.error('Could not start Flutter.'); stop(1); });
-    flutter.on('exit', (code) => stop(code ?? 1));
-  }
+  // Android emulators use 10.0.2.2 to reach the host.
+  const apiUrl = emulator ? `http://10.0.2.2:${port}` : requestedApiUrl;
+  const args = ['run', '-d', device.id, `--dart-define=API_BASE_URL=${apiUrl}`];
+  console.log(`Launching BetSafe on ${device.name}. Press q to stop Flutter.`);
+  flutter = spawn('flutter', args, { cwd: root, stdio: 'inherit', shell: windows });
+  flutter.on('error', () => { console.error('Could not start Flutter.'); stop(1); });
+  flutter.on('exit', (code) => stop(code ?? 1));
 }
