@@ -5,7 +5,10 @@ export function createApp({ store = createStore(), demoEnabled = true, nflFeed =
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json({ limit: '16kb' }));
-  app.get('/health', (_req, res) => res.json({ status: 'ok', service: 'betsafe', mode: 'simulation' }));
+  // Reports whether a live feed is plugged in, matching the mode in /api/state.
+  app.get('/health', (_req, res) => res.json({
+    status: 'ok', service: 'betsafe', mode: store.nfl?.configured ? 'mixed' : 'simulation',
+  }));
   async function refreshNfl() {
     if (nflFeed) syncNfl(store, await nflFeed.get());
   }
