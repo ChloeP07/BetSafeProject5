@@ -1,5 +1,5 @@
 import express from 'express';
-import { createStore, snapshot, placePick, advanceDemo, syncNfl, summarizePicks } from './store.js';
+import { createStore, snapshot, placePick, advanceDemo, syncNfl, summarizePicks, resetDemo } from './store.js';
 
 export function createApp({ store = createStore(), demoEnabled = true, nflFeed = null } = {}) {
   const app = express();
@@ -26,6 +26,11 @@ export function createApp({ store = createStore(), demoEnabled = true, nflFeed =
   app.post('/api/demo/games/:id/advance', (req, res) => {
     if (!demoEnabled) return res.status(404).json({ error: 'Demo controls are disabled.' });
     advanceDemo(store, req.params.id);
+    res.json(snapshot(store));
+  });
+  app.post('/api/demo/reset', (_req, res) => {
+    if (!demoEnabled) return res.status(404).json({ error: 'Demo controls are disabled.' });
+    resetDemo(store);
     res.json(snapshot(store));
   });
   app.use((_req, res) => res.status(404).json({ error: 'Route not found.' }));
