@@ -97,4 +97,14 @@ void main() {
     expect(await api.signIn('!'), isFalse);
     expect(api.playerId, 'chloe');
   });
+
+  test('busy sign-in leaves the current player unchanged', () async {
+    final (api, requests) = _api(stateJson(), playerId: 'chloe');
+    addTearDown(api.dispose);
+    final refresh = api.refresh();
+    expect(await api.signIn('Serene'), isFalse);
+    expect(api.playerId, 'chloe');
+    await refresh;
+    expect(requests, hasLength(1));
+  });
 }
