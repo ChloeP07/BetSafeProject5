@@ -143,11 +143,6 @@ class _PickCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final game = api.state!.gameById(pick.gameId);
-    final color = pick.status == 'won'
-        ? BetSafeColors.mint
-        : pick.status == 'lost'
-        ? BetSafeColors.loss
-        : Colors.white;
     final footer = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -222,7 +217,7 @@ class _PickCard extends StatelessWidget {
     );
     if (game == null) {
       return SportsPanel(
-        color: color,
+        solid: true,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -236,6 +231,8 @@ class _PickCard extends StatelessWidget {
         ),
       );
     }
-    return MatchTicket(game: game, color: color, footer: footer);
+    // Solid white cards read clearly on the paper background; the result
+    // pill carries the outcome color instead of a pale tint.
+    return MatchTicket(game: game, solid: true, footer: footer);
   }
 }
