@@ -76,6 +76,7 @@ class BetSafeApi extends ChangeNotifier {
   /// Signs in by name, creating the player the first time. On success every
   /// later request is made as that player.
   Future<bool> signIn(String name) async {
+    if (busy || _disposed) return false;
     final previous = playerId;
     playerId = null;
     final ok = await _request('POST', '/api/players', {'name': name});
