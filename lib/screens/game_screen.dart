@@ -4,6 +4,7 @@ import 'package:forui/forui.dart';
 import '../models/game_time.dart';
 import '../services/betsafe_api.dart';
 import '../theme.dart';
+import '../widgets/coins.dart';
 import '../widgets/motion.dart';
 import '../widgets/shared.dart';
 import '../widgets/sports_ui.dart';
@@ -160,11 +161,21 @@ class GameScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 12),
+                      if (pick.status == 'won') ...[
+                        // The coins count up to what came back.
+                        CoinCountUp(amount: pick.payout),
+                        const SizedBox(height: 6),
+                        Text(
+                          'coins returned, ${pick.payout - pick.stake} more than you staked',
+                          style: const TextStyle(color: BetSafeColors.muted),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
                       Text(
                         pick.status == 'refunded'
                             ? '${pick.payout} coins refunded for a tie or canceled game.'
                             : pick.status == 'won'
-                            ? '${pick.payout} coins returned. You earned a team card. Find it in Collection.'
+                            ? 'You earned a team card. Find it in Collection.'
                             : 'Your stake was spent. Only virtual coins were at play.',
                         style: const TextStyle(height: 1.5),
                       ),
