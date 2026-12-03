@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 enum CardRarity {
   starter(
     label: 'Starter',
+    howToEarn: 'Win any pick.',
     frame: [Color(0xFF8A5A41), Color(0xFF694431), Color(0xFF4A2E20)],
     sheen: [],
     pill: Color(0xFFEFEDE8),
@@ -12,6 +13,7 @@ enum CardRarity {
   ),
   rare(
     label: 'Rare',
+    howToEarn: 'Win 3 picks in a row.',
     frame: [
       Color(0xFFDCE6F4),
       Color(0xFF8FA9CF),
@@ -24,6 +26,7 @@ enum CardRarity {
   ),
   epic(
     label: 'Epic',
+    howToEarn: 'Win a 250-coin pick.',
     frame: [
       Color(0xFFB18CFF),
       Color(0xFF6A3FD0),
@@ -36,6 +39,7 @@ enum CardRarity {
   ),
   legendary(
     label: 'Legendary',
+    howToEarn: 'Win 6 picks in a row.',
     frame: [
       Color(0xFFFFF1B8),
       Color(0xFFF7C948),
@@ -50,6 +54,7 @@ enum CardRarity {
 
   const CardRarity({
     required this.label,
+    required this.howToEarn,
     required this.frame,
     required this.sheen,
     required this.pill,
@@ -57,6 +62,9 @@ enum CardRarity {
   });
 
   final String label;
+
+  /// One line on how a player earns this rarity.
+  final String howToEarn;
 
   /// Gradient colors for the card's outer frame.
   final List<Color> frame;

@@ -28,4 +28,11 @@ void main() {
       expect((light + .05) / (dark + .05), greaterThanOrEqualTo(4.5));
     }
   });
+
+  test('each rarity explains how to earn it', () {
+    expect(CardRarity.starter.howToEarn, 'Win any pick.');
+    expect(CardRarity.rare.howToEarn, 'Win 3 picks in a row.');
+    expect(CardRarity.epic.howToEarn, 'Win a 250-coin pick.');
+    expect(CardRarity.legendary.howToEarn, 'Win 6 picks in a row.');
+  });
 }
