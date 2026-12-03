@@ -1,4 +1,7 @@
+import 'package:betsafeproject5/models/favorite_team.dart';
 import 'package:betsafeproject5/screens/favorite_teams_screen.dart';
+import 'package:betsafeproject5/screens/games_screen.dart';
+import 'package:betsafeproject5/services/favorite_teams_store.dart';
 import 'package:betsafeproject5/widgets/coins.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -59,9 +62,41 @@ void main() {
   });
 
   testWidgets('Favorite teams in the panel opens that screen', (tester) async {
-    await _openPanel(tester);
+    tester.view.physicalSize = const Size(420, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final api = apiWith(stateJson());
+    addTearDown(api.dispose);
+    await api.refresh();
+    await tester.pumpWidget(
+      ForuiTestApp(
+        home: Scaffold(
+          body: GamesScreen(api: api, favoritesStore: _NoFavorites()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Profile menu'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ListTile, 'Favorite teams'));
     await tester.pumpAndSettle();
     expect(find.byType(FavoriteTeamsScreen), findsOneWidget);
   });
+}
+
+/// Saved favorites kept in memory, so the test needs no device storage.
+class _NoFavorites implements FavoriteTeamsStore {
+  final teams = <FavoriteTeam>[];
+
+  @override
+  Future<List<FavoriteTeam>> load() async => List.of(teams);
+
+  @override
+  Future<List<FavoriteTeam>> add(FavoriteTeam team) async =>
+      List.of(teams..add(team));
+
+  @override
+  Future<List<FavoriteTeam>> remove(FavoriteTeam team) async =>
+      List.of(teams..remove(team));
 }
