@@ -186,7 +186,11 @@ class _GamesScreenState extends State<GamesScreen> {
         .where((game) => matchesTeamSearch(game, search.text))
         .toList();
     final sections = groupGames(shown);
-    final nextGame = nextScheduledGame(realGames, activeDay, now);
+    final nextGame = nextScheduledGame(
+      realGames.where((game) => matchesTeamSearch(game, search.text)),
+      activeDay,
+      now,
+    );
     final locale = MaterialLocalizations.of(context);
     final dayName = const [
       'Monday',
@@ -197,7 +201,9 @@ class _GamesScreenState extends State<GamesScreen> {
       'Saturday',
       'Sunday',
     ][activeDay.weekday - 1];
-    final nextLabel = 'View next ${league?.label ?? 'scheduled'} game';
+    final nextLabel = search.text.trim().isEmpty
+        ? 'View next ${league?.label ?? 'scheduled'} game'
+        : 'View next matching${league == null ? '' : ' ${league!.label}'} game';
     final walletNotice = noStakeMessage(
       coins: state.coins,
       dailyRemaining: state.dailyRemaining,
@@ -593,8 +599,8 @@ class _GamesScreenState extends State<GamesScreen> {
                       ),
                       onPressed: _clearFilters,
                       child: const Text('Clear search'),
-                    )
-                  else if (!isDemo && nextGame != null)
+                    ),
+                  if (!isDemo && nextGame != null)
                     TextButton(
                       style: TextButton.styleFrom(
                         foregroundColor: _ink,

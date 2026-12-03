@@ -11,6 +11,58 @@ DateTime tomorrowAt(int hour) {
 
 void main() {
   testWidgets(
+    'next matching game skips unrelated teams and preserves the query',
+    (tester) async {
+      final now = DateTime.now();
+      await pumpApp(
+        tester,
+        stateJson(
+          nfl: nflOk(),
+          games: [
+            nflGameJson(
+              id: 'duke',
+              league: 'ncaaf',
+              away: 'Duke Blue Devils',
+              kickoff: tomorrowAt(12),
+            ),
+            {
+              ...nflGameJson(
+                id: 'lsu',
+                league: 'ncaaf',
+                away: 'Louisiana State Tigers',
+                kickoff: DateTime(now.year, now.month, now.day + 2, 19),
+              ),
+              'awayAbbreviation': 'LSU',
+            },
+          ],
+        ),
+      );
+      await selectLeague(tester, 'Football · College football');
+      await revealTeamSearch(tester);
+      await tester.enterText(find.byType(FTextField), 'LSU');
+      await tester.pumpAndSettle();
+      expect(find.text('Clear search'), findsOneWidget);
+      await tester.tap(find.text('View next matching College football game →'));
+      await tester.pumpAndSettle();
+      expect(gameCard(), findsOneWidget);
+      expect(find.text('7:00 PM'), findsOneWidget);
+      expect(find.text('Duke Blue Devils'), findsNothing);
+      expect(
+        tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+        'LSU',
+      );
+      await tester.enterText(find.byType(FTextField), 'not a team');
+      await tester.pumpAndSettle();
+      expect(find.textContaining('View next matching'), findsNothing);
+      expect(find.text('Clear search'), findsOneWidget);
+      await selectLeague(tester, 'Football · NFL');
+      await tester.enterText(find.byType(FTextField), 'LSU');
+      await tester.pumpAndSettle();
+      expect(find.textContaining('View next matching'), findsNothing);
+    },
+  );
+
+  testWidgets(
     'team search persists across weekdays, weeks and return to today',
     (tester) async {
       final now = DateTime.now();
