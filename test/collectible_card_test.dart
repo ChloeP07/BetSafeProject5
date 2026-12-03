@@ -25,7 +25,7 @@ const _streak = Collectible(
 void main() {
   testWidgets('shows the card name, team, rarity and number', (tester) async {
     await _show(tester, const CollectibleCard(card: _streak));
-    expect(find.text('HOT STREAK'), findsOneWidget);
+    expect(find.text('Hot Streak'), findsOneWidget);
     expect(find.text('Chicago Bears'), findsOneWidget);
     expect(find.text('Rare'), findsOneWidget);
     expect(find.text('#017'), findsOneWidget);
@@ -65,7 +65,7 @@ void main() {
         card: Collectible(team: 'Buffalo Bills', name: '', rarity: 'common'),
       ),
     );
-    expect(find.text('TEAM REWARD'), findsOneWidget);
+    expect(find.text('Team reward'), findsOneWidget);
     expect(find.textContaining('#'), findsNothing);
     expect(tester.takeException(), isNull);
   });

@@ -192,7 +192,7 @@ class CollectibleCard extends StatelessWidget {
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
                             child: Text(
-                              name.toUpperCase(),
+                              name,
                               maxLines: 1,
                               style: heavy(28, Colors.white),
                             ),
