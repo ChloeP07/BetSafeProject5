@@ -118,8 +118,10 @@ class Collectible {
     this.serial,
     this.position = '',
     this.pickId = '',
+    this.id = '',
   });
   factory Collectible.fromJson(Map<String, dynamic> json) => Collectible(
+    id: json['id'] as String? ?? '',
     team: json['team'] as String,
     name: json['name'] as String,
     rarity: json['rarity'] as String,
@@ -130,6 +132,9 @@ class Collectible {
 
   /// The id of the winning pick that earned this card.
   final String pickId;
+
+  /// The server's id for this one card, used to trade it.
+  final String id;
   final String team, name, rarity;
 
   /// The card's number in the order it was earned, if the server sent one.
