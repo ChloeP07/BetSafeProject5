@@ -64,13 +64,6 @@ class GameScreen extends StatelessWidget {
               game.homeScore == game.awayScore)
             const Text('Final result: Tie'),
           if (game.status == 'final' &&
-              game.homeScore != null &&
-              game.awayScore != null &&
-              game.homeScore != game.awayScore)
-            Text(
-              'Winner: ${game.homeScore! > game.awayScore! ? game.home : game.away}',
-            ),
-          if (game.status == 'final' &&
               (game.homeScore == null || game.awayScore == null))
             const Text('Final score unavailable'),
           const SizedBox(height: 24),
