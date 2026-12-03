@@ -1,0 +1,31 @@
+import 'package:betsafeproject5/models/card_rarity.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  test('reads each rarity the server sends, ignoring case', () {
+    expect(CardRarity.from('Starter'), CardRarity.starter);
+    expect(CardRarity.from('rare'), CardRarity.rare);
+    expect(CardRarity.from(' EPIC '), CardRarity.epic);
+    expect(CardRarity.from('Legendary'), CardRarity.legendary);
+  });
+
+  test('unknown or missing rarities are drawn as Starter', () {
+    expect(CardRarity.from('common'), CardRarity.starter);
+    expect(CardRarity.from(''), CardRarity.starter);
+    expect(CardRarity.from(null), CardRarity.starter);
+  });
+
+  test('only Starter cards have no shine', () {
+    for (final rarity in CardRarity.values) {
+      expect(rarity.sheen.isEmpty, rarity == CardRarity.starter);
+    }
+  });
+
+  test('rarity label text is readable on its label color', () {
+    for (final rarity in CardRarity.values) {
+      final light = rarity.pill.computeLuminance();
+      final dark = rarity.pillInk.computeLuminance();
+      expect((light + .05) / (dark + .05), greaterThanOrEqualTo(4.5));
+    }
+  });
+}
