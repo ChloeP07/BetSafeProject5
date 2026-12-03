@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../models/card_rarity.dart';
 import '../models/demo_state.dart';
 import '../services/betsafe_api.dart';
 import '../theme.dart';
@@ -8,13 +9,22 @@ import '../widgets/motion.dart';
 import '../widgets/shared.dart';
 import '../widgets/sports_ui.dart';
 
-class CollectionScreen extends StatelessWidget {
+class CollectionScreen extends StatefulWidget {
   const CollectionScreen({super.key, required this.api});
   final BetSafeApi api;
+
+  @override
+  State<CollectionScreen> createState() => _CollectionScreenState();
+}
+
+class _CollectionScreenState extends State<CollectionScreen> {
+  /// The rarity being shown, or null for every card.
+  CardRarity? shown;
+
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final state = api.state;
+    final state = widget.api.state;
     if (state == null) {
       return const PageBody(
         children: [
@@ -64,31 +74,131 @@ class CollectionScreen extends StatelessWidget {
             message: 'Win a pick to earn a team card.',
             icon: Icons.layers_outlined,
           ),
-        const SizedBox(height: 20),
-        if (state.collection.isNotEmpty)
-          LayoutBuilder(
-            builder: (context, constraints) {
-              const gap = 16.0;
-              final width = ((constraints.maxWidth - gap) / 2)
-                  .clamp(120.0, 232.0)
-                  .toDouble();
-              final stacks = cardStacks(state.collection);
-              return Wrap(
-                spacing: gap,
-                runSpacing: gap,
-                children: [
-                  for (final (index, stack) in stacks.indexed)
-                    Enter(
-                      index: index,
-                      child: CollectibleCard(
-                        card: stack.card,
-                        copies: stack.copies,
-                        width: width,
-                      ),
-                    ),
-                ],
-              );
-            },
+        if (state.collection.isNotEmpty) ...[
+          _RarityFilter(
+            collection: state.collection,
+            shown: shown,
+            onSelected: (rarity) => setState(() => shown = rarity),
+          ),
+          const SizedBox(height: 20),
+          for (final rarity in CardRarity.values.reversed)
+            if (shown == null || shown == rarity)
+              ..._section(context, rarity, state.collection),
+        ],
+      ],
+    );
+  }
+
+  /// One rarity's heading and cards, rarest first. Empty unless the player
+  /// has that rarity, except when it is the one chosen in the filter.
+  List<Widget> _section(
+    BuildContext context,
+    CardRarity rarity,
+    List<Collectible> collection,
+  ) {
+    final stacks = cardStacks(
+      collection,
+    ).where((stack) => CardRarity.from(stack.card.rarity) == rarity).toList();
+    if (stacks.isEmpty) {
+      return [
+        if (shown == rarity)
+          EmptyMessage(
+            title: 'No ${rarity.label} cards yet',
+            message: rarity.howToEarn,
+            icon: Icons.layers_outlined,
+          ),
+      ];
+    }
+    final count = stacks.fold(0, (total, stack) => total + stack.copies);
+    return [
+      Semantics(
+        header: true,
+        child: Text(
+          '${rarity.label} · $count',
+          style: Theme.of(
+            context,
+          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+        ),
+      ),
+      const SizedBox(height: 12),
+      _CardGrid(stacks: stacks),
+      const SizedBox(height: 28),
+    ];
+  }
+}
+
+/// Cards two to a row, each up to the full mockup size.
+class _CardGrid extends StatelessWidget {
+  const _CardGrid({required this.stacks});
+  final List<CardStack> stacks;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      const gap = 16.0;
+      final width = ((constraints.maxWidth - gap) / 2)
+          .clamp(120.0, 232.0)
+          .toDouble();
+      return Wrap(
+        spacing: gap,
+        runSpacing: gap,
+        children: [
+          for (final (index, stack) in stacks.indexed)
+            Enter(
+              index: index,
+              child: CollectibleCard(
+                card: stack.card,
+                copies: stack.copies,
+                width: width,
+              ),
+            ),
+        ],
+      );
+    },
+  );
+}
+
+/// Chips that show every card or one rarity, each with its count.
+class _RarityFilter extends StatelessWidget {
+  const _RarityFilter({
+    required this.collection,
+    required this.shown,
+    required this.onSelected,
+  });
+  final List<Collectible> collection;
+  final CardRarity? shown;
+  final ValueChanged<CardRarity?> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    int count(CardRarity rarity) => collection
+        .where((card) => CardRarity.from(card.rarity) == rarity)
+        .length;
+    Widget chip(String label, {required bool selected, CardRarity? rarity}) =>
+        ChoiceChip(
+          label: Text(label),
+          selected: selected,
+          onSelected: (_) => onSelected(rarity),
+          showCheckmark: false,
+          selectedColor: BetSafeColors.yellow,
+          backgroundColor: BetSafeColors.soft,
+          side: BorderSide.none,
+          labelStyle: const TextStyle(
+            color: BetSafeColors.ink,
+            fontWeight: FontWeight.w700,
+          ),
+          materialTapTargetSize: MaterialTapTargetSize.padded,
+        );
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        chip('All · ${collection.length}', selected: shown == null),
+        for (final rarity in CardRarity.values.reversed)
+          chip(
+            '${rarity.label} · ${count(rarity)}',
+            selected: shown == rarity,
+            rarity: rarity,
           ),
       ],
     );
