@@ -76,6 +76,7 @@ flutter:
   # Lottie animations shared with the project05 glass style.
   assets:
     - assets/lottie/
+    - assets/sounds/
 
   # To add assets to your application, add an assets section, like this:
   # assets:
