@@ -110,13 +110,23 @@ class Collectible {
     required this.team,
     required this.name,
     required this.rarity,
+    this.serial,
+    this.position = '',
   });
   factory Collectible.fromJson(Map<String, dynamic> json) => Collectible(
     team: json['team'] as String,
     name: json['name'] as String,
     rarity: json['rarity'] as String,
+    serial: json['serial'] as int?,
+    position: json['position'] as String? ?? '',
   );
   final String team, name, rarity;
+
+  /// The card's number in the order it was earned, if the server sent one.
+  final int? serial;
+
+  /// How the card was earned, for example "3 wins in a row".
+  final String position;
 }
 
 class DemoState {
