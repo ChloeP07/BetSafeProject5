@@ -158,17 +158,37 @@ void main() {
     expect(find.text('1 tradeable'), findsOneWidget);
   });
 
-  testWidgets('rarity chips show a count for every rarity', (tester) async {
+  Finder chip(String name) => find.widgetWithText(ChoiceChip, name);
+  String countOn(WidgetTester tester, String name) => tester
+      .widget<Text>(
+        find.descendant(
+          of: find.byKey(ValueKey('count-$name')),
+          matching: find.byType(Text),
+        ),
+      )
+      .data!;
+
+  testWidgets('rarity chips show each count in its own badge', (tester) async {
     await pumpCollection(tester, mixed);
-    for (final label in [
-      'All · 3',
-      'Legendary · 0',
-      'Epic · 0',
-      'Rare · 1',
-      'Starter · 2',
+    for (final (name, count) in [
+      ('All', '3'),
+      ('Legendary', '0'),
+      ('Epic', '0'),
+      ('Rare', '1'),
+      ('Starter', '2'),
     ]) {
-      expect(find.widgetWithText(ChoiceChip, label), findsOneWidget);
+      expect(chip(name), findsOneWidget);
+      expect(countOn(tester, name), count);
     }
+    expect(find.textContaining(' · '), findsNothing);
+  });
+
+  testWidgets('rarity chips read their count as words', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpCollection(tester, mixed);
+    expect(find.bySemanticsLabel(RegExp('Rare, 1 card')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Starter, 2 cards')), findsOneWidget);
+    semantics.dispose();
   });
 
   testWidgets('sections list the rarest cards first', (tester) async {
@@ -181,19 +201,19 @@ void main() {
 
   testWidgets('choosing a rarity shows only those cards', (tester) async {
     await pumpCollection(tester, mixed);
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Rare · 1'));
+    await tester.tap(chip('Rare'));
     await tester.pumpAndSettle();
     expect(find.byType(CollectibleCard), findsOneWidget);
     expect(find.text('Hot Streak'), findsOneWidget);
     expect(find.text('Starter cards'), findsNothing);
-    await tester.tap(find.widgetWithText(ChoiceChip, 'All · 3'));
+    await tester.tap(chip('All'));
     await tester.pumpAndSettle();
     expect(find.byType(CollectibleCard), findsNWidgets(2));
   });
 
   testWidgets('an empty rarity says how to earn it', (tester) async {
     await pumpCollection(tester, mixed);
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Epic · 0'));
+    await tester.tap(chip('Epic'));
     await tester.pumpAndSettle();
     expect(find.text('No Epic cards yet'), findsOneWidget);
     expect(find.text('Win a 250-coin pick.'), findsOneWidget);
