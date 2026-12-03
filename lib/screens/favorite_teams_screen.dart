@@ -197,7 +197,7 @@ class _FavoriteTeamsScreenState extends State<FavoriteTeamsScreen> {
           ),
           const SizedBox(height: 12),
           if (teams.isEmpty) ...[
-            Text(emptyMessage),
+            Semantics(liveRegion: true, child: Text(emptyMessage)),
             TextButton(
               onPressed: _clearFilters,
               child: const Text('Show all teams'),
