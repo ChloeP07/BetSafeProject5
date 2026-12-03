@@ -7,6 +7,7 @@ import 'package:betsafeproject5/services/betsafe_api.dart';
 import 'package:betsafeproject5/services/favorite_teams_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forui/forui.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
@@ -67,6 +68,48 @@ Future<void> setup(WidgetTester tester, FilterStore store) async {
 }
 
 void main() {
+  testWidgets(
+    'team search and favorites remain independent when clearing filters',
+    (tester) async {
+      final store = FilterStore()
+        ..teams = [
+          FavoriteTeam(league: 'nfl', teamId: 'buf', name: 'Buffalo Bills'),
+        ];
+      await setup(tester, store);
+      await revealTeamSearch(tester);
+      await tester.enterText(find.byType(FTextField), 'Cowboys');
+      await tester.pumpAndSettle();
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is Text && widget.data == 'Cowboys',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Bills'), findsNothing);
+      await tester.tap(find.text('My teams'));
+      await tester.pumpAndSettle();
+      expect(find.text('No demo games match your search'), findsOneWidget);
+      expect(
+        tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+        'Cowboys',
+      );
+      await tester.tap(find.text('Clear search'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bills'), findsOneWidget);
+      expect(find.text('Cowboys'), findsNothing);
+      expect(
+        tester
+            .widget<SegmentedButton<bool>>(find.byType(SegmentedButton<bool>))
+            .selected,
+        {true},
+      );
+      await tester.tap(find.text('All games'));
+      await tester.pumpAndSettle();
+      expect(find.text('2 games'), findsOneWidget);
+      expect(store.teams.single.id, 'nfl:buf');
+    },
+  );
+
   for (final fails in [false, true]) {
     testWidgets(
       'pending favorites filter shows progress and recovers with failure=$fails',
