@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -33,20 +35,16 @@ class _CardUnboxState extends State<CardUnbox> {
 
   void _tap() {
     if (opened) return;
-    unawaitedHaptic(opened: taps + 1 >= widget.tapsToOpen);
+    // A light buzz for each knock, a stronger one when the pack opens.
+    unawaited(
+      taps + 1 >= widget.tapsToOpen
+          ? HapticFeedback.mediumImpact()
+          : HapticFeedback.lightImpact(),
+    );
     setState(() => taps++);
   }
 
   void _skip() => setState(() => taps = widget.tapsToOpen);
-
-  /// A light tap for each knock, a stronger one when the pack opens.
-  void unawaitedHaptic({required bool opened}) {
-    if (opened) {
-      HapticFeedback.mediumImpact();
-    } else {
-      HapticFeedback.lightImpact();
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
