@@ -232,10 +232,9 @@ class _CoinShowerPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     for (final drop in drops) {
-      final t = ((progress.value - drop.delay) / (1 - drop.delay)).clamp(
-        0.0,
-        1.0,
-      );
+      final t = ((progress.value - drop.delay) / (1 - drop.delay))
+          .clamp(0.0, 1.0)
+          .toDouble();
       if (t == 0 || t == 1) continue;
       final fall = Curves.easeIn.transform(t);
       final center = Offset(
@@ -246,7 +245,8 @@ class _CoinShowerPainter extends CustomPainter {
       final alpha = t < .8 ? 1.0 : (1 - t) / .2;
       // Squashing the width makes the coin look like it is turning.
       final turn = (0.35 + 0.65 * ((t * 6 * drop.spin) % 1 - .5).abs() * 2)
-          .clamp(.2, 1.0);
+          .clamp(.2, 1.0)
+          .toDouble();
       canvas
         ..save()
         ..translate(center.dx, center.dy)
