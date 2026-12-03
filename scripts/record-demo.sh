@@ -12,18 +12,19 @@ OUT=demo-video
 rm -rf $OUT
 mkdir -p $OUT
 
-# One line per scene in integration_test/demo_walkthrough_test.dart.
+# One short line per scene in integration_test/demo_walkthrough_test.dart,
+# written as a one-minute commercial.
 NARRATION=(
-  "This is BetSafe, a sports picks app where every coin is virtual. Getting started takes one step: enter your name. No passwords, and no real money."
-  "The Games screen lists today's matchups across football, basketball, hockey and baseball, with search, filters and favorite teams close at hand."
-  "To make a pick, choose a team and a stake. BetSafe shows exactly what you could win, and a daily limit keeps play balanced."
-  "Demo games play out as a live simulation, so the full experience is ready any time."
-  "When a pick wins, coins rain down, the payout counts up, and you earn a card pack."
-  "Three taps open the pack and reveal a team card. Cards come in four rarities: Starter, Rare, Epic and Legendary."
-  "Every card lands in your Collection, grouped by rarity, with duplicates marked as tradeable."
-  "Trading lets players swap cards. Choose a player, pick a card to give and one to get, then send the offer."
-  "The other player sees the offer waiting, and with one tap, the cards change hands."
-  "BetSafe. All the fun of game day, with none of the real money risk."
+  "Game day just got a whole lot more fun. Meet BetSafe."
+  "Every matchup. Every league. All in one place."
+  "Pick your team. Set your stake. Always virtual coins, always within your limit."
+  "Watch it play out, live."
+  "And when you win? Coins rain down."
+  "Tap, tap, tap. Unbox a card. Starter, Rare, Epic, even Legendary."
+  "Build your collection."
+  "Trade with your friends."
+  "Deal done."
+  "BetSafe. All the thrill of game day. None of the risk."
 )
 
 # The most natural voice installed, falling back to Samantha.
@@ -35,11 +36,11 @@ echo "Voice: $VOICE" | tee $OUT/voice.txt
 
 HOLDS=()
 for i in {1..${#NARRATION[@]}}; do
-  say -v "$VOICE" -r 172 -o $OUT/voice-$i.aiff "${NARRATION[$i]}"
+  say -v "$VOICE" -r 182 -o $OUT/voice-$i.aiff "${NARRATION[$i]}"
   afconvert -f WAVE -d LEI16@44100 $OUT/voice-$i.aiff $OUT/voice-$i.wav
   rm $OUT/voice-$i.aiff
   seconds=$(afinfo $OUT/voice-$i.wav | awk '/estimated duration/ {print $3}')
-  HOLDS+=$(python3 -c "print(int($seconds * 1000) + 900)")
+  HOLDS+=$(python3 -c "print(int($seconds * 1000) + 450)")
 done
 echo "Scene lengths (ms): ${(j:,:)HOLDS}"
 
