@@ -150,6 +150,7 @@ class _Pack extends StatelessWidget {
     // Alternate the tilt each tap so the pack rocks side to side.
     final tilt = motion && taps > 0 ? (taps.isEven ? -1 : 1) * .03 * taps : 0.0;
     return Semantics(
+      container: true,
       button: true,
       label: 'Card pack. Tap $left more ${left == 1 ? 'time' : 'times'} to open.',
       excludeSemantics: true,
