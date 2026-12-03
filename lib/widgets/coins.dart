@@ -229,10 +229,14 @@ class CoinShower extends StatefulWidget {
     super.key,
     this.coins = 36,
     this.duration = const Duration(milliseconds: 2600),
+    this.onDone,
   });
 
   final int coins;
   final Duration duration;
+
+  /// Called once the last coin has fallen.
+  final VoidCallback? onDone;
 
   @override
   State<CoinShower> createState() => _CoinShowerState();
@@ -262,7 +266,9 @@ class _CoinShowerState extends State<CoinShower>
     super.didChangeDependencies();
     if (!_started && Motion.on(context)) {
       _started = true;
-      _controller.forward();
+      _controller.forward().whenComplete(() {
+        if (mounted) widget.onDone?.call();
+      });
     }
   }
 
@@ -284,6 +290,19 @@ class _CoinShowerState extends State<CoinShower>
       ),
     );
   }
+}
+
+/// Lets coins fall over the whole screen once, above everything else, then
+/// clears them away. Does nothing when the phone asks for reduced motion.
+void showCoinShower(BuildContext context) {
+  if (!Motion.on(context)) return;
+  final overlay = Overlay.maybeOf(context, rootOverlay: true);
+  if (overlay == null) return;
+  late final OverlayEntry entry;
+  entry = OverlayEntry(
+    builder: (_) => SizedBox.expand(child: CoinShower(onDone: entry.remove)),
+  );
+  overlay.insert(entry);
 }
 
 class _FallingCoin {
