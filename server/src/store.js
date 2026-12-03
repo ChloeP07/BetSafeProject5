@@ -47,7 +47,10 @@ export function snapshot(store) {
     store.day = today;
     store.account.dailyStaked = 0;
   }
-  return { mode: store.nfl?.configured ? 'mixed' : 'simulation', ...store };
+  // Other players and their trades stay on the server; each player gets a
+  // view of only their own account, picks and cards.
+  const { players: _players, trades: _trades, ...own } = store;
+  return { mode: store.nfl?.configured ? 'mixed' : 'simulation', ...own };
 }
 
 export function placePick(store, { gameId, team, stake } = {}) {
