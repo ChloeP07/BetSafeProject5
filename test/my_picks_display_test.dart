@@ -56,32 +56,30 @@ Finder coinStat(String label, int amount) => find.byWidgetPredicate(
 );
 
 void main() {
-  testWidgets('pick outcomes filter history and an empty filter can be reset', (
+  /// The outcome chip with this name, and the number in its badge.
+  Finder chip(String name) => find.widgetWithText(ChoiceChip, name);
+  String countOn(WidgetTester tester, String name) => tester
+      .widget<Text>(
+        find.descendant(
+          of: find.byKey(ValueKey('count-$name')),
+          matching: find.byType(Text),
+        ),
+      )
+      .data!;
+  Finder pill(String label) => find.widgetWithText(StatusPill, label);
+
+  testWidgets('outcome chips filter history and an empty filter can be reset', (
     tester,
   ) async {
     await pumpPicks(tester, ['pending', 'won']);
-
-    Future<void> selectOutcome(String tooltip, String label) async {
-      await tester.tap(find.byTooltip(tooltip));
-      await tester.pumpAndSettle();
-      await tester.tap(
-        find.byWidgetPredicate(
-          (widget) => switch (widget) {
-            CheckedPopupMenuItem<Object?>(child: Text(:final data)) =>
-              data == label,
-            _ => false,
-          },
-        ),
-      );
-      await tester.pumpAndSettle();
-    }
-
-    await selectOutcome('Filter picks by outcome', 'Won');
+    await tester.tap(chip('Won'));
+    await tester.pumpAndSettle();
     expect(find.text('View pick'), findsOneWidget);
     expect(coinStat('Returned', 200), findsOneWidget);
     expect(coinStat('If it wins', 200), findsNothing);
 
-    await selectOutcome('Pick outcome: Won', 'Refunded');
+    await tester.tap(chip('Refunded'));
+    await tester.pumpAndSettle();
     expect(find.text('No picks match this outcome'), findsOneWidget);
     expect(find.text('View pick'), findsNothing);
     await tester.tap(find.text('Show all picks'));
@@ -89,41 +87,44 @@ void main() {
     expect(find.text('View pick'), findsNWidgets(2));
   });
 
+  testWidgets('there is no separate filter menu', (tester) async {
+    await pumpPicks(tester, ['pending', 'won']);
+    expect(find.byIcon(Icons.filter_list), findsNothing);
+    expect(find.byType(PopupMenuButton<Object?>), findsNothing);
+  });
+
   testWidgets('empty picks shows guidance', (tester) async {
     await pumpPicks(tester, []);
     expect(find.text('No picks yet'), findsOneWidget);
   });
 
-  testWidgets('empty picks shows zero pending', (tester) async {
+  testWidgets('empty picks count zero in every chip', (tester) async {
     await pumpPicks(tester, []);
-    expect(find.text('0 pending'), findsOneWidget);
-  });
-
-  testWidgets('empty picks shows zero wins', (tester) async {
-    await pumpPicks(tester, []);
-    expect(find.text('0 won'), findsOneWidget);
+    for (final name in ['All', 'Pending', 'Won', 'Lost', 'Refunded']) {
+      expect(countOn(tester, name), '0');
+    }
   });
 
   testWidgets('pending pick shows status', (tester) async {
     await pumpPicks(tester, ['pending']);
-    expect(find.text('Pending'), findsOneWidget);
-    expect(find.text('1 pending'), findsOneWidget);
+    expect(pill('Pending'), findsOneWidget);
+    expect(countOn(tester, 'Pending'), '1');
   });
 
   testWidgets('winning pick shows status', (tester) async {
     await pumpPicks(tester, ['won']);
-    expect(find.text('Won'), findsOneWidget);
-    expect(find.text('1 won'), findsOneWidget);
+    expect(pill('Won'), findsOneWidget);
+    expect(countOn(tester, 'Won'), '1');
   });
 
   testWidgets('losing pick shows status', (tester) async {
     await pumpPicks(tester, ['lost']);
-    expect(find.text('Lost'), findsOneWidget);
+    expect(pill('Lost'), findsOneWidget);
   });
 
   testWidgets('refunded pick shows status', (tester) async {
     await pumpPicks(tester, ['refunded']);
-    expect(find.text('Refunded'), findsOneWidget);
+    expect(pill('Refunded'), findsOneWidget);
   });
 
   testWidgets('pick shows staked coins', (tester) async {
@@ -137,13 +138,20 @@ void main() {
     expect(find.text('No picks yet'), findsNothing);
   });
 
-  testWidgets('mixed results count pending and wins separately', (
-    tester,
-  ) async {
+  testWidgets('mixed results count each outcome separately', (tester) async {
     await pumpPicks(tester, ['pending', 'won', 'lost', 'refunded']);
-    expect(find.text('1 pending'), findsOneWidget);
-    expect(find.text('1 won'), findsOneWidget);
+    expect(countOn(tester, 'All'), '4');
+    expect(countOn(tester, 'Pending'), '1');
+    expect(countOn(tester, 'Won'), '1');
     expect(find.text('View pick'), findsNWidgets(4));
+  });
+
+  testWidgets('outcome chips read their count as words', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpPicks(tester, ['won', 'won']);
+    expect(find.bySemanticsLabel(RegExp('Won, 2 picks')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Lost, 0 picks')), findsOneWidget);
+    semantics.dispose();
   });
 
   testWidgets('every pick is drawn as a solid card', (tester) async {
