@@ -67,4 +67,11 @@ void main() {
       findsWidgets,
     );
   });
+
+  testWidgets('the result does not repeat the winner under the score', (
+    tester,
+  ) async {
+    await _showResult(tester, 'won');
+    expect(find.textContaining('Winner:'), findsNothing);
+  });
 }
