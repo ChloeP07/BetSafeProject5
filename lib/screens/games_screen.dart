@@ -44,6 +44,7 @@ class GamesScreen extends StatefulWidget {
     required this.api,
     this.favoritesStore,
     this.searchController,
+    this.onSignOut,
   });
   final BetSafeApi api;
   final FavoriteTeamsStore? favoritesStore;
@@ -51,6 +52,9 @@ class GamesScreen extends StatefulWidget {
   /// Holds the team search. Pass one from a parent that outlives this screen
   /// to keep the search when the player leaves the Games tab and comes back.
   final TextEditingController? searchController;
+
+  /// Switches to another player from the profile panel. Null hides it.
+  final VoidCallback? onSignOut;
 
   @override
   State<GamesScreen> createState() => _GamesScreenState();
@@ -229,6 +233,17 @@ class _GamesScreenState extends State<GamesScreen> {
               trailing: const Icon(Icons.chevron_right, color: _muted),
               onTap: () => go(action),
             ),
+          if (widget.onSignOut case final signOut?) ...[
+            const Divider(height: 32),
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+              minTileHeight: 56,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              leading: const Icon(Icons.swap_horiz, color: _ink),
+              title: Text('Switch player', style: _type(17, 700)),
+              onTap: () => go(signOut),
+            ),
+          ],
         ],
       );
     },
