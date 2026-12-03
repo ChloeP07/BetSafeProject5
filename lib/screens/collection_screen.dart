@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../models/demo_state.dart';
 import '../services/betsafe_api.dart';
+import '../theme.dart';
 import '../widgets/collectible_card.dart';
 import '../widgets/motion.dart';
 import '../widgets/shared.dart';
+import '../widgets/sports_ui.dart';
 
 class CollectionScreen extends StatelessWidget {
   const CollectionScreen({super.key, required this.api});
@@ -30,16 +32,31 @@ class CollectionScreen extends StatelessWidget {
           'Collection',
           style: text.headlineLarge?.copyWith(fontWeight: FontWeight.w800),
         ),
-        const SizedBox(height: 8),
-        Text('${state.collection.length} cards earned'),
-        if (state.collection.isNotEmpty)
-          Text(
-            '${state.collection.map((card) => card.team).toSet().length} unique teams',
-          ),
-        if (state.collection.isNotEmpty)
-          Text(
-            '${state.collection.map((card) => card.rarity).toSet().length} rarity types',
-          ),
+        const SizedBox(height: 20),
+        // Summary pills in the same style as My picks.
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            StatusPill(
+              '${state.collection.length} cards earned',
+              background: BetSafeColors.yellow,
+              color: BetSafeColors.onAccent,
+            ),
+            if (state.collection.isNotEmpty) ...[
+              StatusPill(
+                '${state.collection.map((card) => card.team).toSet().length} teams',
+                background: BetSafeColors.soft,
+                color: BetSafeColors.ink,
+              ),
+              StatusPill(
+                '${cardStacks(state.collection).where((stack) => stack.copies > 1).length} tradeable',
+                background: BetSafeColors.soft,
+                color: BetSafeColors.ink,
+              ),
+            ],
+          ],
+        ),
         const SizedBox(height: 24),
         if (state.collection.isEmpty)
           const EmptyMessage(
@@ -47,8 +64,6 @@ class CollectionScreen extends StatelessWidget {
             message: 'Win a pick to earn a team card.',
             icon: Icons.layers_outlined,
           ),
-        if (state.collection.isNotEmpty)
-          const Text('Most recently added first'),
         const SizedBox(height: 20),
         if (state.collection.isNotEmpty)
           LayoutBuilder(
