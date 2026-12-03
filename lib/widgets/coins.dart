@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
+import 'motion.dart';
 
 /// A small gold coin drawn in code. Decorative: the amount beside it is what
 /// screen readers hear.
@@ -88,4 +89,55 @@ class CoinStat extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// Counts up from 0 to [amount] with a coin beside it, like coins being
+/// added. Shows the final number at once when the phone asks for reduced
+/// motion, and screen readers only ever hear the final amount.
+class CoinCountUp extends StatelessWidget {
+  const CoinCountUp({
+    super.key,
+    required this.amount,
+    this.size = 44,
+    this.duration = const Duration(milliseconds: 1400),
+  });
+
+  final int amount;
+  final double size;
+  final Duration duration;
+
+  @override
+  Widget build(BuildContext context) {
+    final animate = Motion.on(context);
+    Widget figure(int shown) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        CoinIcon(size: size * .8),
+        SizedBox(width: size * .25),
+        Text(
+          '$shown',
+          style: TextStyle(
+            fontSize: size,
+            height: 1,
+            fontWeight: FontWeight.w900,
+            fontVariations: const [FontVariation('wght', 900)],
+            color: BetSafeColors.ink,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ],
+    );
+    return Semantics(
+      label: '$amount coins',
+      excludeSemantics: true,
+      child: animate
+          ? TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: amount.toDouble()),
+              duration: duration,
+              curve: Curves.easeOutCubic,
+              builder: (context, value, _) => figure(value.round()),
+            )
+          : figure(amount),
+    );
+  }
 }
