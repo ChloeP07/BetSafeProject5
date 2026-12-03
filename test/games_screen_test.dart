@@ -32,9 +32,18 @@ void main() {
       find.widgetWithText(CheckedPopupMenuItem<GameFilter>, 'Live'),
     );
     await tester.pumpAndSettle();
-    expect(gameCard(away: 'Detroit Lions'), findsOneWidget);
-    expect(gameCard(away: 'Kansas City Chiefs'), findsNothing);
-    expect(gameCard(away: 'Denver Broncos'), findsNothing);
+    expect(
+      gameCard(away: 'Detroit Lions', home: 'Buffalo Bills'),
+      findsOneWidget,
+    );
+    expect(
+      gameCard(away: 'Kansas City Chiefs', home: 'Buffalo Bills'),
+      findsNothing,
+    );
+    expect(
+      gameCard(away: 'Denver Broncos', home: 'Buffalo Bills'),
+      findsNothing,
+    );
 
     await revealTeamSearch(tester);
     await tester.enterText(find.byType(FTextField), 'Chiefs');
@@ -46,8 +55,14 @@ void main() {
     await tester.ensureVisible(reset);
     await tester.tap(reset);
     await tester.pumpAndSettle();
-    expect(gameCard(away: 'Kansas City Chiefs'), findsOneWidget);
-    expect(gameCard(away: 'Detroit Lions'), findsNothing);
+    expect(
+      gameCard(away: 'Kansas City Chiefs', home: 'Buffalo Bills'),
+      findsOneWidget,
+    );
+    expect(
+      gameCard(away: 'Detroit Lions', home: 'Buffalo Bills'),
+      findsNothing,
+    );
   });
 
   testWidgets(
