@@ -89,6 +89,13 @@ function streakProgress(picks) {
   return { ...streaks, winsToNextStreakCard: STREAK_REWARD_EVERY - (streaks.currentStreak % STREAK_REWARD_EVERY) };
 }
 
+// Adds a card to the collection with the next card number (1 for the first
+// card ever earned), which the app shows like #001.
+function addCard(store, card) {
+  const serial = store.collection.reduce((top, item) => Math.max(top, item.serial ?? 0), 0) + 1;
+  store.collection.push({ id: randomUUID(), serial, ...card });
+}
+
 /** Wins in a row needed for each bonus streak card. */
 export const STREAK_REWARD_EVERY = 3;
 
@@ -96,11 +103,10 @@ export const STREAK_REWARD_EVERY = 3;
 // current win streak reaches another multiple of STREAK_REWARD_EVERY, the
 // player also gets a rarer Hot Streak card, like a bonus for staying on a roll.
 function rewardWin(store, pick, team) {
-  store.collection.push({ id: randomUUID(), team, name: 'Game Day', position: 'Team collectible', rarity: 'Starter', pickId: pick.id });
+  addCard(store, { team, name: 'Game Day', position: 'Team collectible', rarity: 'Starter', pickId: pick.id });
   const { currentStreak } = winStreaks(store.picks);
   if (currentStreak > 0 && currentStreak % STREAK_REWARD_EVERY === 0) {
-    store.collection.push({ id: randomUUID(), team, name: 'Hot Streak', position: `${currentStreak} wins in a row`,
-      rarity: 'Rare', pickId: pick.id });
+    addCard(store, { team, name: 'Hot Streak', position: `${currentStreak} wins in a row`, rarity: 'Rare', pickId: pick.id });
   }
 }
 
