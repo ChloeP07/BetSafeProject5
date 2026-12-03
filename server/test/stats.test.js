@@ -7,6 +7,7 @@ const finish = (store, gameId) => { advanceDemo(store, gameId); advanceDemo(stor
 test('summary is empty before any picks', () => {
   assert.deepEqual(summarizePicks(createStore()), {
     total: 0, pending: 0, won: 0, lost: 0, refunded: 0, winRate: null, net: 0,
+    currentStreak: 0, bestStreak: 0,
   });
 });
 

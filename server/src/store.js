@@ -142,5 +142,18 @@ export function summarizePicks(store) {
     ...counts,
     winRate: decided === 0 ? null : Math.round((counts.won / decided) * 100),
     net: returned - staked,
+    ...winStreaks(store.picks),
   };
+}
+
+// Streaks follow the order picks were made; refunds and pending picks neither
+// extend nor break a streak.
+function winStreaks(picks) {
+  let current = 0;
+  let best = 0;
+  for (const pick of picks) {
+    if (pick.status === 'won') best = Math.max(best, ++current);
+    else if (pick.status === 'lost') current = 0;
+  }
+  return { currentStreak: current, bestStreak: best };
 }
