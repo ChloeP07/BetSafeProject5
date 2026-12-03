@@ -96,6 +96,9 @@ function addCard(store, card) {
   store.collection.push({ id: randomUUID(), serial, ...card });
 }
 
+/** The largest stake; winning a pick this big earns an Epic Big Call card. */
+export const BIG_CALL_STAKE = 250;
+
 /** Wins in a row needed for each bonus streak card. */
 export const STREAK_REWARD_EVERY = 3;
 
@@ -104,6 +107,9 @@ export const STREAK_REWARD_EVERY = 3;
 // player also gets a rarer Hot Streak card, like a bonus for staying on a roll.
 function rewardWin(store, pick, team) {
   addCard(store, { team, name: 'Game Day', position: 'Team collectible', rarity: 'Starter', pickId: pick.id });
+  if (pick.stake >= BIG_CALL_STAKE) {
+    addCard(store, { team, name: 'Big Call', position: `Won a ${pick.stake}-coin pick`, rarity: 'Epic', pickId: pick.id });
+  }
   const { currentStreak } = winStreaks(store.picks);
   if (currentStreak > 0 && currentStreak % STREAK_REWARD_EVERY === 0) {
     addCard(store, { team, name: 'Hot Streak', position: `${currentStreak} wins in a row`, rarity: 'Rare', pickId: pick.id });
