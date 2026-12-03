@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:betsafeproject5/services/win_sound.dart';
 import 'package:betsafeproject5/widgets/motion.dart';
 
 /// Runs before every test file in this folder.
@@ -9,5 +10,7 @@ import 'package:betsafeproject5/widgets/motion.dart';
 /// here; test/motion_test.dart turns them on to check them.
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   Motion.effects = false;
+  // Tests never play real audio; see test/win_sound_test.dart.
+  WinSound.instance = SilentWinSound();
   await testMain();
 }
