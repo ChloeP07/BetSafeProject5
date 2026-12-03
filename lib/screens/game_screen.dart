@@ -80,12 +80,9 @@ class GameScreen extends StatelessWidget {
               index: 1,
               child: _WinCelebration(
                 won: finalGame && pick.status == 'won',
+                // Solid like My picks, so the result and coins stand out.
                 child: SportsPanel(
-                color: pick.status == 'lost'
-                    ? BetSafeColors.loss
-                    : pick.status == 'won'
-                    ? BetSafeColors.mint
-                    : Colors.white,
+                solid: true,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
