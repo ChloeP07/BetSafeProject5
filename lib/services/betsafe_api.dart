@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -13,6 +14,33 @@ String get defaultApiUrl {
       : 'http://localhost:3000';
 }
 
+/// What the player is told when a request to the server fails, one message per
+/// kind of failure, each with what to do next.
+abstract final class ApiMessages {
+  /// No answer at all: no network, or the server is not running.
+  static const offline =
+      'Can’t reach the BetSafe server. Check your connection, then try again.';
+
+  /// The server took longer than 10 seconds.
+  static const slow =
+      'The BetSafe server is taking too long to answer. Try again in a moment.';
+
+  /// The server answered, but not with data the app can read.
+  static const unreadable =
+      'The BetSafe server sent a reply the app couldn’t read. Try again in a moment.';
+
+  /// Any other failure.
+  static const unexpected =
+      'Something went wrong talking to the BetSafe server. Try again in a moment.';
+
+  /// A request the server turned down without saying why.
+  static const requestFailed = 'Request failed. Please try again.';
+
+  /// The server, or something in front of it, failed with a 5xx error.
+  static String serverProblem(int status) =>
+      'The BetSafe server had a problem (error $status). Try again in a moment.';
+}
+
 // The server is the source of truth. Screens never calculate or award balances.
 class BetSafeApi extends ChangeNotifier {
   BetSafeApi({http.Client? client, String? baseUrl})
@@ -23,6 +51,9 @@ class BetSafeApi extends ChangeNotifier {
   DemoState? state;
   bool busy = false;
   String? error;
+
+  /// Shown when the server answers with something the app cannot read.
+  static const unreadableReply = ApiMessages.unreadable;
 
   Future<bool> refresh() => _request('GET', '/api/state');
   Future<bool> placePick(String gameId, String team, int stake) => _request(
@@ -51,50 +82,14 @@ class BetSafeApi extends ChangeNotifier {
   ]) async {
     if (busy || _disposed) return false;
     busy = true;
-    error = null;
+    // Keep a failed connection visible until a refresh actually succeeds.
+    // New player actions still clear the error from their previous attempt.
+    if (method != 'GET') error = null;
     notifyListeners();
+    // Each kind of failure gets its own message, so the player is not told the
+    // server is unreachable when it answered with something else.
     try {
-      final uri = Uri.parse('${baseUrl.replaceFirst(RegExp(r'/+
-      final response =
-          await (method == 'GET'
-                  ? _client.get(uri, headers: {'Accept': 'application/json'})
-                  : _client.post(
-                      uri,
-                      headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                      },
-                      body: jsonEncode(body ?? {}),
-                    ))
-              .timeout(const Duration(seconds: 10));
-      if (_disposed) return false;
-      final data = jsonDecode(response.body) as Map<String, dynamic>;
-      if (response.statusCode < 200 || response.statusCode >= 300) {
-        final message = data['error'];
-        error = message is String && message.trim().isNotEmpty
-            ? message
-            : 'Request failed. Please try again.';
-        return false;
-      }
-      state = DemoState.fromJson(data);
-      return true;
-    } catch (_) {
-      error = 'Cannot reach the demo server. Check that it is running and try again.';
-      return false;
-    } finally {
-      busy = false;
-      if (!_disposed) notifyListeners();
-    }
-  }
-
-  @override
-  void dispose() {
-    _disposed = true;
-    _client.close();
-    super.dispose();
-  }
-}
-), '')}$path');
+      final uri = Uri.parse('$baseUrl$path');
       final response =
           await (method == 'GET'
                   ? _client.get(uri)
@@ -104,19 +99,52 @@ class BetSafeApi extends ChangeNotifier {
                       body: jsonEncode(body ?? {}),
                     ))
               .timeout(const Duration(seconds: 10));
-      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      if (_disposed) return false;
+      final data = _jsonObject(response.body);
       if (response.statusCode >= 400) {
-        error = data['error'] as String? ?? 'Request failed. Please try again.';
+        error = switch (data?['error']) {
+          final String message => message,
+          _ when response.statusCode >= 500 => ApiMessages.serverProblem(
+            response.statusCode,
+          ),
+          _ => ApiMessages.requestFailed,
+        };
+        return false;
+      }
+      if (data == null) {
+        error = ApiMessages.unreadable;
         return false;
       }
       state = DemoState.fromJson(data);
+      error = null;
       return true;
-    } catch (_) {
-      error = 'Cannot reach the demo server. Check that it is running and try again.';
+    } on TimeoutException {
+      error = ApiMessages.slow;
+      return false;
+    } on http.ClientException {
+      error = ApiMessages.offline;
+      return false;
+    } on TypeError {
+      // A JSON reply that is missing fields or has the wrong types.
+      error = ApiMessages.unreadable;
+      return false;
+    } on Exception {
+      error = ApiMessages.unexpected;
       return false;
     } finally {
       busy = false;
       if (!_disposed) notifyListeners();
+    }
+  }
+
+  /// The body as a JSON object, or null when it is not one, such as the HTML
+  /// error page a proxy sends.
+  static Map<String, dynamic>? _jsonObject(String body) {
+    try {
+      final decoded = jsonDecode(body);
+      return decoded is Map<String, dynamic> ? decoded : null;
+    } on FormatException {
+      return null;
     }
   }
 
