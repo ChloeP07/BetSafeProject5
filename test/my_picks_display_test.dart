@@ -1,4 +1,7 @@
 import 'package:betsafeproject5/screens/picks_screen.dart';
+import 'package:betsafeproject5/theme.dart';
+import 'package:betsafeproject5/widgets/glass.dart';
+import 'package:betsafeproject5/widgets/sports_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -135,5 +138,42 @@ void main() {
     expect(find.text('1 pending'), findsOneWidget);
     expect(find.text('1 won'), findsOneWidget);
     expect(find.text('View pick'), findsNWidgets(4));
+  });
+
+  testWidgets('every pick is drawn as a solid card', (tester) async {
+    await pumpPicks(tester, ['pending', 'won', 'lost']);
+    final solid = find.byWidgetPredicate(
+      (widget) => widget is GlassPanel && widget.solid,
+    );
+    expect(solid, findsNWidgets(3));
+  });
+
+  testWidgets('won and lost pills are solid with readable white text', (
+    tester,
+  ) async {
+    await pumpPicks(tester, ['won', 'lost']);
+    for (final (label, fill) in [
+      ('Won', BetSafeColors.green),
+      ('Lost', BetSafeColors.lossInk),
+    ]) {
+      final pill = tester.widget<StatusPill>(
+        find.widgetWithText(StatusPill, label),
+      );
+      expect(pill.background, fill);
+      expect(pill.color, Colors.white);
+      final ratio =
+          (Colors.white.computeLuminance() + .05) /
+          (fill.computeLuminance() + .05);
+      expect(ratio, greaterThanOrEqualTo(4.5));
+    }
+  });
+
+  testWidgets('a pending pick uses the yellow highlight pill', (tester) async {
+    await pumpPicks(tester, ['pending']);
+    final pill = tester.widget<StatusPill>(
+      find.widgetWithText(StatusPill, 'Pending'),
+    );
+    expect(pill.background, BetSafeColors.yellow);
+    expect(pill.color, BetSafeColors.ink);
   });
 }
