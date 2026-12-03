@@ -130,4 +130,12 @@ void main() {
       expect(request.headers['X-Player-Id'], 'chloe');
     }
   });
+
+  test('redirect response cannot replace account state', () async {
+    final (api, _) = _api(stateJson(), status: 302);
+    addTearDown(api.dispose);
+    expect(await api.refresh(), isFalse);
+    expect(api.state, isNull);
+    expect(api.error, ApiMessages.requestFailed);
+  });
 }
