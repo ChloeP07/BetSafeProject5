@@ -27,6 +27,7 @@ The default `SCORES_PROVIDER=espn` requires no API key in the current implementa
 - **Games:** choose a league, then a day in the Monday–Sunday row. Week arrows change the displayed week. Only games on the selected day appear; there is no separate featured game from another day.
 - **Empty days:** “No games on Wednesday,” for example. “View next NFL game” selects the next available scheduled game's day, respecting the current league and My teams filter. The link is omitted when the loaded schedule has no later scheduled game.
 - **Search:** open the search icon and enter a team name or abbreviation. Name fragments can be entered in any order. Switching league or day keeps the query. Closing search clears it.
+- **Game status:** use the filter icon beside team search to show games open for picks, live, waiting for an update, or finished. The menu works with the current league, date, team search, and favorites. Choose Any status to see every status again.
 - **All games / My teams:** My teams filters games involving either saved team. It does not place a pick.
 - **Favorites:** open the avatar/profile menu → Favorite teams. Teams are grouped by league, searchable, and can be limited to Saved only. The same school can be saved separately for football, men's basketball, and women's basketball.
 - **Favorite-team availability:** the full NFL list is built in. Other leagues list teams from recent/upcoming loaded games; saved teams remain manageable after leaving that window. This is not a complete college-team directory.
