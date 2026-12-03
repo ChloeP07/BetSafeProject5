@@ -12,7 +12,16 @@ See [Current handoff](docs/CURRENT_HANDOFF.md) for the latest navigation, startu
 
 ### Streak cards and stats
 
-Every three wins in a row earns a bonus **Hot Streak** card (Rare) on top of the usual Game Day card. Refunds and pending picks don't break a streak; a loss does.
+Cards come in four rarities, each with its own frame in the Collection:
+
+| Rarity | Card | Earned by |
+|---|---|---|
+| Starter | Game Day | Winning any pick |
+| Rare | Hot Streak | 3 wins in a row (and 9, 15, …) |
+| Epic | Big Call | Winning a 250-coin pick |
+| Legendary | Perfect Week | 6 wins in a row (and 12, 18, …), in place of a Hot Streak |
+
+Refunds and pending picks don't break a streak; a loss does. Every card gets a number in the order it was earned, and duplicates stack into one card marked tradeable. Cards show team initials and colors, not logos or player photos.
 
 - `GET /api/stats` returns pick counts (pending, won, lost, refunded), win rate, net virtual coins, current and best win streak, and `winsToNextStreakCard`.
 - `POST /api/demo/reset` starts the demo over (coins, picks, collection, demo games) without restarting the server. Live feed games stay. Like the other demo routes, it is off when `DEMO_CONTROLS=false`.
