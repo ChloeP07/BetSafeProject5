@@ -99,7 +99,6 @@ class BetSafeApi extends ChangeNotifier {
                       body: jsonEncode(body ?? {}),
                     ))
               .timeout(const Duration(seconds: 10));
-      if (_disposed) return false;
       final data = _jsonObject(response.body);
       if (response.statusCode >= 400) {
         error = switch (data?['error']) {
