@@ -54,6 +54,23 @@ void main() {
     store = FavoriteTeamsStore(preferences: preferences);
   });
 
+  test('saved badge metadata survives reopening local preferences', () async {
+    final team = FavoriteTeam(
+      league: 'ncaam',
+      teamId: '150',
+      name: 'Duke Blue Devils',
+      abbreviation: 'DUKE',
+      logoUrl: 'https://example.com/duke.png',
+    );
+    await store.add(team);
+    final restored = (await FavoriteTeamsStore(
+      preferences: preferences,
+    ).load()).single;
+    expect(restored.abbreviation, 'DUKE');
+    expect(restored.logoUrl, 'https://example.com/duke.png');
+    expect(restored.id, 'ncaam:150');
+  });
+
   test('missing preferences give an empty immutable list', () async {
     final teams = await store.load();
     expect(teams, isEmpty);

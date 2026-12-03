@@ -4,6 +4,46 @@ import 'package:betsafeproject5/models/favorite_team.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test(
+    'optional display details round trip without changing favorite identity',
+    () {
+      final team = FavoriteTeam(
+        league: 'ncaam',
+        teamId: '150',
+        name: 'Duke Blue Devils',
+        abbreviation: ' DUKE ',
+        logoUrl: ' https://example.com/duke.png ',
+      );
+      final restored = FavoriteTeam.fromJson(
+        jsonDecode(jsonEncode(team.toJson())) as Map<String, dynamic>,
+      );
+      expect(restored.abbreviation, 'DUKE');
+      expect(restored.logoUrl, 'https://example.com/duke.png');
+      expect(
+        restored,
+        FavoriteTeam(league: 'ncaam', teamId: '150', name: 'Duke'),
+      );
+      final legacy = FavoriteTeam.fromJson({
+        'league': 'nfl',
+        'teamId': 'buf',
+        'name': 'Bills',
+      });
+      expect(legacy.logoUrl, isNull);
+      expect(legacy.abbreviation, isNull);
+      expect(legacy.toJson(), {
+        'league': 'nfl',
+        'teamId': 'buf',
+        'name': 'Bills',
+      });
+      for (final field in ['abbreviation', 'logoUrl']) {
+        expect(
+          () => FavoriteTeam.fromJson({...legacy.toJson(), field: 42}),
+          throwsFormatException,
+        );
+      }
+    },
+  );
+
   test('normalizes identifiers and round trips through stored JSON', () {
     final team = FavoriteTeam(
       league: ' NFL ',
