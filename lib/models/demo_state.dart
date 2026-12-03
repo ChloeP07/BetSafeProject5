@@ -93,14 +93,19 @@ class Pick {
     required this.stake,
     required this.status,
     required this.payout,
+    this.id = '',
   });
   factory Pick.fromJson(Map<String, dynamic> json) => Pick(
+    id: json['id'] as String? ?? '',
     gameId: json['gameId'] as String,
     team: json['team'] as String,
     stake: json['stake'] as int,
     status: json['status'] as String,
     payout: json['payout'] as int,
   );
+
+  /// The server's id for this pick, which its reward cards point back to.
+  final String id;
   final String gameId, team, status;
   final int stake, payout;
 }
