@@ -78,7 +78,9 @@ class GameScreen extends StatelessWidget {
           if (pick != null) ...[
             Enter(
               index: 1,
-              child: SportsPanel(
+              child: _WinCelebration(
+                won: finalGame && pick.status == 'won',
+                child: SportsPanel(
                 color: pick.status == 'lost'
                     ? BetSafeColors.loss
                     : pick.status == 'won'
@@ -183,6 +185,7 @@ class GameScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              ),
             ),
           ],
 
@@ -249,4 +252,21 @@ class GameScreen extends StatelessWidget {
       );
     },
   );
+}
+
+/// Lays falling coins over [child] when a pick has just been won.
+class _WinCelebration extends StatelessWidget {
+  const _WinCelebration({required this.won, required this.child});
+  final bool won;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => won
+      ? Stack(
+          children: [
+            child,
+            const Positioned.fill(child: CoinShower()),
+          ],
+        )
+      : child;
 }
