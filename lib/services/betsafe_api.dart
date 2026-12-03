@@ -125,7 +125,8 @@ class BetSafeApi extends ChangeNotifier {
     // Each kind of failure gets its own message, so the player is not told the
     // server is unreachable when it answered with something else.
     try {
-      final root = baseUrl.replaceFirst(RegExp(r'/+
+      final root = baseUrl.replaceFirst(RegExp(r'/+$'), '');
+      final uri = Uri.parse('$root$path');
       final player = {
         'Accept': 'application/json',
         'X-Player-Id': ?playerId,
@@ -144,74 +145,6 @@ class BetSafeApi extends ChangeNotifier {
       if (response.statusCode < 200 || response.statusCode >= 300) {
         error = switch (data?['error']) {
           final String message when message.trim().isNotEmpty => message,
-          _ when response.statusCode >= 500 => ApiMessages.serverProblem(
-            response.statusCode,
-          ),
-          _ => ApiMessages.requestFailed,
-        };
-        return false;
-      }
-      if (data == null) {
-        error = ApiMessages.unreadable;
-        return false;
-      }
-      state = DemoState.fromJson(data);
-      error = null;
-      return true;
-    } on TimeoutException {
-      error = ApiMessages.slow;
-      return false;
-    } on http.ClientException {
-      error = ApiMessages.offline;
-      return false;
-    } on TypeError {
-      // A JSON reply that is missing fields or has the wrong types.
-      error = ApiMessages.unreadable;
-      return false;
-    } on Exception {
-      error = ApiMessages.unexpected;
-      return false;
-    } finally {
-      busy = false;
-      if (!_disposed) notifyListeners();
-    }
-  }
-
-  /// The body as a JSON object, or null when it is not one, such as the HTML
-  /// error page a proxy sends.
-  static Map<String, dynamic>? _jsonObject(String body) {
-    try {
-      final decoded = jsonDecode(body);
-      return decoded is Map<String, dynamic> ? decoded : null;
-    } on FormatException {
-      return null;
-    }
-  }
-
-  @override
-  void dispose() {
-    _disposed = true;
-    _client.close();
-    super.dispose();
-  }
-}
-), '');
-      final uri = Uri.parse('$root$path');
-      final player = {'X-Player-Id': ?playerId};
-      final response =
-          await (method == 'GET'
-                  ? _client.get(uri, headers: player)
-                  : _client.post(
-                      uri,
-                      headers: {'Content-Type': 'application/json', ...player},
-                      body: jsonEncode(body ?? {}),
-                    ))
-              .timeout(const Duration(seconds: 10));
-      if (_disposed) return false;
-      final data = _jsonObject(response.body);
-      if (response.statusCode >= 400) {
-        error = switch (data?['error']) {
-          final String message => message,
           _ when response.statusCode >= 500 => ApiMessages.serverProblem(
             response.statusCode,
           ),
