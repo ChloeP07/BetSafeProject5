@@ -11,6 +11,68 @@ DateTime tomorrowAt(int hour) {
 }
 
 void main() {
+  testWidgets('weekday availability follows team search and game status', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final now = DateTime.now();
+    final otherDay = DateTime(
+      now.year,
+      now.month,
+      now.day + (now.weekday == 1 ? 1 : -1),
+      19,
+    );
+    await pumpApp(
+      tester,
+      stateJson(
+        nfl: nflOk(),
+        games: [
+          nflGameJson(id: 'lsu-today', league: 'ncaaf', away: 'LSU Tigers'),
+          nflGameJson(
+            id: 'duke-today',
+            league: 'ncaaf',
+            away: 'Duke Blue Devils',
+            status: 'live',
+          ),
+          nflGameJson(
+            id: 'lsu-other',
+            league: 'ncaaf',
+            away: 'LSU Tigers',
+            status: 'live',
+            kickoff: otherDay,
+          ),
+        ],
+      ),
+    );
+    expect(find.bySemanticsLabel(RegExp(r', today, 2 games$')), findsOneWidget);
+    await revealTeamSearch(tester);
+    await tester.enterText(find.byType(FTextField), 'LSU');
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel(RegExp(r', today, 1 game$')), findsOneWidget);
+    final locale = MaterialLocalizations.of(
+      tester.element(find.byKey(ValueKey('day-${otherDay.weekday}'))),
+    );
+    expect(
+      find.bySemanticsLabel('${locale.formatFullDate(otherDay)}, 1 game'),
+      findsOneWidget,
+    );
+    await tester.tap(find.byTooltip('Filter by game status'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.widgetWithText(CheckedPopupMenuItem<GameFilter>, 'Live'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel(RegExp(r', today, 0 games$')), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('${locale.formatFullDate(otherDay)}, 1 game'),
+      findsOneWidget,
+    );
+    await tester.tap(find.byTooltip('Close search'));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel(RegExp(r', today, 1 game$')), findsOneWidget);
+    semantics.dispose();
+  });
+
   testWidgets('game status combines with team search and can be reset', (
     tester,
   ) async {

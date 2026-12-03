@@ -163,7 +163,10 @@ class _GamesScreenState extends State<GamesScreen> {
         .toList();
     final realGames = gamesForSource(inLeague, simulation: false);
     final gamesPerDay = <DateTime, int>{};
-    for (final game in realGames) {
+    for (final game
+        in realGames
+            .where(statusFilter.matches)
+            .where((game) => matchesTeamSearch(game, search.text))) {
       final kickoff = game.kickoff;
       if (kickoff == null) continue;
       final day = calendarDay(kickoff.toLocal());
