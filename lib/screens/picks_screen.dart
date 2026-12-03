@@ -234,8 +234,8 @@ class _CoinRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (label, amount) = switch (pick.status) {
-      'won' => ('Returned', pick.payout),
-      'refunded' => ('Refunded', pick.payout),
+      // The pill above already says won, lost or refunded.
+      'won' || 'refunded' => ('Returned', pick.payout),
       'lost' => ('Returned', 0),
       // A win returns twice the stake, the same demo rule the server uses.
       _ => ('If it wins', pick.stake * 2),
