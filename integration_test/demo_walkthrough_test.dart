@@ -99,7 +99,8 @@ void main() {
     await waitFor(find.text('Welcome to BetSafe'));
     await wait(800);
     debugPrint('DEMO_START ${DateTime.now().millisecondsSinceEpoch}');
-    await wait(1200);
+    // Time for a screen recorder started on DEMO_START to get going.
+    await wait(3500);
 
     // 1. Sign in with a name.
     beginScene();
