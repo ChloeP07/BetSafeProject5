@@ -138,4 +138,11 @@ void main() {
     expect(api.state, isNull);
     expect(api.error, ApiMessages.requestFailed);
   });
+
+  test('blank error uses the request failure message', () async {
+    final (api, _) = _api({'error': '  '}, status: 400);
+    addTearDown(api.dispose);
+    expect(await api.refresh(), isFalse);
+    expect(api.error, ApiMessages.requestFailed);
+  });
 }
