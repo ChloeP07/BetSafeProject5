@@ -43,6 +43,14 @@ if (!emulator && !requestedApiUrl) {
   process.exit(1);
 }
 
+if (!emulator) {
+  const apiUrl = URL.parse(requestedApiUrl);
+  if (!apiUrl || !['http:', 'https:'].includes(apiUrl.protocol) || !apiUrl.hostname) {
+    console.error('Set API_BASE_URL to an absolute HTTP or HTTPS address.');
+    process.exit(1);
+  }
+}
+
 const envPath = `${serverRoot}.env`;
 const localConfig = existsSync(envPath) ? parseEnv(readFileSync(envPath, 'utf8')) : {};
 const port = process.env.PORT ?? localConfig.PORT ?? '3000';
