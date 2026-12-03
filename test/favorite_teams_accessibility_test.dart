@@ -101,4 +101,12 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('search keyboard shows a search action', (tester) async {
+    await _open(tester);
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).textInputAction,
+      TextInputAction.search,
+    );
+  });
 }
